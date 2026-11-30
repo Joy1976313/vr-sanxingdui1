@@ -3,11 +3,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 神树任务对话：玩家走近神树（进入触发区）自动播放字幕对话。
-/// - 首次：讲述背景并授予"收回三件文物"主线 → GameProgress.TasksGiven = true
-/// - 再次：显示简短提示（剩余数量）
-/// 字幕为世界空间 UI，锚在神树冠下方，始终朝向玩家（公告板）。
-/// 中文字体用系统微软雅黑（动态 OS 字体，无需字体资产）。
+/// 神树任务对话（RingCave 大场景版）：
+/// - 触发：玩家进入半径 34m 的圆（覆盖内环水边一圈）自动播放
+/// - 字幕：世界空间面板，宽 6m / 字号 48，对话期间始终悬浮在玩家前方 12m
+/// - 首次对话授予主线任务（GameProgress.TasksGiven），重复靠近显示进度提示
+/// 中文字体用系统微软雅黑（动态 OS 字体）。
 /// </summary>
 [AddComponentMenu("三星堆/神树对话")]
 public class TreeDialogue : MonoBehaviour
@@ -22,18 +22,27 @@ public class TreeDialogue : MonoBehaviour
         "去吧，推开那三扇青铜之门。"
     };
 
-    [Header("提示语（任务已授予后再靠近）")]
+    [Header("提示语")]
     [SerializeField] private string idleLine = "圣物尚在迷障之中……推开那扇门吧。";
     [SerializeField] private string idleDoneLine = "三件圣物已归位……古蜀之光，重照人间。";
 
-    [Header("节奏")]
-    [SerializeField] private float charSeconds = 0.13f;   // 每字停留
-    [SerializeField] private float minDuration = 2.6f;    // 单句最短显示
-    [SerializeField] private float fadeIn = 0.3f;
+    [Header("触发")]
+    [Tooltip("触发半径（米）。RingCave 版覆盖到内环水边。")]
+    [SerializeField] private float triggerRadius = 34f;
 
-    [Header("字幕位置（相对本物体）")]
-    [SerializeField] private Vector3 panelOffset = new Vector3(0f, 3.1f, 1.0f);
-    [SerializeField] private float panelDistance = 900f;  // Canvas 像素宽
+    [Header("字幕外观")]
+    [SerializeField] private float panelWidth = 6f;      // 世界尺寸宽
+    [SerializeField] private float panelHeight = 1.15f;
+    [SerializeField] private int fontSize = 48;
+    [Tooltip("对话期间字幕悬浮在玩家前方的距离（米）")]
+    [SerializeField] private float followDistance = 12f;
+    [Tooltip("字幕中心相对玩家视线的高度抬升（米）")]
+    [SerializeField] private float followHeight = 1.6f;
+
+    [Header("节奏")]
+    [SerializeField] private float charSeconds = 0.14f;
+    [SerializeField] private float minDuration = 2.8f;
+    [SerializeField] private float fadeIn = 0.3f;
 
     private Canvas _canvas;
     private Text _text;
@@ -43,6 +52,7 @@ public class TreeDialogue : MonoBehaviour
     private float _baseGlow;
     private Coroutine _playing;
     private float _idleCooldown;
+    private bool _wasInside;
 
     private void Awake()
     {
@@ -52,12 +62,11 @@ public class TreeDialogue : MonoBehaviour
         _group.alpha = 0f;
     }
 
-    /// <summary>运行时构建世界空间字幕面板（不污染场景文件，位置即到即用）</summary>
+    /// <summary>运行时构建世界空间字幕面板</summary>
     private void BuildUI()
     {
         var go = new GameObject("TreeDialogueUI");
         go.transform.SetParent(transform, false);
-        go.transform.localPosition = panelOffset;
 
         _canvas = go.AddComponent<Canvas>();
         _canvas.renderMode = RenderMode.WorldSpace;
@@ -67,55 +76,57 @@ public class TreeDialogue : MonoBehaviour
         _group = cg;
 
         var rt = go.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(panelDistance, 170f);
-        rt.localScale = Vector3.one * 0.0035f;   // ≈3.1m 宽
+        rt.sizeDelta = new Vector2(panelWidth * 200f, panelHeight * 200f);
+        rt.localScale = Vector3.one * 0.005f;   // 像素→米: 1200px * 0.005 = 6m
 
-        // 背景
         var bg = new GameObject("BG", typeof(Image));
         bg.transform.SetParent(go.transform, false);
         var bgRt = bg.GetComponent<RectTransform>();
-        bgRt.anchorMin = Vector2.zero; bgRt.anchorMax = Vector2.one; bgRt.offsetMin = Vector2.zero; bgRt.offsetMax = Vector2.zero;
+        bgRt.anchorMin = Vector2.zero; bgRt.anchorMax = Vector2.one;
+        bgRt.offsetMin = Vector2.zero; bgRt.offsetMax = Vector2.zero;
         var bgImg = bg.GetComponent<Image>();
-        bgImg.color = new Color(0.04f, 0.05f, 0.08f, 0.72f);
+        bgImg.color = new Color(0.04f, 0.05f, 0.08f, 0.74f);
 
-        // 文本（中文系统字体）
         var txtGo = new GameObject("Text", typeof(Text), typeof(Outline));
         txtGo.transform.SetParent(go.transform, false);
         var txtRt = txtGo.GetComponent<RectTransform>();
         txtRt.anchorMin = Vector2.zero; txtRt.anchorMax = Vector2.one;
-        txtRt.offsetMin = new Vector2(26f, 18f); txtRt.offsetMax = new Vector2(-26f, -18f);
+        txtRt.offsetMin = new Vector2(34f, 20f); txtRt.offsetMax = new Vector2(-34f, -20f);
         _text = txtGo.GetComponent<Text>();
-        _text.font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei" }, 30);
-        _text.fontSize = 34;
-        _text.color = new Color(0.98f, 0.92f, 0.75f);   // 淡金
+        _text.font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei" }, fontSize);
+        _text.fontSize = fontSize;
+        _text.color = new Color(0.98f, 0.93f, 0.78f);
         _text.alignment = TextAnchor.MiddleCenter;
         _text.horizontalOverflow = HorizontalWrapMode.Wrap;
         _text.verticalOverflow = VerticalWrapMode.Overflow;
         _text.supportRichText = false;
         var outline = txtGo.GetComponent<Outline>();
         outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
-        outline.effectDistance = new Vector2(1.6f, -1.6f);
+        outline.effectDistance = new Vector2(2f, -2f);
         _text.text = "";
     }
 
-    /// <summary>轮询测距触发（比 OnTriggerEnter 可靠：瞬移进入、物理时序边界都不漏）</summary>
-    private bool _wasInside;
-
+    /// <summary>轮询测距触发（瞬移/物理时序均可靠）</summary>
     private void Update()
     {
         if (_playing != null) return;
-        var player = GameObject.Find("XR Origin (Complete)");
-        if (player == null) return;
+        var player = GameObject.Find("Complete XR Origin Set Up Variant");
+        if (player == null)
+        {
+            player = GameObject.Find("XR Origin (Complete)");
+            if (player == null) return;
+        }
         var cc = player.GetComponent<CharacterController>();
-
-        var sc = GetComponent<SphereCollider>();
-        float radius = sc != null ? sc.radius : 4.6f;
-        Vector3 center = transform.TransformPoint(sc != null ? sc.center : Vector3.up * 1.3f);
         Vector3 p = cc != null ? player.transform.TransformPoint(cc.center) : player.transform.position + Vector3.up;
 
-        bool inside = Vector3.Distance(center, p) <= radius + 0.2f;
+        float r = triggerRadius;
+        var sc = GetComponent<SphereCollider>();
+        if (sc != null && sc.radius > r) r = sc.radius;
+        Vector3 center = transform.position + Vector3.up * 1.3f;
+
+        bool inside = Vector3.Distance(center, p) <= r;
         if (!inside) { _wasInside = false; return; }
-        if (_wasInside) return;   // 持续停留在区域内不重复触发
+        if (_wasInside) return;
         _wasInside = true;
 
         if (!GameProgress.TasksGiven)
@@ -128,11 +139,9 @@ public class TreeDialogue : MonoBehaviour
 
     private IEnumerator PlayIntro()
     {
-        if (_glow != null) _glow.intensity = _baseGlow * 1.7f;   // 神树苏醒，辉光增强
+        if (_glow != null) _glow.intensity = _baseGlow * 1.7f;
         foreach (var line in introLines)
-        {
             yield return ShowLine(line);
-        }
         GameProgress.TasksGiven = true;
         if (_glow != null) _glow.intensity = _baseGlow * 1.25f;
         _playing = null;
@@ -148,23 +157,21 @@ public class TreeDialogue : MonoBehaviour
     private IEnumerator ShowLine(string line)
     {
         _text.text = "【青铜神树】 " + line;
-        // 淡入
         float t = 0f;
         while (t < fadeIn) { t += Time.deltaTime; _group.alpha = t / fadeIn; yield return null; }
         _group.alpha = 1f;
-        // 停留（按字数计算）
         float dur = Mathf.Max(minDuration, line.Length * charSeconds);
         yield return new WaitForSeconds(dur);
-        // 淡出
         t = 0f;
         while (t < fadeIn) { t += Time.deltaTime; _group.alpha = 1f - t / fadeIn; yield return null; }
         _group.alpha = 0f;
         _text.text = "";
     }
 
+    /// <summary>对话期间字幕悬浮在玩家前方（大场景版：跟随移动）</summary>
     private void LateUpdate()
     {
-        // 公告板：字幕始终面向玩家相机
+        if (_group == null || _group.alpha <= 0.01f) return;
         if (_cam == null)
         {
             var c = Camera.main;
@@ -173,9 +180,16 @@ public class TreeDialogue : MonoBehaviour
         }
         var canvasT = transform.Find("TreeDialogueUI");
         if (canvasT == null) return;
+
+        // 位置：相机前方 followDistance 米、高度抬升
+        Vector3 fwd = _cam.forward; fwd.y = 0f;
+        if (fwd.sqrMagnitude < 0.01f) fwd = _cam.transform.forward;
+        fwd.Normalize();
+        canvasT.position = _cam.position + fwd * followDistance + Vector3.up * followHeight;
+        // 朝向：正对玩家
         Vector3 toCam = _cam.position - canvasT.position;
-        toCam.y = 0f;                       // 只绕 Y 轴转，避免字幕倾斜
+        toCam.y = 0f;
         if (toCam.sqrMagnitude > 0.01f)
-            canvasT.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);   // 世界空间UI的正面是-Z，需背向来向
+            canvasT.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
     }
 }
