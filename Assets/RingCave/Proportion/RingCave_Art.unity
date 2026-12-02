@@ -13493,7 +13493,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6aa317916b44c9e41adf1f80a1f3d663, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransition
-  targetScene: Level1_Mask_Route
+  targetScene: L01_L02_L03_NaturalTempleLight
   delay: 0.3
 --- !u!65 &657438963
 BoxCollider:

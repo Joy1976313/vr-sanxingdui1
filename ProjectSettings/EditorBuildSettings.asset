@@ -18,14 +18,8 @@ EditorBuildSettings:
     path: Assets/RingCave/Proportion/RingCave_Art.unity
     guid: 90fb8e52785c0da49b9ffe5b4711cbd6
   - enabled: 1
-    path: Assets/_Project/Scenes/Level1_Mask_Route.unity
-    guid: 93c71cc93d7db9449afcedc2293da00d
-  - enabled: 1
-    path: Assets/_Project/Scenes/Level1_Mask_Puzzle.unity
-    guid: 27bbd13b0d580474e9e7699b03f58216
-  - enabled: 1
-    path: Assets/_Project/Scenes/Level1_Mask_Statue.unity
-    guid: 640d67940b0e45d45a067e552f5d00ce
+    path: Assets/BronzeMask_ArtSample/Scenes/L01_L02_L03_NaturalTempleLight.unity
+    guid: a051f5b602739d74fb871207f918591b
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: bfa1182bd221b4ca89619141f66f1260, type: 2}
     Unity.XR.WindowsMR.Settings: {fileID: 11400000, guid: dc5a169419fa04987b057f65238cf3ba, type: 2}
