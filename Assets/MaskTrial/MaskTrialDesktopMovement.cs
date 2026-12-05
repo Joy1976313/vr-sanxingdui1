@@ -25,6 +25,8 @@ public sealed class MaskTrialDesktopMovement : MonoBehaviour
 
         playerCamera = origin.Camera;
         controller = origin.Origin.GetComponent<CharacterController>();
+        // Windows 下禁用输入法(IME), 防止 Play 时按键弹出中文输入框
+        Input.imeCompositionMode = IMECompositionMode.Off;
         simulator.cameraTransform = playerCamera.transform;
         // Keep mouse look and controller manipulation. Keyboard walking moves
         // the capsule, so the simulated headset cannot move through the walls.
