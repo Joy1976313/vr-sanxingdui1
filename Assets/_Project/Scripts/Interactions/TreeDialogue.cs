@@ -30,6 +30,9 @@ public class TreeDialogue : MonoBehaviour
     [Tooltip("触发半径（米）。RingCave 版覆盖到内环水边。")]
     [SerializeField] private float triggerRadius = 34f;
 
+    [SerializeField, Tooltip("本场景中纵目关卡入口的方向")]
+    private Transform maskGate;
+
     [Header("字幕外观")]
     [SerializeField] private float panelWidth = 6f;      // 世界尺寸宽
     [SerializeField] private float panelHeight = 1.15f;
@@ -53,6 +56,7 @@ public class TreeDialogue : MonoBehaviour
     private Coroutine _playing;
     private float _idleCooldown;
     private bool _wasInside;
+    private bool _maskHintShown;
 
     private void Awake()
     {
@@ -119,6 +123,8 @@ public class TreeDialogue : MonoBehaviour
         var cc = player.GetComponent<CharacterController>();
         Vector3 p = cc != null ? player.transform.TransformPoint(cc.center) : player.transform.position + Vector3.up;
 
+        if (TryShowMaskHint(p)) return;
+
         float r = triggerRadius;
         var sc = GetComponent<SphereCollider>();
         if (sc != null && sc.radius > r) r = sc.radius;
@@ -135,6 +141,25 @@ public class TreeDialogue : MonoBehaviour
             _playing = StartCoroutine(PlaySingle(idleDoneLine));
         else if (Time.time > _idleCooldown)
             _playing = StartCoroutine(PlaySingle(idleLine + "（已回收 " + GameProgress.ArtifactsReturned + "/3）"));
+    }
+
+    private bool TryShowMaskHint(Vector3 playerPosition)
+    {
+        if (maskGate == null || _maskHintShown || !GameProgress.TasksGiven || GameProgress.MaskReturned)
+            return false;
+
+        var towardGate = Vector3.ProjectOnPlane(maskGate.position - transform.position, Vector3.up).normalized;
+        bool walkedTowardGate = Vector3.Dot(playerPosition - transform.position, towardGate) >= 1.4f;
+        var camera = Camera.main;
+        bool lookingTowardGate = camera != null && Vector3.Dot(
+            Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized,
+            Vector3.ProjectOnPlane(maskGate.position - camera.transform.position, Vector3.up).normalized) >= .7f;
+        if (!walkedTowardGate && !lookingTowardGate)
+            return false;
+
+        _maskHintShown = true;
+        _playing = StartCoroutine(PlaySingle("先沿左侧石道走，推开青铜门，前往纵目关卡。"));
+        return true;
     }
 
     private IEnumerator PlayIntro()
