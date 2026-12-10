@@ -1,0 +1,3 @@
+newmtl mask
+Kd 1 1 1
+map_Kd mask_crop.jpg
