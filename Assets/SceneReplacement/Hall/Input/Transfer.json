@@ -1,0 +1,7389 @@
+{
+ "parts": [
+  {
+   "name": "Basin and causeway / WET_EntryLanding",
+   "mat": 0,
+   "gate": "",
+   "file": "000.bytes",
+   "triangles": 108
+  },
+  {
+   "name": "Basin and causeway / Footway and frieze",
+   "mat": 0,
+   "gate": "",
+   "file": "001.bytes",
+   "triangles": 108
+  },
+  {
+   "name": "Basin and causeway / Footway and frieze",
+   "mat": 1,
+   "gate": "",
+   "file": "002.bytes",
+   "triangles": 12216
+  },
+  {
+   "name": "Basin and causeway / Footway and frieze",
+   "mat": 2,
+   "gate": "",
+   "file": "003.bytes",
+   "triangles": 513496
+  },
+  {
+   "name": "Basin and causeway / WATER_Reservoir",
+   "mat": 3,
+   "gate": "",
+   "file": "004.bytes",
+   "triangles": 108
+  },
+  {
+   "name": "Basin and causeway / STONE_CentralIsland",
+   "mat": 4,
+   "gate": "",
+   "file": "005.bytes",
+   "triangles": 644
+  },
+  {
+   "name": "Basin and causeway / WET_IslandFlag",
+   "mat": 0,
+   "gate": "",
+   "file": "006.bytes",
+   "triangles": 2376
+  },
+  {
+   "name": "Rear shrine and trim / TRIM_CircularDaisOuter",
+   "mat": 2,
+   "gate": "",
+   "file": "007.bytes",
+   "triangles": 644
+  },
+  {
+   "name": "Basin and causeway / WET_CircularDaisInner",
+   "mat": 0,
+   "gate": "",
+   "file": "008.bytes",
+   "triangles": 644
+  },
+  {
+   "name": "Rear shrine and trim / TRIM_DaisIncisedRim",
+   "mat": 2,
+   "gate": "",
+   "file": "009.bytes",
+   "triangles": 644
+  },
+  {
+   "name": "Basin and causeway / WET_AltarApproach",
+   "mat": 0,
+   "gate": "",
+   "file": "010.bytes",
+   "triangles": 648
+  },
+  {
+   "name": "Basin and causeway / WET_LateralFlag",
+   "mat": 0,
+   "gate": "",
+   "file": "011.bytes",
+   "triangles": 1944
+  },
+  {
+   "name": "Side passages / STONE_SideLanding",
+   "mat": 4,
+   "gate": "",
+   "file": "012.bytes",
+   "triangles": 216
+  },
+  {
+   "name": "Side passages / STONE_SidePassageFloor",
+   "mat": 4,
+   "gate": "",
+   "file": "013.bytes",
+   "triangles": 216
+  },
+  {
+   "name": "Side passages / STONE_SidePassageWall",
+   "mat": 4,
+   "gate": "",
+   "file": "014.bytes",
+   "triangles": 432
+  },
+  {
+   "name": "Side passages / STONE_SidePassageCeiling",
+   "mat": 4,
+   "gate": "",
+   "file": "015.bytes",
+   "triangles": 216
+  },
+  {
+   "name": "Basin and causeway / WET_SanctuaryStair",
+   "mat": 0,
+   "gate": "",
+   "file": "016.bytes",
+   "triangles": 31104
+  },
+  {
+   "name": "Rear shrine and trim / STONE_SanctuaryLanding",
+   "mat": 4,
+   "gate": "",
+   "file": "017.bytes",
+   "triangles": 108
+  },
+  {
+   "name": "Circular enclosure / Sector 6",
+   "mat": 5,
+   "gate": "",
+   "file": "018.bytes",
+   "triangles": 18468
+  },
+  {
+   "name": "Circular enclosure / Sector 7",
+   "mat": 5,
+   "gate": "",
+   "file": "019.bytes",
+   "triangles": 15336
+  },
+  {
+   "name": "Circular enclosure / Sector 1",
+   "mat": 5,
+   "gate": "",
+   "file": "020.bytes",
+   "triangles": 15444
+  },
+  {
+   "name": "Circular enclosure / Sector 3",
+   "mat": 5,
+   "gate": "",
+   "file": "021.bytes",
+   "triangles": 15660
+  },
+  {
+   "name": "Circular enclosure / Sector 2",
+   "mat": 5,
+   "gate": "",
+   "file": "022.bytes",
+   "triangles": 16632
+  },
+  {
+   "name": "Circular enclosure / Sector 4",
+   "mat": 5,
+   "gate": "",
+   "file": "023.bytes",
+   "triangles": 16200
+  },
+  {
+   "name": "Circular enclosure / Sector 5",
+   "mat": 5,
+   "gate": "",
+   "file": "024.bytes",
+   "triangles": 17928
+  },
+  {
+   "name": "Circular enclosure / Sector 8",
+   "mat": 5,
+   "gate": "",
+   "file": "025.bytes",
+   "triangles": 13392
+  },
+  {
+   "name": "Rear shrine and trim / STONE_ExteriorBacking",
+   "mat": 4,
+   "gate": "",
+   "file": "026.bytes",
+   "triangles": 1260
+  },
+  {
+   "name": "Rear shrine and trim / TRIM_WallCornice",
+   "mat": 2,
+   "gate": "",
+   "file": "027.bytes",
+   "triangles": 3220
+  },
+  {
+   "name": "Oculus and vault / STONE_VaultAnnulus",
+   "mat": 4,
+   "gate": "",
+   "file": "028.bytes",
+   "triangles": 3220
+  },
+  {
+   "name": "Oculus and vault / TRIM_LightWellLip",
+   "mat": 2,
+   "gate": "",
+   "file": "029.bytes",
+   "triangles": 644
+  },
+  {
+   "name": "Oculus and vault / STONE_LightWellBlocks",
+   "mat": 5,
+   "gate": "",
+   "file": "030.bytes",
+   "triangles": 45360
+  },
+  {
+   "name": "Entrance arch and piers / TRIM_PierPlinth",
+   "mat": 2,
+   "gate": "",
+   "file": "031.bytes",
+   "triangles": 432
+  },
+  {
+   "name": "Entrance arch and piers / TRIM_CarvedPier",
+   "mat": 2,
+   "gate": "",
+   "file": "032.bytes",
+   "triangles": 50544
+  },
+  {
+   "name": "Entrance arch and piers / TRIM_PierCarving",
+   "mat": 2,
+   "gate": "",
+   "file": "033.bytes",
+   "triangles": 5824
+  },
+  {
+   "name": "Entrance arch and piers / TRIM_PierCap",
+   "mat": 2,
+   "gate": "",
+   "file": "034.bytes",
+   "triangles": 432
+  },
+  {
+   "name": "Entrance arch and piers / TRIM_ForegroundArch",
+   "mat": 2,
+   "gate": "",
+   "file": "035.bytes",
+   "triangles": 5508
+  },
+  {
+   "name": "Entrance arch and piers / STONE_ForegroundArchBacking",
+   "mat": 4,
+   "gate": "",
+   "file": "036.bytes",
+   "triangles": 204
+  },
+  {
+   "name": "Rear shrine and trim / TRIM_SanctuaryJamb",
+   "mat": 2,
+   "gate": "",
+   "file": "037.bytes",
+   "triangles": 36936
+  },
+  {
+   "name": "Rear shrine and trim / STONE_SanctuaryButtress",
+   "mat": 4,
+   "gate": "",
+   "file": "038.bytes",
+   "triangles": 216
+  },
+  {
+   "name": "Rear shrine and trim / TRIM_SanctuaryLintel",
+   "mat": 2,
+   "gate": "",
+   "file": "039.bytes",
+   "triangles": 108
+  },
+  {
+   "name": "Shrine lamps and guardians / TRIM_LampPlinth",
+   "mat": 2,
+   "gate": "",
+   "file": "040.bytes",
+   "triangles": 648
+  },
+  {
+   "name": "Shrine lamps and guardians / BRONZE_OilBowl",
+   "mat": 6,
+   "gate": "",
+   "file": "041.bytes",
+   "triangles": 888
+  },
+  {
+   "name": "Shrine lamps and guardians / FLAME_OilWick",
+   "mat": 7,
+   "gate": "",
+   "file": "042.bytes",
+   "triangles": 264
+  },
+  {
+   "name": "Rear shrine and trim / BRONZE_PedestalEyeRelief",
+   "mat": 6,
+   "gate": "",
+   "file": "043.bytes",
+   "triangles": 1296
+  },
+  {
+   "name": "Arrival entrance - West leaf / cast panels and relief",
+   "mat": 6,
+   "gate": "Arrival entrance - West leaf",
+   "file": "044.bytes",
+   "triangles": 96988
+  },
+  {
+   "name": "Arrival entrance - East leaf / cast panels and relief",
+   "mat": 6,
+   "gate": "Arrival entrance - East leaf",
+   "file": "045.bytes",
+   "triangles": 96896
+  },
+  {
+   "name": "West passage - West leaf / cast panels and relief",
+   "mat": 6,
+   "gate": "West passage - West leaf",
+   "file": "046.bytes",
+   "triangles": 96988
+  },
+  {
+   "name": "West passage - East leaf / cast panels and relief",
+   "mat": 6,
+   "gate": "West passage - East leaf",
+   "file": "047.bytes",
+   "triangles": 96896
+  },
+  {
+   "name": "East passage - West leaf / cast panels and relief",
+   "mat": 6,
+   "gate": "East passage - West leaf",
+   "file": "048.bytes",
+   "triangles": 96988
+  },
+  {
+   "name": "East passage - East leaf / cast panels and relief",
+   "mat": 6,
+   "gate": "East passage - East leaf",
+   "file": "049.bytes",
+   "triangles": 96896
+  },
+  {
+   "name": "Entrance arch and piers / TRIM_ArchWeatheredLozenge",
+   "mat": 8,
+   "gate": "",
+   "file": "050.bytes",
+   "triangles": 4032
+  },
+  {
+   "name": "Entrance arch and piers / TRIM_PierWeatheredVolute",
+   "mat": 8,
+   "gate": "",
+   "file": "051.bytes",
+   "triangles": 22848
+  },
+  {
+   "name": "Basin and causeway / STONE_SubmergedPoolBed",
+   "mat": 4,
+   "gate": "",
+   "file": "052.bytes",
+   "triangles": 108
+  },
+  {
+   "name": "Shrine lamps and guardians / BRONZE_KneelingGuardian",
+   "mat": 6,
+   "gate": "",
+   "file": "053.bytes",
+   "triangles": 160
+  },
+  {
+   "name": "Shrine lamps and guardians / BRONZE_GuardianHead",
+   "mat": 6,
+   "gate": "",
+   "file": "054.bytes",
+   "triangles": 160
+  },
+  {
+   "name": "Scattered stone / Fragments",
+   "mat": 4,
+   "gate": "",
+   "file": "055.bytes",
+   "triangles": 13440
+  },
+  {
+   "name": "Side passages / STONE_PortalBacking",
+   "mat": 5,
+   "gate": "",
+   "file": "056.bytes",
+   "triangles": 432
+  },
+  {
+   "name": "Side passages / Reserve dogleg",
+   "mat": 4,
+   "gate": "",
+   "file": "057.bytes",
+   "triangles": 216
+  },
+  {
+   "name": "Side passages / Reserve dogleg",
+   "mat": 5,
+   "gate": "",
+   "file": "058.bytes",
+   "triangles": 864
+  },
+  {
+   "name": "Sacred tree / two-tier flared pedestal",
+   "mat": 9,
+   "gate": "",
+   "file": "059.bytes",
+   "triangles": 3260
+  },
+  {
+   "name": "Sacred tree / pedestal seams and taotie relief lines",
+   "mat": 10,
+   "gate": "",
+   "file": "060.bytes",
+   "triangles": 98726
+  },
+  {
+   "name": "Sacred tree / cast eyes and mask noses",
+   "mat": 9,
+   "gate": "",
+   "file": "061.bytes",
+   "triangles": 23100
+  },
+  {
+   "name": "Sacred tree / tapered sectional casting and finial",
+   "mat": 9,
+   "gate": "",
+   "file": "062.bytes",
+   "triangles": 4056
+  },
+  {
+   "name": "Sacred tree / collar beads and spiral panels",
+   "mat": 10,
+   "gate": "",
+   "file": "063.bytes",
+   "triangles": 128632
+  },
+  {
+   "name": "Sacred tree / raised stem masks",
+   "mat": 11,
+   "gate": "",
+   "file": "064.bytes",
+   "triangles": 6592
+  },
+  {
+   "name": "Sacred tree / tier 1 hooked branch casting",
+   "mat": 9,
+   "gate": "",
+   "file": "065.bytes",
+   "triangles": 11244
+  },
+  {
+   "name": "Sacred tree / tier 1 branch relief and curled tip",
+   "mat": 10,
+   "gate": "",
+   "file": "066.bytes",
+   "triangles": 37446
+  },
+  {
+   "name": "Sacred tree / bird casting",
+   "mat": 9,
+   "gate": "",
+   "file": "067.bytes",
+   "triangles": 45568
+  },
+  {
+   "name": "Sacred tree / layered wing and tail quills",
+   "mat": 9,
+   "gate": "",
+   "file": "068.bytes",
+   "triangles": 112000
+  },
+  {
+   "name": "Sacred tree / bird eyes, feather ridges and talons",
+   "mat": 10,
+   "gate": "",
+   "file": "069.bytes",
+   "triangles": 85952
+  },
+  {
+   "name": "Sacred tree / tier 2 hooked branch casting",
+   "mat": 9,
+   "gate": "",
+   "file": "070.bytes",
+   "triangles": 11244
+  },
+  {
+   "name": "Sacred tree / tier 2 branch relief and curled tip",
+   "mat": 10,
+   "gate": "",
+   "file": "071.bytes",
+   "triangles": 37446
+  },
+  {
+   "name": "Sacred tree / tier 3 hooked branch casting",
+   "mat": 9,
+   "gate": "",
+   "file": "072.bytes",
+   "triangles": 11244
+  },
+  {
+   "name": "Sacred tree / tier 3 branch relief and curled tip",
+   "mat": 10,
+   "gate": "",
+   "file": "073.bytes",
+   "triangles": 37446
+  },
+  {
+   "name": "Sacred tree / zoomorphic stem appliques",
+   "mat": 10,
+   "gate": "",
+   "file": "074.bytes",
+   "triangles": 4488
+  },
+  {
+   "name": "Entrance arch and piers / Cut stone scrollwork",
+   "mat": 2,
+   "gate": "",
+   "file": "075.bytes",
+   "triangles": 102800
+  },
+  {
+   "name": "Rear shrine and trim / Recessed stone borders",
+   "mat": 2,
+   "gate": "",
+   "file": "076.bytes",
+   "triangles": 173216
+  },
+  {
+   "name": "Rear shrine and trim / Worn stone scrolls",
+   "mat": 2,
+   "gate": "",
+   "file": "077.bytes",
+   "triangles": 170648
+  },
+  {
+   "name": "Entrance arch and piers / Fluted profiles",
+   "mat": 2,
+   "gate": "",
+   "file": "078.bytes",
+   "triangles": 4836
+  },
+  {
+   "name": "Scattered stone / Fragments",
+   "mat": 2,
+   "gate": "",
+   "file": "079.bytes",
+   "triangles": 155140
+  },
+  {
+   "name": "Rear shrine and trim / Sanctuary",
+   "mat": 5,
+   "gate": "",
+   "file": "080.bytes",
+   "triangles": 12556
+  },
+  {
+   "name": "Rear shrine and trim / Sanctuary",
+   "mat": 2,
+   "gate": "",
+   "file": "081.bytes",
+   "triangles": 217360
+  },
+  {
+   "name": "Entrance arch and piers / Nave",
+   "mat": 2,
+   "gate": "",
+   "file": "082.bytes",
+   "triangles": 36032
+  },
+  {
+   "name": "Oculus and vault / Oculus",
+   "mat": 2,
+   "gate": "",
+   "file": "083.bytes",
+   "triangles": 20148
+  },
+  {
+   "name": "Ritual bronzes / West | protruding-eye mask",
+   "mat": 9,
+   "gate": "",
+   "file": "084.bytes",
+   "triangles": 6762
+  },
+  {
+   "name": "Ritual bronzes / West | protruding-eye mask",
+   "mat": 10,
+   "gate": "",
+   "file": "085.bytes",
+   "triangles": 5006
+  },
+  {
+   "name": "Ritual bronzes / West | protruding-eye mask",
+   "mat": 11,
+   "gate": "",
+   "file": "086.bytes",
+   "triangles": 2822
+  },
+  {
+   "name": "Ritual bronzes / East | protruding-eye mask",
+   "mat": 9,
+   "gate": "",
+   "file": "087.bytes",
+   "triangles": 6762
+  },
+  {
+   "name": "Ritual bronzes / East | protruding-eye mask",
+   "mat": 10,
+   "gate": "",
+   "file": "088.bytes",
+   "triangles": 5006
+  },
+  {
+   "name": "Ritual bronzes / East | protruding-eye mask",
+   "mat": 11,
+   "gate": "",
+   "file": "089.bytes",
+   "triangles": 2822
+  },
+  {
+   "name": "Ritual bronzes / West altar vessel",
+   "mat": 9,
+   "gate": "",
+   "file": "090.bytes",
+   "triangles": 5948
+  },
+  {
+   "name": "Ritual bronzes / West altar vessel",
+   "mat": 10,
+   "gate": "",
+   "file": "091.bytes",
+   "triangles": 17084
+  },
+  {
+   "name": "Ritual bronzes / West altar vessel",
+   "mat": 11,
+   "gate": "",
+   "file": "092.bytes",
+   "triangles": 11500
+  },
+  {
+   "name": "Ritual bronzes / East altar vessel",
+   "mat": 9,
+   "gate": "",
+   "file": "093.bytes",
+   "triangles": 5948
+  },
+  {
+   "name": "Ritual bronzes / East altar vessel",
+   "mat": 10,
+   "gate": "",
+   "file": "094.bytes",
+   "triangles": 17084
+  },
+  {
+   "name": "Ritual bronzes / East altar vessel",
+   "mat": 11,
+   "gate": "",
+   "file": "095.bytes",
+   "triangles": 11500
+  },
+  {
+   "name": "Ritual bronzes / Small eastern offering vessel",
+   "mat": 9,
+   "gate": "",
+   "file": "096.bytes",
+   "triangles": 5948
+  },
+  {
+   "name": "Ritual bronzes / Small eastern offering vessel",
+   "mat": 10,
+   "gate": "",
+   "file": "097.bytes",
+   "triangles": 17084
+  },
+  {
+   "name": "Ritual bronzes / Small eastern offering vessel",
+   "mat": 11,
+   "gate": "",
+   "file": "098.bytes",
+   "triangles": 11500
+  },
+  {
+   "name": "Ritual bronzes / Sanctuary solar emblem",
+   "mat": 9,
+   "gate": "",
+   "file": "099.bytes",
+   "triangles": 3992
+  },
+  {
+   "name": "Ritual bronzes / Sanctuary solar emblem",
+   "mat": 10,
+   "gate": "",
+   "file": "100.bytes",
+   "triangles": 4600
+  },
+  {
+   "name": "Ritual bronzes / West displaced solar fitting",
+   "mat": 9,
+   "gate": "",
+   "file": "101.bytes",
+   "triangles": 3992
+  },
+  {
+   "name": "Ritual bronzes / West displaced solar fitting",
+   "mat": 10,
+   "gate": "",
+   "file": "102.bytes",
+   "triangles": 4600
+  },
+  {
+   "name": "Ritual bronzes / East displaced solar fitting",
+   "mat": 9,
+   "gate": "",
+   "file": "103.bytes",
+   "triangles": 3992
+  },
+  {
+   "name": "Ritual bronzes / East displaced solar fitting",
+   "mat": 10,
+   "gate": "",
+   "file": "104.bytes",
+   "triangles": 4600
+  },
+  {
+   "name": "Arrival entrance - West leaf / cast panels and relief",
+   "mat": 9,
+   "gate": "Arrival entrance - West leaf",
+   "file": "105.bytes",
+   "triangles": 8856
+  },
+  {
+   "name": "Arrival entrance - West leaf / cast panels and relief",
+   "mat": 10,
+   "gate": "Arrival entrance - West leaf",
+   "file": "106.bytes",
+   "triangles": 14784
+  },
+  {
+   "name": "Arrival entrance - West leaf / cast panels and relief",
+   "mat": 11,
+   "gate": "Arrival entrance - West leaf",
+   "file": "107.bytes",
+   "triangles": 8224
+  },
+  {
+   "name": "Arrival entrance - East leaf / cast panels and relief",
+   "mat": 9,
+   "gate": "Arrival entrance - East leaf",
+   "file": "108.bytes",
+   "triangles": 8856
+  },
+  {
+   "name": "Arrival entrance - East leaf / cast panels and relief",
+   "mat": 10,
+   "gate": "Arrival entrance - East leaf",
+   "file": "109.bytes",
+   "triangles": 14784
+  },
+  {
+   "name": "Arrival entrance - East leaf / cast panels and relief",
+   "mat": 11,
+   "gate": "Arrival entrance - East leaf",
+   "file": "110.bytes",
+   "triangles": 8224
+  },
+  {
+   "name": "West passage - West leaf / cast panels and relief",
+   "mat": 9,
+   "gate": "West passage - West leaf",
+   "file": "111.bytes",
+   "triangles": 8856
+  },
+  {
+   "name": "West passage - West leaf / cast panels and relief",
+   "mat": 10,
+   "gate": "West passage - West leaf",
+   "file": "112.bytes",
+   "triangles": 14784
+  },
+  {
+   "name": "West passage - West leaf / cast panels and relief",
+   "mat": 11,
+   "gate": "West passage - West leaf",
+   "file": "113.bytes",
+   "triangles": 8224
+  },
+  {
+   "name": "West passage - East leaf / cast panels and relief",
+   "mat": 9,
+   "gate": "West passage - East leaf",
+   "file": "114.bytes",
+   "triangles": 8856
+  },
+  {
+   "name": "West passage - East leaf / cast panels and relief",
+   "mat": 10,
+   "gate": "West passage - East leaf",
+   "file": "115.bytes",
+   "triangles": 14784
+  },
+  {
+   "name": "West passage - East leaf / cast panels and relief",
+   "mat": 11,
+   "gate": "West passage - East leaf",
+   "file": "116.bytes",
+   "triangles": 8224
+  },
+  {
+   "name": "East passage - West leaf / cast panels and relief",
+   "mat": 9,
+   "gate": "East passage - West leaf",
+   "file": "117.bytes",
+   "triangles": 8856
+  },
+  {
+   "name": "East passage - West leaf / cast panels and relief",
+   "mat": 10,
+   "gate": "East passage - West leaf",
+   "file": "118.bytes",
+   "triangles": 14784
+  },
+  {
+   "name": "East passage - West leaf / cast panels and relief",
+   "mat": 11,
+   "gate": "East passage - West leaf",
+   "file": "119.bytes",
+   "triangles": 8224
+  },
+  {
+   "name": "East passage - East leaf / cast panels and relief",
+   "mat": 9,
+   "gate": "East passage - East leaf",
+   "file": "120.bytes",
+   "triangles": 8856
+  },
+  {
+   "name": "East passage - East leaf / cast panels and relief",
+   "mat": 10,
+   "gate": "East passage - East leaf",
+   "file": "121.bytes",
+   "triangles": 14784
+  },
+  {
+   "name": "East passage - East leaf / cast panels and relief",
+   "mat": 11,
+   "gate": "East passage - East leaf",
+   "file": "122.bytes",
+   "triangles": 8224
+  },
+  {
+   "name": "Arrival portal / cracked stone frame and approach slabs",
+   "mat": 5,
+   "gate": "",
+   "file": "123.bytes",
+   "triangles": 25392
+  },
+  {
+   "name": "Arrival portal / engraved portal surrounds",
+   "mat": 2,
+   "gate": "",
+   "file": "124.bytes",
+   "triangles": 6600
+  },
+  {
+   "name": "Arrival portal / archaic stone scrolls",
+   "mat": 2,
+   "gate": "",
+   "file": "125.bytes",
+   "triangles": 43176
+  },
+  {
+   "name": "Front stairs - West leaf / cast panels and relief",
+   "mat": 9,
+   "gate": "Front stairs - West leaf",
+   "file": "126.bytes",
+   "triangles": 8856
+  },
+  {
+   "name": "Front stairs - West leaf / cast panels and relief",
+   "mat": 10,
+   "gate": "Front stairs - West leaf",
+   "file": "127.bytes",
+   "triangles": 14784
+  },
+  {
+   "name": "Front stairs - West leaf / cast panels and relief",
+   "mat": 11,
+   "gate": "Front stairs - West leaf",
+   "file": "128.bytes",
+   "triangles": 8224
+  },
+  {
+   "name": "Front stairs - West leaf / cast panels and relief",
+   "mat": 6,
+   "gate": "Front stairs - West leaf",
+   "file": "129.bytes",
+   "triangles": 96988
+  },
+  {
+   "name": "Front stairs - East leaf / cast panels and relief",
+   "mat": 9,
+   "gate": "Front stairs - East leaf",
+   "file": "130.bytes",
+   "triangles": 8856
+  },
+  {
+   "name": "Front stairs - East leaf / cast panels and relief",
+   "mat": 10,
+   "gate": "Front stairs - East leaf",
+   "file": "131.bytes",
+   "triangles": 14784
+  },
+  {
+   "name": "Front stairs - East leaf / cast panels and relief",
+   "mat": 11,
+   "gate": "Front stairs - East leaf",
+   "file": "132.bytes",
+   "triangles": 8224
+  },
+  {
+   "name": "Front stairs - East leaf / cast panels and relief",
+   "mat": 6,
+   "gate": "Front stairs - East leaf",
+   "file": "133.bytes",
+   "triangles": 96896
+  },
+  {
+   "name": "Front door masonry / rising jambs, lintel crest and recessed reveal",
+   "mat": 2,
+   "gate": "",
+   "file": "134.bytes",
+   "triangles": 6440
+  },
+  {
+   "name": "Front door masonry / bronze age stone scroll relief",
+   "mat": 2,
+   "gate": "",
+   "file": "135.bytes",
+   "triangles": 40606
+  },
+  {
+   "name": "Front door masonry / hand-cut portal beads",
+   "mat": 2,
+   "gate": "",
+   "file": "136.bytes",
+   "triangles": 10972
+  }
+ ],
+ "materials": [
+  {
+   "name": "Basalt • wet cut slabs / Stone Tiles",
+   "textures": {
+    "base": "M00_Base.png",
+    "normal": "M00_Normal.png",
+    "mask": "M00_Mask.png"
+   },
+   "tint": [
+    0.30000001192092896,
+    0.33000001311302185,
+    0.3700000047683716
+   ],
+   "rough": [
+    0.18000000715255737,
+    0.41999998688697815
+   ],
+   "meta": 0.0,
+   "tile": 0.949999988079071,
+   "normalScale": 0.8799999952316284,
+   "coat": 0.0,
+   "oxide": false,
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Causeway • weathered basalt, water-worn edges",
+   "textures": {
+    "base": "M01_Base.png",
+    "normal": "Water_Normal.png",
+    "mask": "M01_Mask.png"
+   },
+   "tint": [
+    0.23999999463558197,
+    0.2549999952316284,
+    0.28600001335144043
+   ],
+   "rough": [
+    0.114,
+    0.114
+   ],
+   "meta": 0.41,
+   "tile": 1.0,
+   "normalScale": 0.49,
+   "coat": 0.2199999988079071,
+   "oxide": false,
+   "base": [
+    0.011,
+    0.018,
+    0.024
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "water": true
+  },
+  {
+   "name": "Carved basalt • Rock 01",
+   "textures": {
+    "base": "M02_Base.png",
+    "normal": "M02_Normal.png",
+    "mask": "M02_Mask.png"
+   },
+   "tint": [
+    0.23000000417232513,
+    0.25600001215934753,
+    0.28600001335144043
+   ],
+   "rough": [
+    0.5099999904632568,
+    0.7799999713897705
+   ],
+   "meta": 0.0,
+   "tile": 1.2400000095367432,
+   "normalScale": 0.8799999952316284,
+   "coat": 0.0,
+   "oxide": false,
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "WATER | Transparent rippled pool",
+   "textures": {
+    "normal": "Water_Normal.png"
+   },
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": [
+    0.114,
+    0.114
+   ],
+   "meta": 0.41,
+   "tile": 1.0,
+   "normalScale": 0.49,
+   "coat": 0.3400000035762787,
+   "oxide": false,
+   "base": [
+    0.011,
+    0.018,
+    0.024
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "water": true
+  },
+  {
+   "name": "STONE | Dark basalt",
+   "textures": {
+    "base": "M04_Base.png",
+    "normal": "M04_Normal.png",
+    "mask": "M04_Mask.png"
+   },
+   "tint": [
+    0.49000000953674316,
+    0.5099999904632568,
+    0.5400000214576721
+   ],
+   "rough": [
+    0.38,
+    0.76
+   ],
+   "meta": 0.0,
+   "tile": 1.0,
+   "normalScale": 0.6600000262260437,
+   "coat": 0.0,
+   "oxide": false,
+   "base": [
+    0.49000000953674316,
+    0.5099999904632568,
+    0.5400000214576721
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Vault • soot-stained sandstone / Large Sandstone Blocks",
+   "textures": {
+    "base": "M05_Base.png",
+    "normal": "M05_Normal.png",
+    "mask": "M05_Mask.png"
+   },
+   "tint": [
+    0.1899999976158142,
+    0.20999999344348907,
+    0.23499999940395355
+   ],
+   "rough": [
+    0.6600000262260437,
+    0.9200000166893005
+   ],
+   "meta": 0.0,
+   "tile": 0.6800000071525574,
+   "normalScale": 0.8799999952316284,
+   "coat": 0.0,
+   "oxide": false,
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "BRONZE | Oxidized copper",
+   "textures": {
+    "base": "M06_Base.png",
+    "normal": "M06_Normal.png",
+    "mask": "M06_Mask.png"
+   },
+   "tint": [
+    0.27,
+    0.3,
+    0.23
+   ],
+   "rough": [
+    0.33,
+    0.65
+   ],
+   "meta": 0.68,
+   "tile": 1.0,
+   "normalScale": 0.6600000262260437,
+   "coat": 0.0,
+   "oxide": false,
+   "base": [
+    0.3100000023841858,
+    0.4399999976158142,
+    0.4000000059604645
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FLAME | Oil fire",
+   "textures": {},
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": [
+    0.3199999928474426,
+    0.3199999928474426
+   ],
+   "meta": 0.0,
+   "tile": 1.0,
+   "normalScale": 0.8,
+   "coat": 0.0,
+   "oxide": false,
+   "base": [
+    0.9800000190734863,
+    0.33000001311302185,
+    0.06499999761581421
+   ],
+   "emission": [
+    7.0,
+    2.1700000166893005,
+    0.38499999791383743
+   ]
+  },
+  {
+   "name": "TRIM | Chiseled ancient friezes",
+   "textures": {
+    "base": "M08_Base.png",
+    "normal": "M08_Normal.png",
+    "mask": "M08_Mask.png"
+   },
+   "tint": [
+    0.23000000417232513,
+    0.2549999952316284,
+    0.2800000011920929
+   ],
+   "rough": [
+    0.38,
+    0.76
+   ],
+   "meta": 0.0,
+   "tile": 1.0,
+   "normalScale": 0.6600000262260437,
+   "coat": 0.0,
+   "oxide": false,
+   "base": [
+    0.550000011920929,
+    0.5400000214576721,
+    0.5099999904632568
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Sacred tree • cast copper and malachite patina",
+   "textures": {
+    "base": "M09_Base.png",
+    "normal": "M09_Normal.png",
+    "mask": "M09_Mask.png"
+   },
+   "tint": [
+    0.5995000004768372,
+    0.37060001492500305,
+    0.10350000113248825
+   ],
+   "rough": [
+    0.2800000011920929,
+    0.6100000143051147
+   ],
+   "meta": 0.55,
+   "tile": 1.0,
+   "normalScale": 0.6600000262260437,
+   "coat": 0.12999999523162842,
+   "oxide": true,
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "oxidation": [
+    0.023,
+    0.077,
+    0.06
+   ]
+  },
+  {
+   "name": "Cast relief • worn high edges",
+   "textures": {
+    "base": "M10_Base.png",
+    "normal": "M10_Normal.png",
+    "mask": "M10_Mask.png"
+   },
+   "tint": [
+    0.9347999691963196,
+    0.5813999772071838,
+    0.1889999955892563
+   ],
+   "rough": [
+    0.23999999463558197,
+    0.4699999988079071
+   ],
+   "meta": 0.55,
+   "tile": 1.0,
+   "normalScale": 0.6600000262260437,
+   "coat": 0.12999999523162842,
+   "oxide": true,
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "oxidation": [
+    0.023,
+    0.077,
+    0.06
+   ]
+  },
+  {
+   "name": "Cast recess • dark green oxide",
+   "textures": {
+    "base": "M11_Base.png",
+    "normal": "M11_Normal.png",
+    "mask": "M11_Mask.png"
+   },
+   "tint": [
+    0.1899999976158142,
+    0.23000000417232513,
+    0.12999999523162842
+   ],
+   "rough": [
+    0.44999998807907104,
+    0.7200000286102295
+   ],
+   "meta": 0.55,
+   "tile": 1.0,
+   "normalScale": 0.6600000262260437,
+   "coat": 0.0,
+   "oxide": true,
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "oxidation": [
+    0.023,
+    0.077,
+    0.06
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "name": "Arrival entrance - West leaf",
+   "gate": 0,
+   "p": [
+    2.240000009536743,
+    0.029999999329447746,
+    -14.75
+   ],
+   "yaw": 80.99999883893577
+  },
+  {
+   "name": "Arrival entrance - East leaf",
+   "gate": 0,
+   "p": [
+    -2.240000009536743,
+    0.029999999329447746,
+    -14.75
+   ],
+   "yaw": -80.99999883893577
+  },
+  {
+   "name": "West passage - West leaf",
+   "gate": 1,
+   "p": [
+    -11.649999618530273,
+    0.029999999329447746,
+    -1.940000057220459
+   ],
+   "yaw": 67.99999733881295
+  },
+  {
+   "name": "West passage - East leaf",
+   "gate": 1,
+   "p": [
+    -11.649999618530273,
+    0.029999999329447746,
+    2.5399999618530273
+   ],
+   "yaw": -67.99999733881295
+  },
+  {
+   "name": "East passage - West leaf",
+   "gate": 2,
+   "p": [
+    11.649999618530273,
+    0.029999999329447746,
+    2.5399999618530273
+   ],
+   "yaw": 67.99999733881295
+  },
+  {
+   "name": "East passage - East leaf",
+   "gate": 2,
+   "p": [
+    11.649999618530273,
+    0.029999999329447746,
+    -1.940000057220459
+   ],
+   "yaw": -67.99999733881295
+  },
+  {
+   "name": "Front stairs - West leaf",
+   "gate": 3,
+   "p": [
+    2.240000009536743,
+    1.2689999341964722,
+    9.34000015258789
+   ],
+   "yaw": -0.0
+  },
+  {
+   "name": "Front stairs - East leaf",
+   "gate": 3,
+   "p": [
+    -2.240000009536743,
+    1.2689999341964722,
+    9.34000015258789
+   ],
+   "yaw": -0.0
+  }
+ ],
+ "lights": [
+  {
+   "name": "Cold sky through central oculus",
+   "p": [
+    0.0,
+    20.0,
+    1.399999976158142
+   ],
+   "f": [
+    -3.0209594825691966e-09,
+    -0.998873770236969,
+    -0.04744630679488182
+   ],
+   "up": [
+    -1.5102254735666065e-07,
+    0.04744630679488182,
+    -0.998873770236969
+   ],
+   "type": "AREA",
+   "watts": 890.0,
+   "color": [
+    0.5600000023841858,
+    0.7300000190734863,
+    1.0
+   ],
+   "width": 3.9000000953674316,
+   "height": 0.25,
+   "shape": "DISK",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Soft cold return on sanctuary",
+   "p": [
+    -1.0,
+    8.0,
+    -6.0
+   ],
+   "f": [
+    0.061313942074775696,
+    -0.18394175171852112,
+    0.9810229539871216
+   ],
+   "up": [
+    0.01147396583110094,
+    0.9829371571540833,
+    0.18358354270458221
+   ],
+   "type": "AREA",
+   "watts": 36.0,
+   "color": [
+    0.6200000047683716,
+    0.7400000095367432,
+    0.9300000071525574
+   ],
+   "width": 7.0,
+   "height": 0.25,
+   "shape": "DISK",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Track wash",
+   "p": [
+    0.0,
+    5.0,
+    -8.0
+   ],
+   "f": [
+    -0.0,
+    -0.7808687686920166,
+    0.6246951222419739
+   ],
+   "up": [
+    0.0,
+    0.6246951222419739,
+    0.7808687686920166
+   ],
+   "type": "AREA",
+   "watts": 194.0,
+   "color": [
+    0.6700000166893005,
+    0.75,
+    0.9100000262260437
+   ],
+   "width": 5.0,
+   "height": 0.25,
+   "shape": "DISK",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Warm oil lamp",
+   "p": [
+    -6.25,
+    0.8500000238418579,
+    4.800000190734863
+   ],
+   "f": [
+    0.7885217666625977,
+    -0.10723894089460373,
+    -0.6055850386619568
+   ],
+   "up": [
+    0.08505070954561234,
+    0.994233250617981,
+    -0.06531896442174911
+   ],
+   "type": "POINT",
+   "watts": 124.0,
+   "color": [
+    1.0,
+    0.5400000214576721,
+    0.23499999940395355
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.10999999940395355,
+   "shadows": true
+  },
+  {
+   "name": "Warm oil lamp.001",
+   "p": [
+    -2.2799999713897705,
+    1.2000000476837158,
+    7.699999809265137
+   ],
+   "f": [
+    0.28080105781555176,
+    -0.14778967201709747,
+    -0.9483190178871155
+   ],
+   "up": [
+    0.04196033999323845,
+    0.9890187978744507,
+    -0.14170785248279572
+   ],
+   "type": "POINT",
+   "watts": 124.0,
+   "color": [
+    1.0,
+    0.5400000214576721,
+    0.23499999940395355
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.10999999940395355,
+   "shadows": true
+  },
+  {
+   "name": "Warm oil lamp.002",
+   "p": [
+    -8.75,
+    0.8500000238418579,
+    -1.399999976158142
+   ],
+   "f": [
+    0.9829289317131042,
+    -0.09548443555831909,
+    0.1572687178850174
+   ],
+   "up": [
+    0.09428519755601883,
+    0.9954309463500977,
+    0.01508569810539484
+   ],
+   "type": "POINT",
+   "watts": 124.0,
+   "color": [
+    1.0,
+    0.5400000214576721,
+    0.23499999940395355
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.10999999940395355,
+   "shadows": true
+  },
+  {
+   "name": "Warm oil lamp.003",
+   "p": [
+    6.25,
+    0.8500000238418579,
+    4.800000190734863
+   ],
+   "f": [
+    -0.7885217666625977,
+    -0.10723894089460373,
+    -0.6055850386619568
+   ],
+   "up": [
+    -0.08505070954561234,
+    0.994233250617981,
+    -0.06531896442174911
+   ],
+   "type": "POINT",
+   "watts": 124.0,
+   "color": [
+    1.0,
+    0.5400000214576721,
+    0.23499999940395355
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.10999999940395355,
+   "shadows": true
+  },
+  {
+   "name": "Warm oil lamp.004",
+   "p": [
+    2.2799999713897705,
+    1.2000000476837158,
+    7.699999809265137
+   ],
+   "f": [
+    -0.28080105781555176,
+    -0.14778967201709747,
+    -0.9483190178871155
+   ],
+   "up": [
+    -0.04196033999323845,
+    0.9890187978744507,
+    -0.14170785248279572
+   ],
+   "type": "POINT",
+   "watts": 124.0,
+   "color": [
+    1.0,
+    0.5400000214576721,
+    0.23499999940395355
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.10999999940395355,
+   "shadows": true
+  },
+  {
+   "name": "Warm oil lamp.005",
+   "p": [
+    8.75,
+    0.8500000238418579,
+    -1.399999976158142
+   ],
+   "f": [
+    -0.9829289317131042,
+    -0.09548443555831909,
+    0.1572687178850174
+   ],
+   "up": [
+    -0.09428519755601883,
+    0.9954309463500977,
+    0.01508569810539484
+   ],
+   "type": "POINT",
+   "watts": 124.0,
+   "color": [
+    1.0,
+    0.5400000214576721,
+    0.23499999940395355
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.10999999940395355,
+   "shadows": true
+  },
+  {
+   "name": "Concentrated cold shaft",
+   "p": [
+    -0.3499999940395355,
+    20.5,
+    1.2000000476837158
+   ],
+   "f": [
+    0.030652593821287155,
+    -0.9992292523384094,
+    -0.024520670995116234
+   ],
+   "up": [
+    0.7802668213844299,
+    0.0392535962164402,
+    -0.6242138147354126
+   ],
+   "type": "SPOT",
+   "watts": 420.0,
+   "color": [
+    0.6700000166893005,
+    0.8199999928474426,
+    1.0
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 25.999999585151052,
+   "blend": 0.8199999928474426,
+   "radius": 0.6100000143051147,
+   "shadows": true
+  },
+  {
+   "name": "Cold shaft · narrow left opening",
+   "p": [
+    -2.450000047683716,
+    19.299999237060547,
+    0.44999998807907104
+   ],
+   "f": [
+    0.08601732552051544,
+    -0.9957172274589539,
+    0.03388582170009613
+   ],
+   "up": [
+    0.9264236688613892,
+    0.09245122224092484,
+    0.36495473980903625
+   ],
+   "type": "SPOT",
+   "watts": 0.0,
+   "color": [
+    0.6100000143051147,
+    0.7699999809265137,
+    1.0
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 9.000000250447817,
+   "blend": 0.5400000214576721,
+   "radius": 0.1599999964237213,
+   "shadows": true
+  },
+  {
+   "name": "Cold shaft · narrow right opening",
+   "p": [
+    2.0999999046325684,
+    19.450000762939453,
+    0.4000000059604645
+   ],
+   "f": [
+    -0.08801736682653427,
+    -0.9956344366073608,
+    0.0310653243213892
+   ],
+   "up": [
+    -0.9388735890388489,
+    0.09333869069814682,
+    0.33136722445487976
+   ],
+   "type": "SPOT",
+   "watts": 0.0,
+   "color": [
+    0.6299999952316284,
+    0.7900000214576721,
+    1.0
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 7.999999938029066,
+   "blend": 0.5400000214576721,
+   "radius": 0.1599999964237213,
+   "shadows": true
+  },
+  {
+   "name": "Cool raking light on cast copper",
+   "p": [
+    -2.5,
+    9.100000381469727,
+    -3.700000047683716
+   ],
+   "f": [
+    0.3391096591949463,
+    -0.6917839646339417,
+    0.6375261545181274
+   ],
+   "up": [
+    0.3248707354068756,
+    0.722104549407959,
+    0.6107569336891174
+   ],
+   "type": "AREA",
+   "watts": 810.0,
+   "color": [
+    0.7200000286102295,
+    0.8299999833106995,
+    1.0
+   ],
+   "width": 4.0,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Low amber bounce from altar flames",
+   "p": [
+    2.5999999046325684,
+    3.299999952316284,
+    2.9000000953674316
+   ],
+   "f": [
+    -0.8039100170135498,
+    -0.09275858849287033,
+    -0.5874729752540588
+   ],
+   "up": [
+    -0.07489249855279922,
+    0.9956886172294617,
+    -0.05472905933856964
+   ],
+   "type": "AREA",
+   "watts": 78.0,
+   "color": [
+    1.0,
+    0.6100000143051147,
+    0.3100000023841858
+   ],
+   "width": 3.0,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Grazing spill on foreground basalt",
+   "p": [
+    0.0,
+    4.199999809265137,
+    -6.800000190734863
+   ],
+   "f": [
+    -2.6248317297472568e-08,
+    -0.9269468188285828,
+    -0.3751927614212036
+   ],
+   "up": [
+    -1.5227153937757976e-07,
+    0.3751927614212036,
+    -0.9269468188285828
+   ],
+   "type": "AREA",
+   "watts": 82.0,
+   "color": [
+    0.6700000166893005,
+    0.7699999809265137,
+    1.0
+   ],
+   "width": 2.75,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Left gate · soft warm spill",
+   "p": [
+    -8.800000190734863,
+    4.800000190734863,
+    0.20000000298023224
+   ],
+   "f": [
+    -0.6217171549797058,
+    -0.782903254032135,
+    0.02302665449678898
+   ],
+   "up": [
+    -0.7823668718338013,
+    0.6221434473991394,
+    0.028976690024137497
+   ],
+   "type": "AREA",
+   "watts": 145.0,
+   "color": [
+    1.0,
+    0.6700000166893005,
+    0.36000001430511475
+   ],
+   "width": 2.0,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Left reserve passage · soft reflected sky",
+   "p": [
+    -14.399999618530273,
+    3.609999895095825,
+    0.5
+   ],
+   "f": [
+    0.5393115282058716,
+    -0.840190589427948,
+    -0.0567697212100029
+   ],
+   "up": [
+    0.8355741500854492,
+    0.5422912240028381,
+    -0.08795509487390518
+   ],
+   "type": "AREA",
+   "watts": 38.0,
+   "color": [
+    0.5899999737739563,
+    0.7200000286102295,
+    1.0
+   ],
+   "width": 2.0,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Right gate · soft warm spill",
+   "p": [
+    8.800000190734863,
+    4.800000190734863,
+    0.20000000298023224
+   ],
+   "f": [
+    0.6217171549797058,
+    -0.782903254032135,
+    0.02302665449678898
+   ],
+   "up": [
+    0.7823668718338013,
+    0.6221434473991394,
+    0.028976690024137497
+   ],
+   "type": "AREA",
+   "watts": 145.0,
+   "color": [
+    1.0,
+    0.6700000166893005,
+    0.36000001430511475
+   ],
+   "width": 2.0,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Right reserve passage · soft reflected sky",
+   "p": [
+    14.399999618530273,
+    3.609999895095825,
+    0.5
+   ],
+   "f": [
+    -0.5393115282058716,
+    -0.840190589427948,
+    -0.0567697212100029
+   ],
+   "up": [
+    -0.8355741500854492,
+    0.5422912240028381,
+    -0.08795509487390518
+   ],
+   "type": "AREA",
+   "watts": 38.0,
+   "color": [
+    0.5899999737739563,
+    0.7200000286102295,
+    1.0
+   ],
+   "width": 2.0,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Daybreak · highlight inside upper shaft",
+   "p": [
+    -0.699999988079071,
+    20.559999465942383,
+    1.7999999523162842
+   ],
+   "f": [
+    0.10113483667373657,
+    -0.7101912498474121,
+    0.6967066526412964
+   ],
+   "up": [
+    0.10202297568321228,
+    0.7040088176727295,
+    0.7028249502182007
+   ],
+   "type": "AREA",
+   "watts": 3820.0,
+   "color": [
+    0.6899999976158142,
+    0.8199999928474426,
+    1.0
+   ],
+   "width": 2.0999999046325684,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Daybreak · narrow cold beam northwest",
+   "p": [
+    -1.309999942779541,
+    19.600000381469727,
+    1.7000000476837158
+   ],
+   "f": [
+    0.058751676231622696,
+    -0.9982074499130249,
+    -0.011407993733882904
+   ],
+   "up": [
+    0.9799052476882935,
+    0.05984899401664734,
+    -0.19027309119701385
+   ],
+   "type": "SPOT",
+   "watts": 7900.0,
+   "color": [
+    0.6700000166893005,
+    0.8199999928474426,
+    1.0
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 9.000000250447817,
+   "blend": 0.5400000214576721,
+   "radius": 0.1599999964237213,
+   "shadows": true
+  },
+  {
+   "name": "Daybreak · central shaft beam",
+   "p": [
+    0.029999999329447746,
+    19.399999618530273,
+    2.259999990463257
+   ],
+   "f": [
+    0.008789503946900368,
+    -0.9978371262550354,
+    -0.06514474749565125
+   ],
+   "up": [
+    0.1334199756383896,
+    0.06573502719402313,
+    -0.9888771772384644
+   ],
+   "type": "SPOT",
+   "watts": 8800.0,
+   "color": [
+    0.75,
+    0.8600000143051147,
+    1.0
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 8.499999667351618,
+   "blend": 0.5400000214576721,
+   "radius": 0.1599999964237213,
+   "shadows": true
+  },
+  {
+   "name": "Daybreak · narrow cold beam southeast",
+   "p": [
+    1.649999976158142,
+    19.649999618530273,
+    2.4000000953674316
+   ],
+   "f": [
+    0.007594124414026737,
+    -0.9948315024375916,
+    -0.10125506669282913
+   ],
+   "up": [
+    0.0744033232331276,
+    0.10153944790363312,
+    -0.9920452833175659
+   ],
+   "type": "SPOT",
+   "watts": 6280.0,
+   "color": [
+    0.6200000047683716,
+    0.7599999904632568,
+    1.0
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 7.999999938029066,
+   "blend": 0.5400000214576721,
+   "radius": 0.1599999964237213,
+   "shadows": true
+  },
+  {
+   "name": "Pale reflection in the carved rear shrine",
+   "p": [
+    0.0,
+    9.5,
+    7.0
+   ],
+   "f": [
+    -0.0,
+    -0.5771105885505676,
+    0.8166660070419312
+   ],
+   "up": [
+    0.0,
+    0.8166660070419312,
+    0.5771105885505676
+   ],
+   "type": "AREA",
+   "watts": 91.0,
+   "color": [
+    0.6899999976158142,
+    0.7799999713897705,
+    0.8999999761581421
+   ],
+   "width": 4.0,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Raking bounce on chiseled pier",
+   "p": [
+    -2.930000066757202,
+    5.400000095367432,
+    -3.4700000286102295
+   ],
+   "f": [
+    -0.5216529965400696,
+    -0.6148054003715515,
+    -0.5915171504020691
+   ],
+   "up": [
+    -0.4066486954689026,
+    0.7886788249015808,
+    -0.46111008524894714
+   ],
+   "type": "AREA",
+   "watts": 89.0,
+   "color": [
+    0.5799999833106995,
+    0.6800000071525574,
+    0.8199999928474426
+   ],
+   "width": 1.7999999523162842,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Raking bounce on chiseled pier.001",
+   "p": [
+    2.930000066757202,
+    5.400000095367432,
+    -3.4700000286102295
+   ],
+   "f": [
+    0.5216529965400696,
+    -0.6148054003715515,
+    -0.5915171504020691
+   ],
+   "up": [
+    0.4066486954689026,
+    0.7886788249015808,
+    -0.46111008524894714
+   ],
+   "type": "AREA",
+   "watts": 89.0,
+   "color": [
+    0.5799999833106995,
+    0.6800000071525574,
+    0.8199999928474426
+   ],
+   "width": 1.7999999523162842,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Eastern bronze · oil-light graze",
+   "p": [
+    3.299999952316284,
+    2.6500000953674316,
+    5.900000095367432
+   ],
+   "f": [
+    -0.22812943160533905,
+    -0.557162344455719,
+    0.7984529733657837
+   ],
+   "up": [
+    -0.1530642956495285,
+    0.8304036259651184,
+    0.5357248783111572
+   ],
+   "type": "AREA",
+   "watts": 81.0,
+   "color": [
+    1.0,
+    0.6200000047683716,
+    0.33000001311302185
+   ],
+   "width": 1.350000023841858,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Western bronze · oil-light graze",
+   "p": [
+    -4.21999979019165,
+    2.759999990463257,
+    5.909999847412109
+   ],
+   "f": [
+    0.5424203276634216,
+    -0.5177649259567261,
+    0.661588728427887
+   ],
+   "up": [
+    0.3282744884490967,
+    0.8555229306221008,
+    0.40039530396461487
+   ],
+   "type": "AREA",
+   "watts": 87.0,
+   "color": [
+    1.0,
+    0.6600000262260437,
+    0.4099999964237213
+   ],
+   "width": 1.5,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Sanctuary relief · reflected sky",
+   "p": [
+    0.0,
+    8.279999732971191,
+    7.21999979019165
+   ],
+   "f": [
+    -0.0,
+    0.22242216765880585,
+    0.9749504327774048
+   ],
+   "up": [
+    0.0,
+    0.9749504327774048,
+    -0.22242216765880585
+   ],
+   "type": "AREA",
+   "watts": 116.0,
+   "color": [
+    0.6499999761581421,
+    0.7599999904632568,
+    1.0
+   ],
+   "width": 1.7000000476837158,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Long reflection along the worn footway",
+   "p": [
+    0.07000000029802322,
+    5.699999809265137,
+    3.680000066757202
+   ],
+   "f": [
+    -0.005215038545429707,
+    -0.4201858341693878,
+    -0.9074230790138245
+   ],
+   "up": [
+    -0.002414732240140438,
+    0.9074380993843079,
+    -0.4201788902282715
+   ],
+   "type": "AREA",
+   "watts": 147.0,
+   "color": [
+    0.7099999785423279,
+    0.7900000214576721,
+    1.0
+   ],
+   "width": 2.1700000762939453,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Solar recess · cold narrow raking light",
+   "p": [
+    -1.7999999523162842,
+    15.199999809265137,
+    7.329999923706055
+   ],
+   "f": [
+    0.5210219621658325,
+    -0.5412835478782654,
+    0.6599608063697815
+   ],
+   "up": [
+    0.33540329337120056,
+    0.8408401608467102,
+    0.42484408617019653
+   ],
+   "type": "AREA",
+   "watts": 0.0,
+   "color": [
+    0.7300000190734863,
+    0.8100000023841858,
+    1.0
+   ],
+   "width": 1.649999976158142,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "West inner pier · reflection from guardian lamp",
+   "p": [
+    -5.099999904632568,
+    1.8700000047683716,
+    3.809999942779541
+   ],
+   "f": [
+    -0.22447587549686432,
+    0.9473640322685242,
+    0.2282804399728775
+   ],
+   "up": [
+    0.66423499584198,
+    0.32015836238861084,
+    -0.6754927635192871
+   ],
+   "type": "AREA",
+   "watts": 102.0,
+   "color": [
+    0.8899999856948853,
+    0.699999988079071,
+    0.46000000834465027
+   ],
+   "width": 1.0,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "East inner pier · reflection from guardian lamp",
+   "p": [
+    5.150000095367432,
+    1.7999999523162842,
+    3.950000047683716
+   ],
+   "f": [
+    0.1969985067844391,
+    0.968298077583313,
+    0.153591588139534
+   ],
+   "up": [
+    -0.7636306881904602,
+    0.2497975081205368,
+    -0.595373272895813
+   ],
+   "type": "AREA",
+   "watts": 106.0,
+   "color": [
+    0.8899999856948853,
+    0.7200000286102295,
+    0.44999998807907104
+   ],
+   "width": 1.149999976158142,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Solar relief · narrow concealed bounce",
+   "p": [
+    0.0,
+    12.720000267028809,
+    7.349999904632568
+   ],
+   "f": [
+    -0.0,
+    0.3683645725250244,
+    0.9296814203262329
+   ],
+   "up": [
+    0.0,
+    0.9296814203262329,
+    -0.3683645725250244
+   ],
+   "type": "SPOT",
+   "watts": 145.0,
+   "color": [
+    0.7200000286102295,
+    0.8100000023841858,
+    0.949999988079071
+   ],
+   "width": 0,
+   "height": 0,
+   "shape": "",
+   "angle": 53.0000003364945,
+   "blend": 0.5400000214576721,
+   "radius": 0.1599999964237213,
+   "shadows": true
+  },
+  {
+   "name": "Entrance · cold light through the seam",
+   "p": [
+    0.0,
+    2.359999895095825,
+    -12.9399995803833
+   ],
+   "f": [
+    1.0361584656948253e-07,
+    -0.21308815479278564,
+    -0.9770329594612122
+   ],
+   "up": [
+    -6.482443382083147e-08,
+    0.9770329594612122,
+    -0.21308815479278564
+   ],
+   "type": "AREA",
+   "watts": 0.0,
+   "color": [
+    0.5299999713897705,
+    0.7300000190734863,
+    1.0
+   ],
+   "width": 2.4000000953674316,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Entrance · cold floor bounce",
+   "p": [
+    0.18000000715255737,
+    4.449999809265137,
+    -13.460000038146973
+   ],
+   "f": [
+    -0.03942178562283516,
+    -0.9023205041885376,
+    -0.42925941944122314
+   ],
+   "up": [
+    -0.08251889050006866,
+    0.43106579780578613,
+    -0.8985393047332764
+   ],
+   "type": "AREA",
+   "watts": 0.0,
+   "color": [
+    0.5400000214576721,
+    0.699999988079071,
+    1.0
+   ],
+   "width": 1.9500000476837158,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Entrance · weathered bronze grazing fill",
+   "p": [
+    -2.3299999237060547,
+    3.359999895095825,
+    -17.049999237060547
+   ],
+   "f": [
+    0.6778702139854431,
+    -0.22110773622989655,
+    0.701144278049469
+   ],
+   "up": [
+    0.15368616580963135,
+    0.9752494096755981,
+    0.15896287560462952
+   ],
+   "type": "AREA",
+   "watts": 0.0,
+   "color": [
+    0.7300000190734863,
+    0.5299999713897705,
+    0.36000001430511475
+   ],
+   "width": 2.799999952316284,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Entrance · low soft copper return",
+   "p": [
+    1.649999976158142,
+    2.75,
+    -16.899999618530273
+   ],
+   "f": [
+    -0.580173671245575,
+    0.20745614171028137,
+    0.7876296639442444
+   ],
+   "up": [
+    0.12303734570741653,
+    0.9782443046569824,
+    -0.16703252494335175
+   ],
+   "type": "AREA",
+   "watts": 0.0,
+   "color": [
+    0.4300000071525574,
+    0.5199999809265137,
+    0.5600000023841858
+   ],
+   "width": 2.950000047683716,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Rear gate · soft warm bronze grazing light",
+   "p": [
+    -2.740000009536743,
+    2.740000009536743,
+    7.329999923706055
+   ],
+   "f": [
+    0.6555778980255127,
+    0.21852611005306244,
+    0.7228166460990906
+   ],
+   "up": [
+    -0.14680902659893036,
+    0.9758310914039612,
+    -0.16186651587486267
+   ],
+   "type": "AREA",
+   "watts": 215.0,
+   "color": [
+    0.9100000262260437,
+    0.6899999976158142,
+    0.44999998807907104
+   ],
+   "width": 2.4000000953674316,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Rear gate · soft cool bounce on relief",
+   "p": [
+    2.5299999713897705,
+    5.909999847412109,
+    7.920000076293945
+   ],
+   "f": [
+    -0.6318376660346985,
+    -0.6566851735115051,
+    0.41175931692123413
+   ],
+   "up": [
+    -0.5501694679260254,
+    0.7541648149490356,
+    0.3585372567176819
+   ],
+   "type": "AREA",
+   "watts": 194.0,
+   "color": [
+    0.6399999856948853,
+    0.7699999809265137,
+    1.0
+   ],
+   "width": 2.5999999046325684,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  },
+  {
+   "name": "Rear gate · stair and threshold bounce",
+   "p": [
+    0.0,
+    3.8399999141693115,
+    7.670000076293945
+   ],
+   "f": [
+    -0.0,
+    -0.9343813061714172,
+    0.3562745749950409
+   ],
+   "up": [
+    0.0,
+    0.3562745749950409,
+    0.9343813061714172
+   ],
+   "type": "AREA",
+   "watts": 67.0,
+   "color": [
+    0.6800000071525574,
+    0.7699999809265137,
+    0.9399999976158142
+   ],
+   "width": 1.649999976158142,
+   "height": 0.25,
+   "shape": "SQUARE",
+   "angle": 0.0,
+   "blend": 0,
+   "radius": 0.0,
+   "shadows": true
+  }
+ ],
+ "cams": [
+  {
+   "name": "Spawn / reference camera",
+   "p": [
+    0.0,
+    1.659999966621399,
+    -12.479999542236328
+   ],
+   "f": [
+    -0.0,
+    0.10452850908041,
+    0.9945219159126282
+   ],
+   "up": [
+    0.0,
+    0.9945219159126282,
+    -0.10452850908041
+   ],
+   "lens": 13.300000190734863,
+   "verticalFov": 84.11706919482835,
+   "clipNear": 0.10000000149011612,
+   "clipFar": 100.0,
+   "shiftX": 0.0,
+   "shiftY": 0.0
+  },
+  {
+   "name": "Left bronze gate and passage",
+   "p": [
+    -6.349999904632568,
+    2.390000104904175,
+    -0.41999998688697815
+   ],
+   "f": [
+    -0.9934452176094055,
+    0.027724213898181915,
+    0.110896036028862
+   ],
+   "up": [
+    0.02755308337509632,
+    0.9996156096458435,
+    -0.00307566043920815
+   ],
+   "lens": 21.0,
+   "verticalFov": 81.20259121853297,
+   "clipNear": 0.10000000149011612,
+   "clipFar": 1000.0,
+   "shiftX": 0.0,
+   "shiftY": 0.0
+  },
+  {
+   "name": "Right bronze gate and passage",
+   "p": [
+    6.349999904632568,
+    2.390000104904175,
+    -0.41999998688697815
+   ],
+   "f": [
+    0.9934452176094055,
+    0.027724213898181915,
+    0.110896036028862
+   ],
+   "up": [
+    -0.02755308337509632,
+    0.9996156096458435,
+    -0.00307566043920815
+   ],
+   "lens": 21.0,
+   "verticalFov": 81.20259121853297,
+   "clipNear": 0.10000000149011612,
+   "clipFar": 1000.0,
+   "shiftX": 0.0,
+   "shiftY": 0.0
+  },
+  {
+   "name": "Entry reveal · threshold camera",
+   "p": [
+    0.0,
+    1.659999966621399,
+    -12.479999542236328
+   ],
+   "f": [
+    -0.0,
+    0.10452850908041,
+    0.9945219159126282
+   ],
+   "up": [
+    0.0,
+    0.9945219159126282,
+    -0.10452850908041
+   ],
+   "lens": 13.300000190734863,
+   "verticalFov": 107.07943109550091,
+   "clipNear": 0.10000000149011612,
+   "clipFar": 1000.0,
+   "shiftX": 0.0,
+   "shiftY": 0.0
+  },
+  {
+   "name": "Rear gate detail / from beside sacred tree",
+   "p": [
+    2.6700000762939453,
+    2.799999952316284,
+    3.8299999237060547
+   ],
+   "f": [
+    -0.4433656632900238,
+    0.16107302904129028,
+    0.8817496299743652
+   ],
+   "up": [
+    0.07235909253358841,
+    0.9869424700737,
+    -0.14390511810779572
+   ],
+   "lens": 26.5,
+   "verticalFov": 68.37224545194483,
+   "clipNear": 0.05999999865889549,
+   "clipFar": 1000.0,
+   "shiftX": 0.0,
+   "shiftY": 0.0
+  }
+ ],
+ "fog": [
+  {
+   "name": "LOCAL_Atmosphere",
+   "p": [
+    0.0,
+    8.5,
+    -0.25
+   ],
+   "size": [
+    18.190000534057617,
+    23.385601043701172,
+    24.481599807739258
+   ]
+  },
+  {
+   "name": "Entrance · rolling low mist",
+   "p": [
+    0.0,
+    0.7900000214576721,
+    -15.680000305175781
+   ],
+   "size": [
+    5.75,
+    1.899999976158142,
+    6.880001068115234
+   ]
+  }
+ ],
+ "clip": [
+  {
+   "frame": 1,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -21.0
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    540.0,
+    280.0,
+    260.0,
+    151.0
+   ]
+  },
+  {
+   "frame": 2,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.999998092651367
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    544.2982788085938,
+    281.37823486328125,
+    259.91943359375,
+    150.99961853027344
+   ]
+  },
+  {
+   "frame": 3,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.999977111816406
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    556.721923828125,
+    285.3619079589844,
+    259.6795959472656,
+    150.9969024658203
+   ]
+  },
+  {
+   "frame": 4,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.999923706054688
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    576.5645141601562,
+    291.7244567871094,
+    259.2832336425781,
+    150.98953247070312
+   ]
+  },
+  {
+   "frame": 5,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.999818801879883
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    603.119384765625,
+    300.2393798828125,
+    258.73309326171875,
+    150.97518920898438
+   ]
+  },
+  {
+   "frame": 6,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.99964714050293
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    635.6799926757812,
+    310.67999267578125,
+    258.0319519042969,
+    150.9515380859375
+   ]
+  },
+  {
+   "frame": 7,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.999391555786133
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    673.5398559570312,
+    322.8198547363281,
+    257.1826171875,
+    150.91624450683594
+   ]
+  },
+  {
+   "frame": 8,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.999032974243164
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    715.9923095703125,
+    336.4322814941406,
+    256.18780517578125,
+    150.86700439453125
+   ]
+  },
+  {
+   "frame": 9,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.998558044433594
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    762.3309326171875,
+    351.2908630371094,
+    255.0502471923828,
+    150.80148315429688
+   ]
+  },
+  {
+   "frame": 10,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.99794578552246
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    811.848876953125,
+    367.1689453125,
+    253.77279663085938,
+    150.71734619140625
+   ]
+  },
+  {
+   "frame": 11,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.997182846069336
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    863.8399658203125,
+    383.8399658203125,
+    252.358154296875,
+    150.6122589111328
+   ]
+  },
+  {
+   "frame": 12,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.99625015258789
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    917.597412109375,
+    401.0774230957031,
+    250.80911254882812,
+    150.4839324951172
+   ]
+  },
+  {
+   "frame": 13,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.99513053894043
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    -0.0,
+    -0.0
+   ],
+   "watts": [
+    972.4146728515625,
+    418.65472412109375,
+    249.12843322753906,
+    150.3300018310547
+   ]
+  },
+  {
+   "frame": 14,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.993810653686523
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    0.02943969947307515,
+    -0.02943969947307515
+   ],
+   "watts": [
+    1027.585205078125,
+    436.3452453613281,
+    247.31884765625,
+    150.1481475830078
+   ]
+  },
+  {
+   "frame": 15,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.99226951599121
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    0.11523912509922703,
+    -0.11523912509922703
+   ],
+   "watts": [
+    1082.402587890625,
+    453.92254638671875,
+    245.38316345214844,
+    149.93605041503906
+   ]
+  },
+  {
+   "frame": 16,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.99049186706543
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    0.25361869098261924,
+    -0.25361869098261924
+   ],
+   "watts": [
+    1136.159912109375,
+    471.1600036621094,
+    243.32411193847656,
+    149.69139099121094
+   ]
+  },
+  {
+   "frame": 17,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.98845863342285
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    0.4407990113306138,
+    -0.4407990113306138
+   ],
+   "watts": [
+    1188.15087890625,
+    487.83099365234375,
+    241.14447021484375,
+    149.41183471679688
+   ]
+  },
+  {
+   "frame": 18,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.98615837097168
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    0.6730004168710415,
+    -0.6730004168710415
+   ],
+   "watts": [
+    1237.6689453125,
+    503.7091064453125,
+    238.84701538085938,
+    149.09506225585938
+   ]
+  },
+  {
+   "frame": 19,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.98356819152832
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    0.9464434117545054,
+    -0.9464434117545054
+   ],
+   "watts": [
+    1284.007568359375,
+    518.5676879882812,
+    236.43447875976562,
+    148.73873901367188
+   ]
+  },
+  {
+   "frame": 20,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.980674743652344
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    1.2573486068533142,
+    -1.2573486068533142
+   ],
+   "watts": [
+    1326.460205078125,
+    532.18017578125,
+    233.90965270996094,
+    148.3405303955078
+   ]
+  },
+  {
+   "frame": 21,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.977460861206055
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    1.6019361327921002,
+    -1.6019361327921002
+   ],
+   "watts": [
+    1364.320068359375,
+    544.3200073242188,
+    231.27529907226562,
+    147.89813232421875
+   ]
+  },
+  {
+   "frame": 22,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.973907470703125
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    1.9764270806908484,
+    -1.9764270806908484
+   ],
+   "watts": [
+    1396.8804931640625,
+    554.7606201171875,
+    228.53416442871094,
+    147.40919494628906
+   ]
+  },
+  {
+   "frame": 23,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.969999313354492
+    ],
+    "f": [
+     -0.0,
+     0.15643444657325745,
+     0.9876883625984192
+    ],
+    "up": [
+     0.0,
+     0.9876883625984192,
+     -0.15643444657325745
+    ],
+    "lens": 18.0,
+    "verticalFov": 90.0,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    2.37704136773078,
+    -2.37704136773078
+   ],
+   "watts": [
+    1423.435546875,
+    563.2755126953125,
+    225.68902587890625,
+    146.87139892578125
+   ]
+  },
+  {
+   "frame": 24,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.96519660949707
+    ],
+    "f": [
+     -0.0,
+     0.1564052551984787,
+     0.9876929521560669
+    ],
+    "up": [
+     0.0,
+     0.9876929521560669,
+     -0.1564052551984787
+    ],
+    "lens": 17.997432708740234,
+    "verticalFov": 90.00817290419472,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    2.799999978310173,
+    -2.799999978310173
+   ],
+   "watts": [
+    1443.278076171875,
+    569.637939453125,
+    222.74264526367188,
+    146.28244018554688
+   ]
+  },
+  {
+   "frame": 25,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.95892333984375
+    ],
+    "f": [
+     -0.0,
+     0.15631847083568573,
+     0.98770672082901
+    ],
+    "up": [
+     0.0,
+     0.98770672082901,
+     -0.15631847083568573
+    ],
+    "lens": 17.989856719970703,
+    "verticalFov": 90.03229540261886,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    3.2423887695309603,
+    -3.2423887695309603
+   ],
+   "watts": [
+    1455.7017822265625,
+    573.621826171875,
+    219.6977996826172,
+    145.6399688720703
+   ]
+  },
+  {
+   "frame": 26,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.951099395751953
+    ],
+    "f": [
+     -0.0,
+     0.15617647767066956,
+     0.9877291917800903
+    ],
+    "up": [
+     0.0,
+     0.9877291917800903,
+     -0.15617647767066956
+    ],
+    "lens": 17.97747230529785,
+    "verticalFov": 90.07175163088499,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    3.7047569312910924,
+    -3.7047569312910924
+   ],
+   "watts": [
+    1460.0,
+    575.0,
+    216.55722045898438,
+    144.941650390625
+   ]
+  },
+  {
+   "frame": 27,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.941650390625
+    ],
+    "f": [
+     -0.0,
+     0.15598078072071075,
+     0.987760066986084
+    ],
+    "up": [
+     0.0,
+     0.987760066986084,
+     -0.15598078072071075
+    ],
+    "lens": 17.960464477539062,
+    "verticalFov": 90.12598454294067,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    4.188519593409231,
+    -4.188519593409231
+   ],
+   "watts": [
+    1459.115966796875,
+    574.7470092773438,
+    213.32369995117188,
+    144.1851806640625
+   ]
+  },
+  {
+   "frame": 28,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.930496215820312
+    ],
+    "f": [
+     -0.0,
+     0.15573349595069885,
+     0.9877991080284119
+    ],
+    "up": [
+     0.0,
+     0.9877991080284119,
+     -0.15573349595069885
+    ],
+    "lens": 17.93903350830078,
+    "verticalFov": 90.19439176939962,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    4.695092099147452,
+    -4.695092099147452
+   ],
+   "watts": [
+    1456.507080078125,
+    574.00146484375,
+    210.0,
+    143.36822509765625
+   ]
+  },
+  {
+   "frame": 29,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.917558670043945
+    ],
+    "f": [
+     -0.0,
+     0.15543627738952637,
+     0.9878458976745605
+    ],
+    "up": [
+     0.0,
+     0.9878458976745605,
+     -0.15543627738952637
+    ],
+    "lens": 17.913366317749023,
+    "verticalFov": 90.27642673749799,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    5.225888724550768,
+    -5.225888724550768
+   ],
+   "watts": [
+    1452.238037109375,
+    572.7839965820312,
+    206.5891571044922,
+    142.48846435546875
+   ]
+  },
+  {
+   "frame": 30,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.902761459350586
+    ],
+    "f": [
+     -0.0,
+     0.15509122610092163,
+     0.9879001379013062
+    ],
+    "up": [
+     0.0,
+     0.9879001379013062,
+     -0.15509122610092163
+    ],
+    "lens": 17.883663177490234,
+    "verticalFov": 90.37151164024537,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    5.782324599437843,
+    -5.782324599437843
+   ],
+   "watts": [
+    1446.37353515625,
+    571.1148681640625,
+    203.09539794921875,
+    141.54354858398438
+   ]
+  },
+  {
+   "frame": 31,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.88602638244629
+    ],
+    "f": [
+     -0.0,
+     0.15469999611377716,
+     0.98796147108078
+    ],
+    "up": [
+     0.0,
+     0.98796147108078,
+     -0.15469999611377716
+    ],
+    "lens": 17.850112915039062,
+    "verticalFov": 90.4790977485501,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    6.365814853627339,
+    -6.365814853627339
+   ],
+   "watts": [
+    1438.978271484375,
+    569.0146484375,
+    199.52325439453125,
+    140.5311737060547
+   ]
+  },
+  {
+   "frame": 32,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.867277145385742
+    ],
+    "f": [
+     -0.0,
+     0.1542646884918213,
+     0.9880295395851135
+    ],
+    "up": [
+     0.0,
+     0.9880295395851135,
+     -0.1542646884918213
+    ],
+    "lens": 17.81291389465332,
+    "verticalFov": 90.59861946063785,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    6.977774616937917,
+    -6.977774616937917
+   ],
+   "watts": [
+    1430.1170654296875,
+    566.5037231445312,
+    195.87721252441406,
+    139.44900512695312
+   ]
+  },
+  {
+   "frame": 33,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.846437454223633
+    ],
+    "f": [
+     -0.0,
+     0.15378718078136444,
+     0.988103985786438
+    ],
+    "up": [
+     0.0,
+     0.988103985786438,
+     -0.15378718078136444
+    ],
+    "lens": 17.772254943847656,
+    "verticalFov": 90.72954125999148,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    7.619618165414593,
+    -7.619618165414593
+   ],
+   "watts": [
+    1419.8546142578125,
+    563.6024780273438,
+    192.16180419921875,
+    138.2947235107422
+   ]
+  },
+  {
+   "frame": 34,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.823427200317383
+    ],
+    "f": [
+     -0.0,
+     0.15326911211013794,
+     0.9881845116615295
+    ],
+    "up": [
+     0.0,
+     0.9881845116615295,
+     -0.15326911211013794
+    ],
+    "lens": 17.728330612182617,
+    "verticalFov": 90.87130830582495,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    8.292761482649677,
+    -8.292761482649677
+   ],
+   "watts": [
+    1408.2554931640625,
+    560.331298828125,
+    188.3815155029297,
+    137.0659942626953
+   ]
+  },
+  {
+   "frame": 35,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.79817008972168
+    ],
+    "f": [
+     -0.0,
+     0.15271247923374176,
+     0.98827064037323
+    ],
+    "up": [
+     0.0,
+     0.98827064037323,
+     -0.15271247923374176
+    ],
+    "lens": 17.68133544921875,
+    "verticalFov": 91.0233728699393,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    8.998618844688181,
+    -8.998618844688181
+   ],
+   "watts": [
+    1395.384521484375,
+    556.710693359375,
+    184.54087829589844,
+    135.760498046875
+   ]
+  },
+  {
+   "frame": 36,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.77058982849121
+    ],
+    "f": [
+     -0.0,
+     0.15211927890777588,
+     0.9883621335029602
+    ],
+    "up": [
+     0.0,
+     0.9883621335029602,
+     -0.15211927890777588
+    ],
+    "lens": 17.631460189819336,
+    "verticalFov": 91.18518986619979,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    9.738605808235594,
+    -9.738605808235594
+   ],
+   "watts": [
+    1381.3065185546875,
+    552.7611694335938,
+    180.64437866210938,
+    134.3759002685547
+   ]
+  },
+  {
+   "frame": 37,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.74060821533203
+    ],
+    "f": [
+     -0.0,
+     0.15149125456809998,
+     0.9884585738182068
+    ],
+    "up": [
+     0.0,
+     0.9884585738182068,
+     -0.15149125456809998
+    ],
+    "lens": 17.578903198242188,
+    "verticalFov": 91.35619491233113,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    10.514136222450107,
+    -10.514136222450107
+   ],
+   "watts": [
+    1366.0860595703125,
+    548.5029907226562,
+    176.69656372070312,
+    132.90988159179688
+   ]
+  },
+  {
+   "frame": 38,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.708148956298828
+    ],
+    "f": [
+     -0.0,
+     0.15083029866218567,
+     0.9885596632957458
+    ],
+    "up": [
+     0.0,
+     0.9885596632957458,
+     -0.15083029866218567
+    ],
+    "lens": 17.523855209350586,
+    "verticalFov": 91.53583817486088,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    11.326625644037206,
+    -11.326625644037206
+   ],
+   "watts": [
+    1349.787841796875,
+    543.9566650390625,
+    172.70191955566406,
+    131.360107421875
+   ]
+  },
+  {
+   "frame": 39,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.673128128051758
+    ],
+    "f": [
+     -0.0,
+     0.1501382738351822,
+     0.988664984703064
+    ],
+    "up": [
+     0.0,
+     0.988664984703064,
+     -0.1501382738351822
+    ],
+    "lens": 17.466508865356445,
+    "verticalFov": 91.72356965357493,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    12.17749048347602,
+    -12.17749048347602
+   ],
+   "watts": [
+    1332.4766845703125,
+    539.1426391601562,
+    168.66494750976562,
+    129.72425842285156
+   ]
+  },
+  {
+   "frame": 40,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.63547706604004
+    ],
+    "f": [
+     -0.0,
+     0.14941717684268951,
+     0.9887742400169373
+    ],
+    "up": [
+     0.0,
+     0.9887742400169373,
+     -0.14941717684268951
+    ],
+    "lens": 17.407058715820312,
+    "verticalFov": 91.91881721863929,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    13.068142882377451,
+    -13.068142882377451
+   ],
+   "watts": [
+    1314.21728515625,
+    534.081298828125,
+    164.59019470214844,
+    128.0
+   ]
+  },
+  {
+   "frame": 41,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.595111846923828
+    ],
+    "f": [
+     -0.0,
+     0.14866864681243896,
+     0.9888870716094971
+    ],
+    "up": [
+     0.0,
+     0.9888870716094971,
+     -0.14866864681243896
+    ],
+    "lens": 17.3456974029541,
+    "verticalFov": 92.12102093823016,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    14.000000104994276,
+    -14.000000104994276
+   ],
+   "watts": [
+    1295.07421875,
+    528.793212890625,
+    160.4821319580078,
+    126.12800598144531
+   ]
+  },
+  {
+   "frame": 42,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.551959991455078
+    ],
+    "f": [
+     -0.0,
+     0.14789481461048126,
+     0.9890031218528748
+    ],
+    "up": [
+     0.0,
+     0.9890031218528748,
+     -0.14789481461048126
+    ],
+    "lens": 17.282621383666992,
+    "verticalFov": 92.3295935449565,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    14.97405935894532,
+    -14.97405935894532
+   ],
+   "watts": [
+    1275.1124267578125,
+    523.298583984375,
+    156.34532165527344,
+    124.05768585205078
+   ]
+  },
+  {
+   "frame": 43,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.50594139099121
+    ],
+    "f": [
+     -0.0,
+     0.1470974087715149,
+     0.9891220331192017
+    ],
+    "up": [
+     0.0,
+     0.9891220331192017,
+     -0.1470974087715149
+    ],
+    "lens": 17.218021392822266,
+    "verticalFov": 92.5439657438443,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    15.989648724370978,
+    -15.989648724370978
+   ],
+   "watts": [
+    1254.3966064453125,
+    517.6179809570312,
+    152.1842041015625,
+    121.7997817993164
+   ]
+  },
+  {
+   "frame": 44,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.45697784423828
+    ],
+    "f": [
+     -0.0,
+     0.14627845585346222,
+     0.9892434477806091
+    ],
+    "up": [
+     0.0,
+     0.9892434477806091,
+     -0.14627845585346222
+    ],
+    "lens": 17.15209197998047,
+    "verticalFov": 92.76354307417367,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    17.045683054966865,
+    -17.045683054966865
+   ],
+   "watts": [
+    1232.9913330078125,
+    511.77178955078125,
+    148.0033416748047,
+    119.36506652832031
+   ]
+  },
+  {
+   "frame": 45,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.404993057250977
+    ],
+    "f": [
+     -0.0,
+     0.14543959498405457,
+     0.9893671274185181
+    ],
+    "up": [
+     0.0,
+     0.9893671274185181,
+     -0.14543959498405457
+    ],
+    "lens": 17.085025787353516,
+    "verticalFov": 92.98773016877732,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    18.14107464310766,
+    -18.14107464310766
+   ],
+   "watts": [
+    1210.96142578125,
+    505.7804870605469,
+    143.8072509765625,
+    116.7643051147461
+   ]
+  },
+  {
+   "frame": 46,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.349910736083984
+    ],
+    "f": [
+     -0.0,
+     0.14458304643630981,
+     0.989492654800415
+    ],
+    "up": [
+     0.0,
+     0.989492654800415,
+     -0.14458304643630981
+    ],
+    "lens": 17.017017364501953,
+    "verticalFov": 93.21591955653287,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    19.274735781168037,
+    -19.274735781168037
+   ],
+   "watts": [
+    1188.37158203125,
+    499.6644592285156,
+    139.60040283203125,
+    114.00824737548828
+   ]
+  },
+  {
+   "frame": 47,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.291648864746094
+    ],
+    "f": [
+     -0.0,
+     0.14371034502983093,
+     0.989619791507721
+    ],
+    "up": [
+     0.0,
+     0.989619791507721,
+     -0.14371034502983093
+    ],
+    "lens": 16.948259353637695,
+    "verticalFov": 93.44750200780689,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    20.445577053975377,
+    -20.445577053975377
+   ],
+   "watts": [
+    1165.286376953125,
+    493.44415283203125,
+    135.3873291015625,
+    111.10769653320312
+   ]
+  },
+  {
+   "frame": 48,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.230140686035156
+    ],
+    "f": [
+     -0.0,
+     0.14282360672950745,
+     0.9897481799125671
+    ],
+    "up": [
+     0.0,
+     0.9897481799125671,
+     -0.14282360672950745
+    ],
+    "lens": 16.878944396972656,
+    "verticalFov": 93.68185901879329,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    21.652512461451654,
+    -21.652512461451654
+   ],
+   "watts": [
+    1141.7706298828125,
+    487.1399841308594,
+    131.1725616455078,
+    108.0733642578125
+   ]
+  },
+  {
+   "frame": 49,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.165294647216797
+    ],
+    "f": [
+     -0.0,
+     0.14192460477352142,
+     0.989877462387085
+    ],
+    "up": [
+     0.0,
+     0.989877462387085,
+     -0.14192460477352142
+    ],
+    "lens": 16.809267044067383,
+    "verticalFov": 93.91834789860974,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    22.894456003518826,
+    -22.894456003518826
+   ],
+   "watts": [
+    1117.8892822265625,
+    480.77239990234375,
+    126.96055603027344,
+    104.9160385131836
+   ]
+  },
+  {
+   "frame": 50,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.097042083740234
+    ],
+    "f": [
+     -0.0,
+     0.1410152167081833,
+     0.9900074005126953
+    ],
+    "up": [
+     0.0,
+     0.9900074005126953,
+     -0.1410152167081833
+    ],
+    "lens": 16.739421844482422,
+    "verticalFov": 94.15632320789334,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    24.170318265004283,
+    -24.170318265004283
+   ],
+   "watts": [
+    1093.706787109375,
+    474.36181640625,
+    122.75587463378906,
+    101.64649963378906
+   ]
+  },
+  {
+   "frame": 51,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -20.02530288696289
+    ],
+    "f": [
+     -0.0,
+     0.1400974541902542,
+     0.9901376962661743
+    ],
+    "up": [
+     0.0,
+     0.9901376962661743,
+     -0.1400974541902542
+    ],
+    "lens": 16.66960334777832,
+    "verticalFov": 94.39513303472079,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    25.479009830735407,
+    -25.479009830735407
+   ],
+   "watts": [
+    1069.2879638671875,
+    467.92864990234375,
+    118.56301879882812,
+    98.27548217773438
+   ]
+  },
+  {
+   "frame": 52,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.950000762939453
+    ],
+    "f": [
+     -0.0,
+     0.13917307555675507,
+     0.9902680516242981
+    ],
+    "up": [
+     0.0,
+     0.9902680516242981,
+     -0.13917307555675507
+    ],
+    "lens": 16.600000381469727,
+    "verticalFov": 94.63412263915977,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    26.819446408181456,
+    -26.819446408181456
+   ],
+   "watts": [
+    1044.6973876953125,
+    461.4933776855469,
+    114.38650512695312,
+    94.81375885009766
+   ]
+  },
+  {
+   "frame": 53,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.87109375
+    ],
+    "f": [
+     -0.0,
+     0.13824395835399628,
+     0.9903982281684875
+    ],
+    "up": [
+     0.0,
+     0.9903982281684875,
+     -0.13824395835399628
+    ],
+    "lens": 16.530773162841797,
+    "verticalFov": 94.87274199922898,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    28.19054370481169,
+    -28.19054370481169
+   ],
+   "watts": [
+    1020.0,
+    455.0763854980469,
+    110.2308120727539,
+    91.27210998535156
+   ]
+  },
+  {
+   "frame": 54,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.7886905670166
+    ],
+    "f": [
+     -0.0,
+     0.13731178641319275,
+     0.990527868270874
+    ],
+    "up": [
+     0.0,
+     0.990527868270874,
+     -0.13731178641319275
+    ],
+    "lens": 16.461923599243164,
+    "verticalFov": 95.1109645862903,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    29.591203767717037,
+    -29.591203767717037
+   ],
+   "watts": [
+    995.2520751953125,
+    448.6981201171875,
+    106.10047149658203,
+    87.6612777709961
+   ]
+  },
+  {
+   "frame": 55,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.702930450439453
+    ],
+    "f": [
+     -0.0,
+     0.13637828826904297,
+     0.990656852722168
+    ],
+    "up": [
+     0.0,
+     0.990656852722168,
+     -0.13637828826904297
+    ],
+    "lens": 16.393423080444336,
+    "verticalFov": 95.34888308632588,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    31.02034913455592,
+    -31.02034913455592
+   ],
+   "watts": [
+    970.476806640625,
+    442.3789978027344,
+    102.0,
+    83.99203491210938
+   ]
+  },
+  {
+   "frame": 56,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.613956451416016
+    ],
+    "f": [
+     -0.0,
+     0.13544492423534393,
+     0.9907848834991455
+    ],
+    "up": [
+     0.0,
+     0.9907848834991455,
+     -0.13544492423534393
+    ],
+    "lens": 16.32522964477539,
+    "verticalFov": 95.58663295933275,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    32.47688697506114,
+    -32.47688697506114
+   ],
+   "watts": [
+    945.68896484375,
+    436.1394958496094,
+    97.93368530273438,
+    80.27513885498047
+   ]
+  },
+  {
+   "frame": 57,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.52191734313965
+    ],
+    "f": [
+     -0.0,
+     0.13451333343982697,
+     0.9909117817878723
+    ],
+    "up": [
+     0.0,
+     0.9909117817878723,
+     -0.13451333343982697
+    ],
+    "lens": 16.257322311401367,
+    "verticalFov": 95.82427659863629,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    33.95973470424925,
+    -33.95973470424925
+   ],
+   "watts": [
+    920.9036254882812,
+    430.0,
+    93.90491485595703,
+    76.5213623046875
+   ]
+  },
+  {
+   "frame": 58,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.42694664001465
+    ],
+    "f": [
+     -0.0,
+     0.13358527421951294,
+     0.9910373091697693
+    ],
+    "up": [
+     0.0,
+     0.9910373091697693,
+     -0.13358527421951294
+    ],
+    "lens": 16.189659118652344,
+    "verticalFov": 96.06195672330267,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    35.46779949185304,
+    -35.46779949185304
+   ],
+   "watts": [
+    896.1356201171875,
+    423.9748840332031,
+    89.91688537597656,
+    72.74147033691406
+   ]
+  },
+  {
+   "frame": 59,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.329191207885742
+    ],
+    "f": [
+     -0.0,
+     0.13266229629516602,
+     0.9911612868309021
+    ],
+    "up": [
+     0.0,
+     0.9911612868309021,
+     -0.13266229629516602
+    ],
+    "lens": 16.122215270996094,
+    "verticalFov": 96.29975005271632,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    36.99999875288908,
+    -36.99999875288908
+   ],
+   "watts": [
+    871.399658203125,
+    418.05438232421875,
+    85.9727783203125,
+    68.94622039794922
+   ]
+  },
+  {
+   "frame": 60,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.228797912597656
+    ],
+    "f": [
+     -0.0,
+     0.1317460685968399,
+     0.9912834763526917
+    ],
+    "up": [
+     0.0,
+     0.9912834763526917,
+     -0.1317460685968399
+    ],
+    "lens": 16.054948806762695,
+    "verticalFov": 96.53780297951877,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    38.554799109888684,
+    -38.554799109888684
+   ],
+   "watts": [
+    846.710693359375,
+    412.22265625,
+    82.07577514648438,
+    65.14637756347656
+   ]
+  },
+  {
+   "frame": 61,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.125904083251953
+    ],
+    "f": [
+     -0.0,
+     0.13083811104297638,
+     0.9914037585258484
+    ],
+    "up": [
+     0.0,
+     0.9914037585258484,
+     -0.13083811104297638
+    ],
+    "lens": 15.987832069396973,
+    "verticalFov": 96.7762068450223,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    40.12891524186109,
+    -40.12891524186109
+   ],
+   "watts": [
+    822.0835571289062,
+    406.4638977050781,
+    78.22906494140625,
+    61.352699279785156
+   ]
+  },
+  {
+   "frame": 62,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -19.020654678344727
+    ],
+    "f": [
+     -0.0,
+     0.12994009256362915,
+     0.9915218353271484
+    ],
+    "up": [
+     0.0,
+     0.9915218353271484,
+     -0.12994009256362915
+    ],
+    "lens": 15.920831680297852,
+    "verticalFov": 97.0150811922178,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    41.71860762023571,
+    -41.71860762023571
+   ],
+   "watts": [
+    797.5332641601562,
+    400.7621765136719,
+    74.43580627441406,
+    57.575958251953125
+   ]
+  },
+  {
+   "frame": 63,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -18.913190841674805
+    ],
+    "f": [
+     -0.0,
+     0.12905378639698029,
+     0.9916375875473022
+    ],
+    "up": [
+     0.0,
+     0.9916375875473022,
+     -0.12905378639698029
+    ],
+    "lens": 15.853915214538574,
+    "verticalFov": 97.25453964844057,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    43.32015379191488,
+    -43.32015379191488
+   ],
+   "watts": [
+    773.0745239257812,
+    395.10174560546875,
+    70.69921112060547,
+    53.82691955566406
+   ]
+  },
+  {
+   "frame": 64,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -18.803659439086914
+    ],
+    "f": [
+     -0.0,
+     0.1281806081533432,
+     0.9917508363723755
+    ],
+    "up": [
+     0.0,
+     0.9917508363723755,
+     -0.1281806081533432
+    ],
+    "lens": 15.787050247192383,
+    "verticalFov": 97.49469751209386,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    44.929817643422616,
+    -44.929817643422616
+   ],
+   "watts": [
+    748.72216796875,
+    389.4667053222656,
+    67.0224380493164,
+    50.1163330078125
+   ]
+  },
+  {
+   "frame": 65,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -18.69219970703125
+    ],
+    "f": [
+     -0.0,
+     0.1273224800825119,
+     0.9918614029884338
+    ],
+    "up": [
+     0.0,
+     0.9918614029884338,
+     -0.1273224800825119
+    ],
+    "lens": 15.72020149230957,
+    "verticalFov": 97.73567951110411,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    46.543869891472085,
+    -46.543869891472085
+   ],
+   "watts": [
+    724.4912719726562,
+    383.8413391113281,
+    63.40868377685547,
+    46.45497512817383
+   ]
+  },
+  {
+   "frame": 66,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -18.578954696655273
+    ],
+    "f": [
+     -0.0,
+     0.12648092210292816,
+     0.9919690489768982
+    ],
+    "up": [
+     0.0,
+     0.9919690489768982,
+     -0.12648092210292816
+    ],
+    "lens": 15.653338432312012,
+    "verticalFov": 97.97760440029967,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    48.158577837681875,
+    -48.158577837681875
+   ],
+   "watts": [
+    700.396484375,
+    378.20965576171875,
+    59.86112594604492,
+    42.85361099243164
+   ]
+  },
+  {
+   "frame": 67,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -18.464067459106445
+    ],
+    "f": [
+     -0.0,
+     0.12565737962722778,
+     0.9920737147331238
+    ],
+    "up": [
+     0.0,
+     0.9920737147331238,
+     -0.12565737962722778
+    ],
+    "lens": 15.586426734924316,
+    "verticalFov": 98.22059654201571,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    49.77021219876516,
+    -49.77021219876516
+   ],
+   "watts": [
+    676.452880859375,
+    372.5558776855469,
+    56.38294982910156,
+    39.322998046875
+   ]
+  },
+  {
+   "frame": 68,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -18.34768295288086
+    ],
+    "f": [
+     -0.0,
+     0.12485349178314209,
+     0.9921751618385315
+    ],
+    "up": [
+     0.0,
+     0.9921751618385315,
+     -0.12485349178314209
+    ],
+    "lens": 15.519433975219727,
+    "verticalFov": 98.46478207509548,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    51.37503686124594,
+    -51.37503686124594
+   ],
+   "watts": [
+    652.6751098632812,
+    366.8642272949219,
+    52.97732925415039,
+    35.8739013671875
+   ]
+  },
+  {
+   "frame": 69,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -18.229938507080078
+    ],
+    "f": [
+     -0.0,
+     0.12407129257917404,
+     0.9922733306884766
+    ],
+    "up": [
+     0.0,
+     0.9922733306884766,
+     -0.12407129257917404
+    ],
+    "lens": 15.4523286819458,
+    "verticalFov": 98.71028106783261,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    52.969325956931975,
+    -52.969325956931975
+   ],
+   "watts": [
+    629.0781860351562,
+    361.1187744140625,
+    49.6474609375,
+    32.51708221435547
+   ]
+  },
+  {
+   "frame": 70,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -18.11098289489746
+    ],
+    "f": [
+     -0.0,
+     0.1233120858669281,
+     0.9923679232597351
+    ],
+    "up": [
+     0.0,
+     0.9923679232597351,
+     -0.1233120858669281
+    ],
+    "lens": 15.385075569152832,
+    "verticalFov": 98.95722712625975,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    54.549346787441856,
+    -54.549346787441856
+   ],
+   "watts": [
+    605.6769409179688,
+    355.3037414550781,
+    46.39651107788086,
+    29.263317108154297
+   ]
+  },
+  {
+   "frame": 71,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -17.990955352783203
+    ],
+    "f": [
+     -0.0,
+     0.12257752567529678,
+     0.9924589395523071
+    ],
+    "up": [
+     0.0,
+     0.9924589395523071,
+     -0.12257752567529678
+    ],
+    "lens": 15.317644119262695,
+    "verticalFov": 99.20574782656485,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    56.111359824204996,
+    -56.111359824204996
+   ],
+   "watts": [
+    582.4861450195312,
+    349.4032897949219,
+    43.22766876220703,
+    26.123348236083984
+   ]
+  },
+  {
+   "frame": 72,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -17.8700008392334
+    ],
+    "f": [
+     -0.0,
+     0.1218692883849144,
+     0.9925461411476135
+    ],
+    "up": [
+     0.0,
+     0.9925461411476135,
+     -0.1218692883849144
+    ],
+    "lens": 15.25,
+    "verticalFov": 99.45597652127542,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    57.6516528594075,
+    -57.6516528594075
+   ],
+   "watts": [
+    559.5209350585938,
+    343.4015808105469,
+    40.14411926269531,
+    23.107952117919922
+   ]
+  },
+  {
+   "frame": 73,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -17.74822425842285
+    ],
+    "f": [
+     -0.0,
+     0.1211884468793869,
+     0.9926295280456543
+    ],
+    "up": [
+     0.0,
+     0.9926295280456543,
+     -0.1211884468793869
+    ],
+    "lens": 15.182135581970215,
+    "verticalFov": 99.70795266439792,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    59.166472704100435,
+    -59.166472704100435
+   ],
+   "watts": [
+    536.7958374023438,
+    337.28271484375,
+    37.1490478515625,
+    20.227890014648438
+   ]
+  },
+  {
+   "frame": 74,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -17.62560272216797
+    ],
+    "f": [
+     -0.0,
+     0.12053416669368744,
+     0.9927091598510742
+    ],
+    "up": [
+     0.0,
+     0.9927091598510742,
+     -0.12053416669368744
+    ],
+    "lens": 15.114141464233398,
+    "verticalFov": 99.9613516584098,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    60.65210032028074,
+    -60.65210032028074
+   ],
+   "watts": [
+    514.325927734375,
+    331.0309753417969,
+    34.24562072753906,
+    17.493934631347656
+   ]
+  },
+  {
+   "frame": 75,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -17.502063751220703
+    ],
+    "f": [
+     -0.0,
+     0.11990457773208618,
+     0.9927853941917419
+    ],
+    "up": [
+     0.0,
+     0.9927853941917419,
+     -0.11990457773208618
+    ],
+    "lens": 15.046134948730469,
+    "verticalFov": 100.2157434261944,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    62.10480642466158,
+    -62.10480642466158
+   ],
+   "watts": [
+    492.1260986328125,
+    324.6304016113281,
+    31.437034606933594,
+    14.916824340820312
+   ]
+  },
+  {
+   "frame": 76,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -17.377548217773438
+    ],
+    "f": [
+     -0.0,
+     0.11929836869239807,
+     0.9928584694862366
+    ],
+    "up": [
+     0.0,
+     0.9928584694862366,
+     -0.11929836869239807
+    ],
+    "lens": 14.978228569030762,
+    "verticalFov": 100.47070348887222,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    63.52085490376697,
+    -63.52085490376697
+   ],
+   "watts": [
+    470.2110900878906,
+    318.06524658203125,
+    28.726476669311523,
+    12.507347106933594
+   ]
+  },
+  {
+   "frame": 77,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -17.251991271972656
+    ],
+    "f": [
+     -0.0,
+     0.11871366202831268,
+     0.9929285049438477
+    ],
+    "up": [
+     0.0,
+     0.9929285049438477,
+     -0.11871366202831268
+    ],
+    "lens": 14.910540580749512,
+    "verticalFov": 100.7257888488843,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    64.89650281393172,
+    -64.89650281393172
+   ],
+   "watts": [
+    448.5957946777344,
+    311.3196105957031,
+    26.117107391357422,
+    10.276260375976562
+   ]
+  },
+  {
+   "frame": 78,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -17.125328063964844
+    ],
+    "f": [
+     -0.0,
+     0.11814915388822556,
+     0.9929958581924438
+    ],
+    "up": [
+     0.0,
+     0.9929958581924438,
+     -0.11814915388822556
+    ],
+    "lens": 14.843186378479004,
+    "verticalFov": 100.98055401969063,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    66.22804136243654,
+    -66.22804136243654
+   ],
+   "watts": [
+    427.2951965332031,
+    304.37774658203125,
+    23.61212921142578,
+    8.234321594238281
+   ]
+  },
+  {
+   "frame": 79,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -16.99749755859375
+    ],
+    "f": [
+     -0.0,
+     0.11760307103395462,
+     0.9930607080459595
+    ],
+    "up": [
+     0.0,
+     0.9930607080459595,
+     -0.11760307103395462
+    ],
+    "lens": 14.776281356811523,
+    "verticalFov": 101.23454704041518,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    67.51173443580541,
+    -67.51173443580541
+   ],
+   "watts": [
+    406.323974609375,
+    297.22369384765625,
+    21.2147216796875,
+    6.392295837402344
+   ]
+  },
+  {
+   "frame": 80,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -16.868427276611328
+    ],
+    "f": [
+     -0.0,
+     0.11707400530576706,
+     0.9931231737136841
+    ],
+    "up": [
+     0.0,
+     0.9931231737136841,
+     -0.11707400530576706
+    ],
+    "lens": 14.709939956665039,
+    "verticalFov": 101.4873136211875,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    68.74383226018402,
+    -68.74383226018402
+   ],
+   "watts": [
+    385.6971740722656,
+    289.8417053222656,
+    18.92805290222168,
+    4.760955810546875
+   ]
+  },
+  {
+   "frame": 81,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -16.73806381225586
+    ],
+    "f": [
+     -0.0,
+     0.1165601834654808,
+     0.9931836128234863
+    ],
+    "up": [
+     0.0,
+     0.9931836128234863,
+     -0.1165601834654808
+    ],
+    "lens": 14.644279479980469,
+    "verticalFov": 101.73838907697446,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    69.92061238247469,
+    -69.92061238247469
+   ],
+   "watts": [
+    365.4295654296875,
+    282.2159423828125,
+    16.755325317382812,
+    3.3510818481445312
+   ]
+  },
+  {
+   "frame": 82,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -16.606332778930664
+    ],
+    "f": [
+     -0.0,
+     0.1160602942109108,
+     0.9932421445846558
+    ],
+    "up": [
+     0.0,
+     0.9932421445846558,
+     -0.1160602942109108
+    ],
+    "lens": 14.579414367675781,
+    "verticalFov": 101.98730661330602,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    71.0383660099581,
+    -71.0383660099581
+   ],
+   "watts": [
+    345.5360412597656,
+    274.3305358886719,
+    14.69970417022705,
+    2.1733856201171875
+   ]
+  },
+  {
+   "frame": 83,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -16.47317886352539
+    ],
+    "f": [
+     -0.0,
+     0.11557245999574661,
+     0.9932990670204163
+    ],
+    "up": [
+     0.0,
+     0.9932990670204163,
+     -0.11557245999574661
+    ],
+    "lens": 14.515462875366211,
+    "verticalFov": 102.23357684607565,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    72.09332970840158,
+    -72.09332970840158
+   ],
+   "watts": [
+    326.0314025878906,
+    266.16961669921875,
+    12.764374732971191,
+    1.2386627197265625
+   ]
+  },
+  {
+   "frame": 84,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -16.338533401489258
+    ],
+    "f": [
+     -0.0,
+     0.11509525030851364,
+     0.9933544397354126
+    ],
+    "up": [
+     0.0,
+     0.9933544397354126,
+     -0.11509525030851364
+    ],
+    "lens": 14.452537536621094,
+    "verticalFov": 102.4767333716548,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    73.08178785489666,
+    -73.08178785489666
+   ],
+   "watts": [
+    306.9306335449219,
+    257.7174072265625,
+    10.952534675598145,
+    0.5576934814453125
+   ]
+  },
+  {
+   "frame": 85,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -16.20233154296875
+    ],
+    "f": [
+     -0.0,
+     0.11462689936161041,
+     0.9934086203575134
+    ],
+    "up": [
+     0.0,
+     0.9934086203575134,
+     -0.11462689936161041
+    ],
+    "lens": 14.390754699707031,
+    "verticalFov": 102.7162792973205,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    73.99999750577815,
+    -73.99999750577815
+   ],
+   "watts": [
+    288.2485656738281,
+    248.9580841064453,
+    9.26734733581543,
+    0.1412353515625
+   ]
+  },
+  {
+   "frame": 86,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -16.064512252807617
+    ],
+    "f": [
+     -0.0,
+     0.11416621506214142,
+     0.9934616684913635
+    ],
+    "up": [
+     0.0,
+     0.9934616684913635,
+     -0.11416621506214142
+    ],
+    "lens": 14.330231666564941,
+    "verticalFov": 102.95172468338181,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    74.84538367972898,
+    -74.84538367972898
+   ],
+   "watts": [
+    270.0,
+    239.87579345703125,
+    7.711997985839844,
+    0.0
+   ]
+  },
+  {
+   "frame": 87,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -15.925009727478027
+    ],
+    "f": [
+     -0.0,
+     0.11371131986379623,
+     0.993513822555542
+    ],
+    "up": [
+     0.0,
+     0.993513822555542,
+     -0.11371131986379623
+    ],
+    "lens": 14.271081924438477,
+    "verticalFov": 103.18257443744275,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    75.61989981085173,
+    -75.61989981085173
+   ],
+   "watts": [
+    252.20010375976562,
+    230.4546661376953,
+    6.289682388305664,
+    0.0
+   ]
+  },
+  {
+   "frame": 88,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -15.783758163452148
+    ],
+    "f": [
+     -0.0,
+     0.11326053738594055,
+     0.9935653209686279
+    ],
+    "up": [
+     0.0,
+     0.9935653209686279,
+     -0.11326053738594055
+    ],
+    "lens": 14.213421821594238,
+    "verticalFov": 103.4083202000033,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    76.3266331446513,
+    -76.3266331446513
+   ],
+   "watts": [
+    234.8648681640625,
+    220.67886352539062,
+    5.003568649291992,
+    0.0
+   ]
+  },
+  {
+   "frame": 89,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -15.640697479248047
+    ],
+    "f": [
+     -0.0,
+     0.11281269788742065,
+     0.9936162829399109
+    ],
+    "up": [
+     0.0,
+     0.9936162829399109,
+     -0.11281269788742065
+    ],
+    "lens": 14.157368659973145,
+    "verticalFov": 103.628448988452,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    76.9686914172,
+    -76.9686914172
+   ],
+   "watts": [
+    218.010498046875,
+    210.53257751464844,
+    3.8568496704101562,
+    0.0
+   ]
+  },
+  {
+   "frame": 90,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -15.495758056640625
+    ],
+    "f": [
+     -0.0,
+     0.11236566305160522,
+     0.99366694688797
+    ],
+    "up": [
+     0.0,
+     0.99366694688797,
+     -0.11236566305160522
+    ],
+    "lens": 14.103036880493164,
+    "verticalFov": 103.8424562654219,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    77.54917553438105,
+    -77.54917553438105
+   ],
+   "watts": [
+    201.6533203125,
+    200.0,
+    2.852703094482422,
+    0.0
+   ]
+  },
+  {
+   "frame": 91,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -15.348880767822266
+    ],
+    "f": [
+     -0.0,
+     0.11191848665475845,
+     0.99371737241745
+    ],
+    "up": [
+     0.0,
+     0.99371737241745,
+     -0.11191848665475845
+    ],
+    "lens": 14.050542831420898,
+    "verticalFov": 104.04982105936976,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    78.07118640207761,
+    -78.07118640207761
+   ],
+   "watts": [
+    185.80947875976562,
+    189.08045959472656,
+    1.9943046569824219,
+    0.0
+   ]
+  },
+  {
+   "frame": 92,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -15.199999809265137
+    ],
+    "f": [
+     -0.0,
+     0.11146891862154007,
+     0.9937679171562195
+    ],
+    "up": [
+     0.0,
+     0.9937679171562195,
+     -0.11146891862154007
+    ],
+    "lens": 14.0,
+    "verticalFov": 104.2500317520851,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    78.53780443560538,
+    -78.53780443560538
+   ],
+   "watts": [
+    170.49526977539062,
+    177.83432006835938,
+    1.2848320007324219,
+    0.0
+   ]
+  },
+  {
+   "frame": 93,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -15.049173355102539
+    ],
+    "f": [
+     -0.0,
+     0.11101648211479187,
+     0.9938185811042786
+    ],
+    "up": [
+     0.0,
+     0.9938185811042786,
+     -0.11101648211479187
+    ],
+    "lens": 13.95150089263916,
+    "verticalFov": 104.44266352116225,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    78.95214420122586,
+    -78.95214420122586
+   ],
+   "watts": [
+    155.7269287109375,
+    166.33706665039062,
+    0.7274856567382812,
+    0.0
+   ]
+  },
+  {
+   "frame": 94,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -14.896954536437988
+    ],
+    "f": [
+     -0.0,
+     0.11056271940469742,
+     0.9938691258430481
+    ],
+    "up": [
+     0.0,
+     0.9938691258430481,
+     -0.11056271940469742
+    ],
+    "lens": 13.905033111572266,
+    "verticalFov": 104.62769648625252,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    79.31729294444392,
+    -79.31729294444392
+   ],
+   "watts": [
+    141.52066040039062,
+    154.66432189941406,
+    0.3254508972167969,
+    0.0
+   ]
+  },
+  {
+   "frame": 95,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -14.74401569366455
+    ],
+    "f": [
+     -0.0,
+     0.11010988056659698,
+     0.9939194321632385
+    ],
+    "up": [
+     0.0,
+     0.9939194321632385,
+     -0.11010988056659698
+    ],
+    "lens": 13.860559463500977,
+    "verticalFov": 104.80522082973407,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    79.63636523152105,
+    -79.63636523152105
+   ],
+   "watts": [
+    127.89275360107422,
+    142.89154052734375,
+    0.08188629150390625,
+    0.0
+   ]
+  },
+  {
+   "frame": 96,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -14.591034889221191
+    ],
+    "f": [
+     -0.0,
+     0.10966010391712189,
+     0.9939691424369812
+    ],
+    "up": [
+     0.0,
+     0.9939691424369812,
+     -0.10966010391712189
+    ],
+    "lens": 13.818044662475586,
+    "verticalFov": 104.9753262635925,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    79.91244830796215,
+    -79.91244830796215
+   ],
+   "watts": [
+    114.85942840576172,
+    131.09429931640625,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 97,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -14.438684463500977
+    ],
+    "f": [
+     -0.0,
+     0.10921598970890045,
+     0.994018018245697
+    ],
+    "up": [
+     0.0,
+     0.994018018245697,
+     -0.10921598970890045
+    ],
+    "lens": 13.777448654174805,
+    "verticalFov": 105.1381147718482,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.14862941927201,
+    -80.14862941927201
+   ],
+   "watts": [
+    102.43689727783203,
+    119.34817504882812,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 98,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -14.287641525268555
+    ],
+    "f": [
+     -0.0,
+     0.1087799146771431,
+     0.9940658807754517
+    ],
+    "up": [
+     0.0,
+     0.9940658807754517,
+     -0.1087799146771431
+    ],
+    "lens": 13.738736152648926,
+    "verticalFov": 105.29368330946606,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.3480231317122,
+    -80.3480231317122
+   ],
+   "watts": [
+    90.64144897460938,
+    107.72866821289062,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 99,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -14.138578414916992
+    ],
+    "f": [
+     -0.0,
+     0.10835377126932144,
+     0.9941123723983765
+    ],
+    "up": [
+     0.0,
+     0.9941123723983765,
+     -0.10835377126932144
+    ],
+    "lens": 13.70186996459961,
+    "verticalFov": 105.44213223086395,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.51373035116588,
+    -80.51373035116588
+   ],
+   "watts": [
+    79.4892807006836,
+    96.31134796142578,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 100,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -13.992170333862305
+    ],
+    "f": [
+     -0.0,
+     0.10794041305780411,
+     0.9941573739051819
+    ],
+    "up": [
+     0.0,
+     0.9941573739051819,
+     -0.10794041305780411
+    ],
+    "lens": 13.666812896728516,
+    "verticalFov": 105.58356516389247,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.64883149294873,
+    -80.64883149294873
+   ],
+   "watts": [
+    68.99666595458984,
+    85.17172241210938,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 101,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -13.849096298217773
+    ],
+    "f": [
+     -0.0,
+     0.10754160583019257,
+     0.994200587272644
+    ],
+    "up": [
+     0.0,
+     0.994200587272644,
+     -0.10754160583019257
+    ],
+    "lens": 13.633527755737305,
+    "verticalFov": 105.71809756504854,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.75644112332228,
+    -80.75644112332228
+   ],
+   "watts": [
+    59.17982482910156,
+    74.3853530883789,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 102,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -13.7100248336792
+    ],
+    "f": [
+     -0.0,
+     0.10715985298156738,
+     0.9942418336868286
+    ],
+    "up": [
+     0.0,
+     0.9942418336868286,
+     -0.10715985298156738
+    ],
+    "lens": 13.601978302001953,
+    "verticalFov": 105.8458349303925,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.83964648779137,
+    -80.83964648779137
+   ],
+   "watts": [
+    50.054988861083984,
+    64.02779388427734,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 103,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -13.57563591003418
+    ],
+    "f": [
+     -0.0,
+     0.10679775476455688,
+     0.9942807555198669
+    ],
+    "up": [
+     0.0,
+     0.9942807555198669,
+     -0.10679775476455688
+    ],
+    "lens": 13.572126388549805,
+    "verticalFov": 105.9668986874828,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.90155532242837,
+    -80.90155532242837
+   ],
+   "watts": [
+    41.63844680786133,
+    54.17455291748047,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 104,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -13.446600914001465
+    ],
+    "f": [
+     -0.0,
+     0.10645721852779388,
+     0.9943172931671143
+    ],
+    "up": [
+     0.0,
+     0.9943172931671143,
+     -0.10645721852779388
+    ],
+    "lens": 13.543936729431152,
+    "verticalFov": 106.08140000901845,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.94525487273812,
+    -80.94525487273812
+   ],
+   "watts": [
+    33.946380615234375,
+    44.901206970214844,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 105,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -13.323596954345703
+    ],
+    "f": [
+     -0.0,
+     0.10614074021577835,
+     0.9943510890007019
+    ],
+    "up": [
+     0.0,
+     0.9943510890007019,
+     -0.10614074021577835
+    ],
+    "lens": 13.517370223999023,
+    "verticalFov": 106.18946579543498,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.97384604460379,
+    -80.97384604460379
+   ],
+   "watts": [
+    26.995080947875977,
+    36.28327941894531,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 106,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -13.207297325134277
+    ],
+    "f": [
+     -0.0,
+     0.10585055500268936,
+     0.9943820238113403
+    ],
+    "up": [
+     0.0,
+     0.9943820238113403,
+     -0.10585055500268936
+    ],
+    "lens": 13.492389678955078,
+    "verticalFov": 106.29121678124913,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99044340428692,
+    -80.99044340428692
+   ],
+   "watts": [
+    20.800758361816406,
+    28.39630126953125,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 107,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -13.098379135131836
+    ],
+    "f": [
+     -0.0,
+     0.10558917373418808,
+     0.9944098591804504
+    ],
+    "up": [
+     0.0,
+     0.9944098591804504,
+     -0.10558917373418808
+    ],
+    "lens": 13.468960762023926,
+    "verticalFov": 106.38677611272868,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99812736710318,
+    -80.99812736710318
+   ],
+   "watts": [
+    15.379602432250977,
+    21.315845489501953,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 108,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.997515678405762
+    ],
+    "f": [
+     -0.0,
+     0.10535848885774612,
+     0.9944342970848083
+    ],
+    "up": [
+     0.0,
+     0.9944342970848083,
+     -0.10535848885774612
+    ],
+    "lens": 13.447044372558594,
+    "verticalFov": 106.47626923209558,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    10.747955322265625,
+    15.117424011230469,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 109,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.905380249023438
+    ],
+    "f": [
+     -0.0,
+     0.10516121983528137,
+     0.9944551587104797
+    ],
+    "up": [
+     0.0,
+     0.9944551587104797,
+     -0.10516121983528137
+    ],
+    "lens": 13.426602363586426,
+    "verticalFov": 106.55984131735151,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    6.9220123291015625,
+    9.8765869140625,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 110,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.822649955749512
+    ],
+    "f": [
+     -0.0,
+     0.10499940067529678,
+     0.9944722652435303
+    ],
+    "up": [
+     0.0,
+     0.9944722652435303,
+     -0.10499940067529678
+    ],
+    "lens": 13.407601356506348,
+    "verticalFov": 106.63760015140716,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    3.9180145263671875,
+    5.668891906738281,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 111,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.75
+    ],
+    "f": [
+     -0.0,
+     0.10487563908100128,
+     0.9944853186607361
+    ],
+    "up": [
+     0.0,
+     0.9944853186607361,
+     -0.10487563908100128
+    ],
+    "lens": 13.390000343322754,
+    "verticalFov": 106.70969935696978,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    1.752166748046875,
+    2.5698699951171875,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 112,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.687857627868652
+    ],
+    "f": [
+     -0.0,
+     0.1047816202044487,
+     0.9944952726364136
+    ],
+    "up": [
+     0.0,
+     0.9944952726364136,
+     -0.1047816202044487
+    ],
+    "lens": 13.373781204223633,
+    "verticalFov": 106.77619766879099,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.4407615661621094,
+    0.655029296875,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 113,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.635665893554688
+    ],
+    "f": [
+     -0.0,
+     0.10470622032880783,
+     0.9945032000541687
+    ],
+    "up": [
+     0.0,
+     0.9945032000541687,
+     -0.10470622032880783
+    ],
+    "lens": 13.358992576599121,
+    "verticalFov": 106.83688225816462,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 114,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.592622756958008
+    ],
+    "f": [
+     -0.0,
+     0.10464765876531601,
+     0.9945093393325806
+    ],
+    "up": [
+     0.0,
+     0.9945093393325806,
+     -0.10464765876531601
+    ],
+    "lens": 13.345699310302734,
+    "verticalFov": 106.89147485731797,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 115,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.557924270629883
+    ],
+    "f": [
+     -0.0,
+     0.10460343956947327,
+     0.994513988494873
+    ],
+    "up": [
+     0.0,
+     0.994513988494873,
+     -0.10460343956947327
+    ],
+    "lens": 13.333967208862305,
+    "verticalFov": 106.93968463025172,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 116,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.530767440795898
+    ],
+    "f": [
+     -0.0,
+     0.10457190126180649,
+     0.9945173263549805
+    ],
+    "up": [
+     0.0,
+     0.9945173263549805,
+     -0.10457190126180649
+    ],
+    "lens": 13.323860168457031,
+    "verticalFov": 106.9812392417369,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 117,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.510350227355957
+    ],
+    "f": [
+     -0.0,
+     0.104550801217556,
+     0.9945195317268372
+    ],
+    "up": [
+     0.0,
+     0.9945195317268372,
+     -0.104550801217556
+    ],
+    "lens": 13.315444946289062,
+    "verticalFov": 107.01585864797148,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 118,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.495866775512695
+    ],
+    "f": [
+     -0.0,
+     0.10453787446022034,
+     0.994520902633667
+    ],
+    "up": [
+     0.0,
+     0.994520902633667,
+     -0.10453787446022034
+    ],
+    "lens": 13.308786392211914,
+    "verticalFov": 107.0432597285811,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 119,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.486516952514648
+    ],
+    "f": [
+     -0.0,
+     0.10453135520219803,
+     0.9945216178894043
+    ],
+    "up": [
+     0.0,
+     0.9945216178894043,
+     -0.10453135520219803
+    ],
+    "lens": 13.303948402404785,
+    "verticalFov": 107.06317419839782,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 120,
+   "camera": {
+    "name": "Entry reveal · threshold camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.481494903564453
+    ],
+    "f": [
+     -0.0,
+     0.1045287474989891,
+     0.9945218563079834
+    ],
+    "up": [
+     0.0,
+     0.9945218563079834,
+     -0.1045287474989891
+    ],
+    "lens": 13.30099868774414,
+    "verticalFov": 107.07532237299675,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 1000.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "frame": 121,
+   "camera": {
+    "name": "Spawn / reference camera",
+    "p": [
+     0.0,
+     1.659999966621399,
+     -12.479999542236328
+    ],
+    "f": [
+     -0.0,
+     0.10452850908041,
+     0.9945219159126282
+    ],
+    "up": [
+     0.0,
+     0.9945219159126282,
+     -0.10452850908041
+    ],
+    "lens": 13.300000190734863,
+    "verticalFov": 84.11706919482835,
+    "clipNear": 0.10000000149011612,
+    "clipFar": 100.0,
+    "shiftX": 0.0,
+    "shiftY": 0.0
+   },
+   "hinges": [
+    80.99999883893577,
+    -80.99999883893577
+   ],
+   "watts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "version": "Blender 5.0.1",
+ "source": "Sanxingdui_Front_Gate.blend",
+ "width": 1440,
+ "height": 2560
+}

@@ -1,0 +1,802 @@
+{
+  "materials": [
+    {
+      "id": "SDX_M00",
+      "label": "Entrance | Cool worn bedrock",
+      "textures": {
+        "diff": "rock_face_03_diff_2k.jpg",
+        "rough": "rock_face_03_rough_2k.jpg",
+        "nor_gl": "rock_face_03_nor_gl_2k.jpg",
+        "disp": "rock_face_03_disp_2k.jpg"
+      },
+      "tint": [
+        0.05375000089406967,
+        0.06922999769449234,
+        0.08256000280380249
+      ],
+      "uv": 0.6100000143051147,
+      "normalStrength": 1.2400000095367432,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.125,
+        0.16099999845027924,
+        0.19200000166893005
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M01",
+      "label": "Entrance | Cool worn bedrock | Shade near cave mouth",
+      "textures": {
+        "diff": "rock_face_03_diff_2k.jpg",
+        "rough": "rock_face_03_rough_2k.jpg",
+        "nor_gl": "rock_face_03_nor_gl_2k.jpg",
+        "disp": "rock_face_03_disp_2k.jpg"
+      },
+      "tint": [
+        0.05375000089406967,
+        0.06922999769449234,
+        0.08256000280380249
+      ],
+      "uv": 0.6100000143051147,
+      "normalStrength": 1.2400000095367432,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.125,
+        0.16099999845027924,
+        0.19200000166893005
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M03",
+      "label": "Fracture interiors | Limestone",
+      "textures": {
+        "diff": "rock_face_03_diff_2k.jpg",
+        "rough": "rock_face_03_rough_2k.jpg",
+        "nor_gl": "rock_face_03_nor_gl_2k.jpg",
+        "disp": "rock_face_03_disp_2k.jpg"
+      },
+      "tint": [
+        0.3479999899864197,
+        0.335999995470047,
+        0.2879999876022339
+      ],
+      "uv": 0.550000011920929,
+      "normalStrength": 1.100000023841858,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.5799999833106995,
+        0.5600000023841858,
+        0.47999998927116394
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M04",
+      "label": "Gorge strata | Mineral grey",
+      "textures": {
+        "diff": "rock_face_03_diff_2k.jpg",
+        "rough": "rock_face_03_rough_2k.jpg",
+        "nor_gl": "rock_face_03_nor_gl_2k.jpg",
+        "disp": "rock_face_03_disp_2k.jpg"
+      },
+      "tint": [
+        0.451200008392334,
+        0.545199990272522,
+        0.5827999711036682
+      ],
+      "uv": 0.41999998688697815,
+      "normalStrength": 1.1699999570846558,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.47999998927116394,
+        0.5799999833106995,
+        0.6200000047683716
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M05",
+      "label": "Gorge strata | Mineral grey | Shade near cave mouth",
+      "textures": {
+        "diff": "rock_face_03_diff_2k.jpg",
+        "rough": "rock_face_03_rough_2k.jpg",
+        "nor_gl": "rock_face_03_nor_gl_2k.jpg",
+        "disp": "rock_face_03_disp_2k.jpg"
+      },
+      "tint": [
+        0.451200008392334,
+        0.545199990272522,
+        0.5827999711036682
+      ],
+      "uv": 0.41999998688697815,
+      "normalStrength": 1.1699999570846558,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.47999998927116394,
+        0.5799999833106995,
+        0.6200000047683716
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M06",
+      "label": "Gorge strata | Sunlit sandstone",
+      "textures": {
+        "diff": "rock_face_03_diff_2k.jpg",
+        "rough": "rock_face_03_rough_2k.jpg",
+        "nor_gl": "rock_face_03_nor_gl_2k.jpg",
+        "disp": "rock_face_03_disp_2k.jpg"
+      },
+      "tint": [
+        0.6552000045776367,
+        0.6916000247001648,
+        0.6370000243186951
+      ],
+      "uv": 0.5600000023841858,
+      "normalStrength": 1.059999942779541,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.7200000286102295,
+        0.7599999904632568,
+        0.699999988079071
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M07",
+      "label": "Inner chamber | soot over limestone",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.004999999888241291,
+        0.008500000461935997,
+        0.011500000022351742
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M08",
+      "label": "Scanned geology | mountainside",
+      "textures": {
+        "diff": "mountainside_diff_2k.jpg",
+        "rough": "mountainside_rough_2k.jpg",
+        "nor_gl": "mountainside_nor_gl_2k.jpg"
+      },
+      "tint": [
+        0.536899983882904,
+        0.600600004196167,
+        0.6187999844551086
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0299999713897705,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.5899999737739563,
+        0.6600000262260437,
+        0.6800000071525574
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M09",
+      "label": "Scanned geology | rock_face_01",
+      "textures": {
+        "diff": "rock_face_01_diff_2k.jpg",
+        "rough": "rock_face_01_rough_2k.jpg",
+        "nor_gl": "rock_face_01_nor_gl_2k.jpg"
+      },
+      "tint": [
+        0.45500001311302185,
+        0.536899983882904,
+        0.5551000237464905
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0299999713897705,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.5,
+        0.5899999737739563,
+        0.6100000143051147
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M10",
+      "label": "Scanned geology | rock_face_02",
+      "textures": {
+        "diff": "rock_face_02_diff_2k.jpg",
+        "rough": "rock_face_02_rough_2k.jpg",
+        "nor_gl": "rock_face_02_nor_gl_2k.jpg"
+      },
+      "tint": [
+        0.5914999842643738,
+        0.6279000043869019,
+        0.5914999842643738
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0299999713897705,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.6499999761581421,
+        0.6899999976158142,
+        0.6499999761581421
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M11",
+      "label": "Sedge | 0",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.2150000035762787,
+        0.17900000512599945,
+        0.07599999755620956
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M12",
+      "label": "Sedge | 1",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.328000009059906,
+        0.2540000081062317,
+        0.10899999737739563
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M13",
+      "label": "Sedge | 2",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.40299999713897705,
+        0.328000009059906,
+        0.15000000596046448
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M14",
+      "label": "Sedge | 3",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.12399999797344208,
+        0.12800000607967377,
+        0.052000001072883606
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M15",
+      "label": "Shrub leaves | 0",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.125,
+        0.1340000033378601,
+        0.052000001072883606
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M16",
+      "label": "Shrub leaves | 1",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.20200000703334808,
+        0.210999995470047,
+        0.07500000298023224
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M17",
+      "label": "Shrub leaves | 2",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.3050000071525574,
+        0.29100000858306885,
+        0.1120000034570694
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M18",
+      "label": "Shrub leaves | 3",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.32499998807907104,
+        0.28999999165534973,
+        0.12999999523162842
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M19",
+      "label": "Shrub leaves | 4",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.09399999678134918,
+        0.11599999666213989,
+        0.052000001072883606
+      ],
+      "sss": 0.11999999731779099
+    },
+    {
+      "id": "SDX_M20",
+      "label": "Trampled sand | Gorge floor",
+      "textures": {
+        "diff": "sand_01_diff_2k.jpg",
+        "rough": "sand_01_rough_2k.jpg",
+        "nor_gl": "sand_01_nor_gl_2k.jpg",
+        "disp": "sand_01_disp_2k.jpg"
+      },
+      "tint": [
+        1.059999942779541,
+        0.9222000241279602,
+        0.72079998254776
+      ],
+      "uv": 0.699999988079071,
+      "normalStrength": 0.9300000071525574,
+      "roughness": 0.8999999761581421,
+      "color": [
+        1.0,
+        0.8700000047683716,
+        0.6800000071525574
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M21",
+      "label": "Twigs | Desiccated grey bark",
+      "textures": {},
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "uv": 1.0,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.0860000029206276,
+        0.06499999761581421,
+        0.03500000014901161
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M22",
+      "label": "Weathered limestone | Honey and iron staining",
+      "textures": {
+        "diff": "rock_boulder_dry_diff_2k.jpg",
+        "rough": "rock_boulder_dry_rough_2k.jpg",
+        "nor_gl": "rock_boulder_dry_nor_gl_2k.jpg",
+        "disp": "rock_boulder_dry_disp_2k.jpg"
+      },
+      "tint": [
+        0.8917999863624573,
+        0.791700005531311,
+        0.6460999846458435
+      ],
+      "uv": 0.7200000286102295,
+      "normalStrength": 0.8600000143051147,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.9800000190734863,
+        0.8700000047683716,
+        0.7099999785423279
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M23",
+      "label": "Weathered limestone | Honey and iron staining | Shade near cave mouth",
+      "textures": {
+        "diff": "rock_boulder_dry_diff_2k.jpg",
+        "rough": "rock_boulder_dry_rough_2k.jpg",
+        "nor_gl": "rock_boulder_dry_nor_gl_2k.jpg",
+        "disp": "rock_boulder_dry_disp_2k.jpg"
+      },
+      "tint": [
+        0.8917999863624573,
+        0.791700005531311,
+        0.6460999846458435
+      ],
+      "uv": 0.7200000286102295,
+      "normalStrength": 0.8600000143051147,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.9800000190734863,
+        0.8700000047683716,
+        0.7099999785423279
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M24",
+      "label": "Weathered limestone | Pale exposed faces",
+      "textures": {
+        "diff": "rock_boulder_dry_diff_2k.jpg",
+        "rough": "rock_boulder_dry_rough_2k.jpg",
+        "nor_gl": "rock_boulder_dry_nor_gl_2k.jpg",
+        "disp": "rock_boulder_dry_disp_2k.jpg"
+      },
+      "tint": [
+        0.8428000211715698,
+        0.8109800219535828,
+        0.7439000010490417
+      ],
+      "uv": 0.6499999761581421,
+      "normalStrength": 0.8700000047683716,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.9800000190734863,
+        0.9430000185966492,
+        0.8650000095367432
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M25",
+      "label": "Weathered limestone | Pale exposed faces | Shade near cave mouth",
+      "textures": {
+        "diff": "rock_boulder_dry_diff_2k.jpg",
+        "rough": "rock_boulder_dry_rough_2k.jpg",
+        "nor_gl": "rock_boulder_dry_nor_gl_2k.jpg",
+        "disp": "rock_boulder_dry_disp_2k.jpg"
+      },
+      "tint": [
+        0.8428000211715698,
+        0.8109800219535828,
+        0.7439000010490417
+      ],
+      "uv": 0.6499999761581421,
+      "normalStrength": 0.8700000047683716,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.9800000190734863,
+        0.9430000185966492,
+        0.8650000095367432
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M26",
+      "label": "Weathered limestone | Shadowed fractures",
+      "textures": {
+        "diff": "rock_boulder_dry_diff_2k.jpg",
+        "rough": "rock_boulder_dry_rough_2k.jpg",
+        "nor_gl": "rock_boulder_dry_nor_gl_2k.jpg",
+        "disp": "rock_boulder_dry_disp_2k.jpg"
+      },
+      "tint": [
+        0.5913000106811523,
+        0.6245099902153015,
+        0.6026399731636047
+      ],
+      "uv": 0.7200000286102295,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.7300000190734863,
+        0.7710000276565552,
+        0.7440000176429749
+      ],
+      "sss": 0.0
+    },
+    {
+      "id": "SDX_M27",
+      "label": "Weathered limestone | Shadowed fractures | Shade near cave mouth",
+      "textures": {
+        "diff": "rock_boulder_dry_diff_2k.jpg",
+        "rough": "rock_boulder_dry_rough_2k.jpg",
+        "nor_gl": "rock_boulder_dry_nor_gl_2k.jpg",
+        "disp": "rock_boulder_dry_disp_2k.jpg"
+      },
+      "tint": [
+        0.5913000106811523,
+        0.6245099902153015,
+        0.6026399731636047
+      ],
+      "uv": 0.7200000286102295,
+      "normalStrength": 1.0,
+      "roughness": 0.8999999761581421,
+      "color": [
+        0.7300000190734863,
+        0.7710000276565552,
+        0.7440000176429749
+      ],
+      "sss": 0.0
+    }
+  ],
+  "lights": [
+    {
+      "name": "Sun | warm raking daylight through the cleft",
+      "type": "SUN",
+      "position": [
+        7.099999904632568,
+        -0.6899999976158142,
+        20.799999237060547
+      ],
+      "forward": [
+        -0.38260552287101746,
+        -0.14336179196834564,
+        -0.9127213954925537
+      ],
+      "up": [
+        -0.854692280292511,
+        -0.3202522397041321,
+        0.4085823893547058
+      ],
+      "power": 2.6500000953674316,
+      "rgb": [
+        1.0,
+        0.9100000262260437,
+        0.7599999904632568
+      ],
+      "size": 0.0,
+      "angle": 0.029999999329447746,
+      "cone": 0.0,
+      "blend": 0.0,
+      "volume": 1.0,
+      "radius": 0.0
+    },
+    {
+      "name": "Sky | wide soft cool reflection",
+      "type": "AREA",
+      "position": [
+        -2.5,
+        -1.0,
+        12.5
+      ],
+      "forward": [
+        0.2649846374988556,
+        0.5299692749977112,
+        -0.8055530190467834
+      ],
+      "up": [
+        0.3602542281150818,
+        0.7205085158348083,
+        0.5925236344337463
+      ],
+      "power": 212.0,
+      "rgb": [
+        0.6499999761581421,
+        0.7799999713897705,
+        1.0
+      ],
+      "size": 6.0,
+      "angle": 0.0,
+      "cone": 0.0,
+      "blend": 0.0,
+      "volume": 1.0,
+      "radius": 0.0
+    },
+    {
+      "name": "Bounce | sunlit stone and sand",
+      "type": "AREA",
+      "position": [
+        3.549999952316284,
+        -3.740000009536743,
+        8.199999809265137
+      ],
+      "forward": [
+        -0.391597181558609,
+        0.8537920713424683,
+        -0.3430609703063965
+      ],
+      "up": [
+        -0.14302122592926025,
+        0.3118264377117157,
+        0.9393131732940674
+      ],
+      "power": 367.0,
+      "rgb": [
+        1.0,
+        0.9300000071525574,
+        0.8399999737739563
+      ],
+      "size": 4.099999904632568,
+      "angle": 0.0,
+      "cone": 0.0,
+      "blend": 0.0,
+      "volume": 1.0,
+      "radius": 0.0
+    },
+    {
+      "name": "Sky cleft | distant atmospheric illumination",
+      "type": "AREA",
+      "position": [
+        1.5,
+        4.0,
+        17.0
+      ],
+      "forward": [
+        -0.21057955920696259,
+        0.5615453720092773,
+        -0.8002018928527832
+      ],
+      "up": [
+        -0.28096961975097656,
+        0.7492523193359375,
+        0.5997307300567627
+      ],
+      "power": 1170.0,
+      "rgb": [
+        1.0,
+        0.9599999785423279,
+        0.8799999952316284
+      ],
+      "size": 7.0,
+      "angle": 0.0,
+      "cone": 0.0,
+      "blend": 0.0,
+      "volume": 1.0,
+      "radius": 0.0
+    },
+    {
+      "name": "Stair and threshold | controlled sunlight spill",
+      "type": "SPOT",
+      "position": [
+        3.200000047683716,
+        -1.75,
+        10.0
+      ],
+      "forward": [
+        -0.3338029980659485,
+        -0.19911065697669983,
+        -0.9213742613792419
+      ],
+      "up": [
+        -0.7912940979003906,
+        -0.47200024127960205,
+        0.38867658376693726
+      ],
+      "power": 8520.0,
+      "rgb": [
+        1.0,
+        0.9100000262260437,
+        0.7400000095367432
+      ],
+      "size": 0.0,
+      "angle": 0.0,
+      "cone": 0.49000000953674316,
+      "blend": 0.41999998688697815,
+      "volume": 1.0,
+      "radius": 0.23000000417232513
+    },
+    {
+      "name": "Shrub and right ruin | narrow shaft of reflected sun",
+      "type": "SPOT",
+      "position": [
+        4.650000095367432,
+        -0.44999998807907104,
+        8.100000381469727
+      ],
+      "forward": [
+        -0.1322937309741974,
+        0.33943799138069153,
+        -0.9312788248062134
+      ],
+      "up": [
+        -0.33818259835243225,
+        0.8677054643630981,
+        0.3643072545528412
+      ],
+      "power": 2150.0,
+      "rgb": [
+        1.0,
+        0.9399999976158142,
+        0.7599999904632568
+      ],
+      "size": 0.0,
+      "angle": 0.0,
+      "cone": 0.3700000047683716,
+      "blend": 0.6600000262260437,
+      "volume": 0.12999999523162842,
+      "radius": 0.23000000417232513
+    }
+  ],
+  "camera": {
+    "position": [
+      0.0,
+      -14.0,
+      1.8200000524520874
+    ],
+    "forward": [
+      0.0,
+      0.9691206216812134,
+      0.24658730626106262
+    ],
+    "up": [
+      0.0,
+      -0.24658730626106262,
+      0.9691206216812134
+    ],
+    "lens": 37.0,
+    "near": 0.10000000149011612,
+    "far": 180.0
+  }
+}

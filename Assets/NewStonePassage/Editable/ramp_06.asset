@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!28 &2800000
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ramp_06
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 192
+  m_Height: 1
+  m_CompleteImageSize: 768
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 0
+  m_PlatformBlob: 
+  image data: 768
+  _typelessdata: 947545ff987744ff9d7944ffa17a44ffa57c43ffa97e43ffae7f42ffb28142ffb68242ffbb8441ffbf8641ffc38740ffc88940ffcc8b40ffd08c3fffd58e3fffd9903effdd913effe2933dffe6953dffea963dffee983cfff3993cfff79b3bfffb9d3bffff9e3bffffa03effffa140ffffa343ffffa545ffffa648ffffa84affffa94dffffab4fffffac52ffffae54ffffaf57ffffb159ffffb25cffffb45effffb661ffffb763ffffb966ffffba68ffffbc6bffffbd6dffffbf70ffffc072ffffc275ffffc477ffffc57affffc77cffffc87fffffca81ffffcb84ffffcd86ffffce89ffffd08bffffd18effffd390ffffd593ffffd695ffffd898ffffd99affffdb9dffffdc9fffffdea2ffffdfa4ffffe1a7ffffe3aaffffe4acffffe6afffffe7b1ffffe8b2ffffe8b2ffffe7b1ffffe7b0ffffe7b0ffffe6afffffe6aeffffe6aeffffe5adffffe5acffffe5acffffe5abffffe4aaffffe4aaffffe4a9ffffe3a8ffffe3a8ffffe3a7ffffe2a6ffffe2a6ffffe2a5ffffe1a5ffffe1a4ffffe1a3ffffe0a3ffffe0a2ffffe0a1ffffe0a1ffffdfa0ffffdf9fffffdf9fffffde9effffde9dffffde9dffffdd9cffffdd9bffffdd9bffffdc9affffdc99ffffdc99ffffdc98ffffdb97ffffdb97ffffdb96ffffda96ffffda95ffffda94ffffd994ffffd993ffffd992ffffd892ffffd891ffffd890ffffd790ffffd78fffffd78effffd78effffd68dffffd68cffffd68cffffd58bffffd58affffd58affffd489ffffd488ffffd488ffffd387ffffd387ffffd386ffffd285ffffd285ffffd284ffffd283ffffd183ffffd182ffffd181ffffd081ffffd080ffffd07fffffcf7fffffcf7effffcf7dffffce7cffffcc79ffffca77ffffc874ffffc671ffffc46effffc26cffffc069ffffbe66ffffbc63ffffba61ffffb85effffb65bffffb359ffffb156ffffaf53ffffad50ffffab4effffa94bffffa748ffffa545ffffa343ffffa140ffff9f3dffff9d3affff9b38ffff9935ffff9732ffff952fffff932dffff912affff8f27ffff8d24ffff8b22ffff891fffff871cffff851aff
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 

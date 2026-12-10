@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Temple Raised Lake
+  m_Shader: {fileID: 4800000, guid: 92a8562b01f02e64bbbd180ba29a8e70, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FineRipples:
+        m_Texture: {fileID: 2800000, guid: eee3279cf0eea85468d825bd69ca206d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _HallReflection:
+        m_Texture: {fileID: 8900000, guid: 3202ddbf961f82149adfdd44a57c32f6, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Ripples:
+        m_Texture: {fileID: 2800000, guid: eee3279cf0eea85468d825bd69ca206d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Surface: 1
+    m_Colors:
+    - _Lamp0: {r: 8.75, g: 0.85, b: 1.4, a: 0}
+    - _Lamp1: {r: -8.75, g: 0.85, b: 1.4, a: 0}
+    - _Lamp2: {r: 6.25, g: 0.85, b: -4.8, a: 0}
+    - _Lamp3: {r: -6.25, g: 0.85, b: -4.8, a: 0}
+    - _Sky: {r: -2.8123565, g: -0.13999115, b: 3.7261415, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
