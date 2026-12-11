@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -41,12 +42,37 @@ public sealed class GazeTracker : MonoBehaviour
     private LayerMask hitMask = ~0;
     [SerializeField] private float maxRayDistance = 50f;
 
+    [Header("标定（F3 开始/取消：依次注视屏幕圆点，每人每次佩戴后建议标一次）")]
+    [SerializeField, Tooltip("每个标定点的停留时长(秒)，后半段才采样")]
+    private float calibPointSeconds = 2.0f;
+    private static readonly Vector2[] CalibPoints =
+    {
+        new(0.10f, 0.50f), new(0.50f, 0.10f), new(0.90f, 0.50f), new(0.50f, 0.90f),
+        new(0.10f, 0.10f), new(0.90f, 0.10f), new(0.10f, 0.90f), new(0.90f, 0.90f), new(0.50f, 0.50f),
+    };
+    struct CalSample { public float fx, fy, u, v; }
+    private readonly List<CalSample> calibSamples = new();
+    private bool calibrating, calibrated;
+    private int calibIndex;
+    private float calibClock;
+    private float a0, a1, a2, b0, b1, b2; // 视线特征→屏幕落点 的仿射映射
+
+    // 标定特征（协议 v2）：优先 glint 向量（瞳孔-glint，对手持抖动不敏感），回退几何方向
+    private float fxs, fys;                // 平滑后的特征值
+    private bool hasFeature;               // 是否收到过特征字段 (f==1)
+    private int featureMode = -1;          // 最新包的特征来源：1=glint 0=几何
+    private int calibFeatureMode = -1;     // 本次标定锁定的特征来源（拒绝混合样本）
+    private int calibSkipped;              // 标定中因特征来源不一致被丢弃的样本数
+    private string calibFeatureModeName => calibFeatureMode == 1 ? "glint" : calibFeatureMode == 0 ? "几何" : "未知";
+
     [Serializable]
-    struct Packet { public double gx, gy, gz, ts; public double arriveMono; }
+    struct Packet { public double gx, gy, gz, ts; public double fx, fy; public int gm, f; public double arriveMono; }
 
     readonly object gate = new object();
     Packet latestRaw;
     bool hasRaw;
+    long packetsTotal;      // 累计收到的合法包数（状态栏显示）
+    int firstLogged;        // 首包只打一次日志
     UdpClient client;
     Thread reader;
     volatile bool running;
@@ -64,10 +90,25 @@ public sealed class GazeTracker : MonoBehaviour
     /// <summary>相机系视线方向（平滑后，单位向量）。</summary>
     public Vector3 LocalDirection => localDir;
 
-    /// <summary>世界系视线射线：起点 = 相机位置，方向 = 相机旋转 × 相机系视线方向。</summary>
-    public Ray GazeRay => cam != null
-        ? new Ray(cam.transform.position, cam.transform.rotation * localDir)
-        : new Ray(Vector3.zero, Vector3.forward);
+    /// <summary>世界系视线射线：已标定时由屏幕落点反推，未标定时用相机系方向。</summary>
+    public Ray GazeRay => cam != null ? cam.ViewportPointToRay(GazeViewport) : new Ray(Vector3.zero, Vector3.forward);
+
+    /// <summary>当前视线的屏幕落点（0~1 视口坐标）。已标定走仿射映射，未标定按方向投影。</summary>
+    public Vector2 GazeViewport
+    {
+        get
+        {
+            if (!hasDir || cam == null) return new Vector2(0.5f, 0.5f);
+            if (calibrated && hasFeature)
+            {
+                float u = a0 + a1 * fxs + a2 * fys;
+                float v = b0 + b1 * fxs + b2 * fys;
+                return new Vector2(Mathf.Clamp01(u), Mathf.Clamp01(v));
+            }
+            var sp = cam.WorldToViewportPoint(cam.transform.position + cam.transform.rotation * localDir);
+            return new Vector2(Mathf.Clamp01(sp.x), Mathf.Clamp01(sp.y));
+        }
+    }
 
     /// <summary>世界系视线方向（不沿线检测）。</summary>
     public Vector3 WorldDirection => GazeRay.direction;
@@ -76,6 +117,7 @@ public sealed class GazeTracker : MonoBehaviour
     {
         Instance = this;
         running = true;
+        LoadCalib();
         reader = new Thread(ReadLoop) { IsBackground = true, Name = "GazeTracker.Udp" };
         reader.Start();
     }
@@ -108,7 +150,9 @@ public sealed class GazeTracker : MonoBehaviour
                 var data = client.Receive(ref remote);
                 var p = JsonUtility.FromJson<Packet>(System.Text.Encoding.ASCII.GetString(data));
                 p.arriveMono = MonoNow();   // 记录真实到达时间，供丢失检测（JSON 里没有该字段）
-                lock (gate) { latestRaw = p; hasRaw = true; }
+                lock (gate) { latestRaw = p; hasRaw = true; packetsTotal++; }
+                if (System.Threading.Interlocked.Exchange(ref firstLogged, 1) == 0)
+                    Debug.Log("[眼动] 已收到首个 UDP 包 — 通道打通，画面右上角应有状态与准星");
             }
             catch (SocketException) { if (running) Thread.Sleep(50); }
             catch (Exception) { /* 坏包直接丢弃 */ }
@@ -123,6 +167,8 @@ public sealed class GazeTracker : MonoBehaviour
             showMarker = !showMarker;
             Debug.Log("[眼动] 落点标记 " + (showMarker ? "显示" : "隐藏") + "（F11 切换）");
         }
+        if (kb != null && kb.f3Key.wasPressedThisFrame) StartCalibration();
+        if (calibrating) TickCalibration();
     }
 
     void LateUpdate()
@@ -140,6 +186,13 @@ public sealed class GazeTracker : MonoBehaviour
             var mapped = Map(p.gx, p.gy, p.gz);
             localDir = Vector3.Slerp(localDir, mapped, smoothing).normalized;
             hasDir = true;
+            if (p.f == 1)
+            {
+                if (!hasFeature) { fxs = (float)p.fx; fys = (float)p.fy; }
+                else { fxs = Mathf.Lerp(fxs, (float)p.fx, smoothing); fys = Mathf.Lerp(fys, (float)p.fy, smoothing); }
+                hasFeature = true;
+                featureMode = p.gm;
+            }
         }
         UpdateMarker();
     }
@@ -157,7 +210,7 @@ public sealed class GazeTracker : MonoBehaviour
 
     void UpdateMarker()
     {
-        bool show = showMarker && HasDirection && hasDir && cam != null;
+        bool show = showMarker && HasDirection && hasDir && cam != null && !calibrating;
         if (show && marker == null) BuildMarker();
         if (marker != null && marker.activeSelf != show) marker.SetActive(show);
         if (!show || cam == null) return;
@@ -179,13 +232,136 @@ public sealed class GazeTracker : MonoBehaviour
         r.sharedMaterial = m;
     }
 
+    // ---------- 9 点标定：把视线特征映射到屏幕落点，吸收个体差异与安装偏差 ----------
+    void StartCalibration()
+    {
+        if (calibrating) { calibrating = false; Debug.Log("[眼动] 标定已取消"); return; }
+        if (!HasDirection) { Debug.LogWarning("[眼动] 标定需要眼动数据：先让 Python 端运行并检测到瞳孔"); return; }
+        calibrating = true;
+        calibIndex = 0;
+        calibClock = 0f;
+        calibSamples.Clear();
+        calibFeatureMode = -1;
+        calibSkipped = 0;
+        Debug.Log("[眼动] 开始 9 点标定：请依次注视屏幕上的圆点，保持眼镜稳定");
+    }
+
+    void TickCalibration()
+    {
+        if (cam == null) return;
+        calibClock += Time.deltaTime;
+        var t = CalibPoints[Mathf.Clamp(calibIndex, 0, CalibPoints.Length - 1)];
+        // 后半段才采样：给眼睛移到目标点的时间；只采与首个样本同来源的特征（拒绝混合）
+        if (calibClock > calibPointSeconds * 0.5f && HasDirection && hasFeature)
+        {
+            if (calibFeatureMode < 0) calibFeatureMode = featureMode;
+            if (featureMode == calibFeatureMode)
+                calibSamples.Add(new CalSample { fx = fxs, fy = fys, u = t.x, v = t.y });
+            else calibSkipped++;
+        }
+        if (calibClock >= calibPointSeconds)
+        {
+            calibClock = 0f;
+            calibIndex++;
+            if (calibIndex >= CalibPoints.Length) FinishCalibration();
+        }
+    }
+
+    void FinishCalibration()
+    {
+        calibrating = false;
+        if (SolveAffine())
+        {
+            calibrated = true;
+            SaveCalib();
+            Debug.Log($"[眼动] 标定完成（{calibSamples.Count} 样本，来源={calibFeatureModeName}，丢弃混合特征 {calibSkipped}），已保存，下次 Play 自动生效");
+            if (calibFeatureMode == 0)
+                Debug.LogWarning("[眼动] 本次标定用的是几何回退特征（没检测到 glint）——手持抖动会直接进误差。建议确认红外补光正常后按 F3 重标");
+        }
+        else
+        {
+            Debug.LogWarning($"[眼动] 标定求解失败（有效样本 {calibSamples.Count} 不足或退化，丢弃 {calibSkipped}）——请按 F3 重试，全程保持稳定");
+        }
+    }
+
+    bool SolveAffine()
+    {
+        int m = calibSamples.Count;
+        if (m < 6) return false;
+        double[,] N = new double[6, 6];
+        double[] ru = new double[6], rv = new double[6];
+        foreach (var s in calibSamples)
+        {
+            double[] row = { 1.0, s.fx, s.fy };
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++) N[i, j] += row[i] * row[j];
+                ru[i] += row[i] * s.u;
+                rv[i] += row[i] * s.v;
+            }
+        }
+        var ca = Solve6(N, ru);
+        var cb = Solve6(N, rv);
+        if (ca == null || cb == null) return false;
+        a0 = (float)ca[0]; a1 = (float)ca[1]; a2 = (float)ca[2];
+        b0 = (float)cb[0]; b1 = (float)cb[1]; b2 = (float)cb[2];
+        return true;
+    }
+
+    static double[] Solve6(double[,] A, double[] b)
+    {
+        int n = 6;
+        var M = (double[,])A.Clone();
+        var y = (double[])b.Clone();
+        for (int col = 0; col < n; col++)
+        {
+            int piv = col;
+            for (int r = col + 1; r < n; r++)
+                if (Math.Abs(M[r, col]) > Math.Abs(M[piv, col])) piv = r;
+            if (Math.Abs(M[piv, col]) < 1e-9) return null;
+            for (int j = 0; j < n; j++) (M[col, j], M[piv, j]) = (M[piv, j], M[col, j]);
+            (y[col], y[piv]) = (y[piv], y[col]);
+            for (int r = col + 1; r < n; r++)
+            {
+                double f = M[r, col] / M[col, col];
+                for (int j = col; j < n; j++) M[r, j] -= f * M[col, j];
+                y[r] -= f * y[col];
+            }
+        }
+        var x = new double[n];
+        for (int r = n - 1; r >= 0; r--)
+        {
+            double s = y[r];
+            for (int j = r + 1; j < n; j++) s -= M[r, j] * x[j];
+            x[r] = s / M[r, r];
+        }
+        return x;
+    }
+
+    void SaveCalib()
+    {
+        PlayerPrefs.SetInt("GazeCalibrated", 1);
+        PlayerPrefs.SetFloat("GazeCal.a0", a0); PlayerPrefs.SetFloat("GazeCal.a1", a1); PlayerPrefs.SetFloat("GazeCal.a2", a2);
+        PlayerPrefs.SetFloat("GazeCal.b0", b0); PlayerPrefs.SetFloat("GazeCal.b1", b1); PlayerPrefs.SetFloat("GazeCal.b2", b2);
+        PlayerPrefs.Save();
+    }
+
+    void LoadCalib()
+    {
+        if (PlayerPrefs.GetInt("GazeCalibrated", 0) != 1) return;
+        a0 = PlayerPrefs.GetFloat("GazeCal.a0"); a1 = PlayerPrefs.GetFloat("GazeCal.a1"); a2 = PlayerPrefs.GetFloat("GazeCal.a2");
+        b0 = PlayerPrefs.GetFloat("GazeCal.b0"); b1 = PlayerPrefs.GetFloat("GazeCal.b1"); b2 = PlayerPrefs.GetFloat("GazeCal.b2");
+        calibrated = true;
+        Debug.Log("[眼动] 已加载历史标定结果（重新佩戴/换人后建议按 F3 重新标定）");
+    }
+
     void OnGUI()
     {
-        if (!showMarker || cam == null || !HasDirection || !hasDir) return;
-        // 视线方向在屏幕上的投影点（世界远点 → 屏幕 → GUI 坐标，兼容 Game 视图缩放）
-        var worldPoint = cam.transform.position + cam.transform.rotation * localDir;
-        var sp = cam.WorldToScreenPoint(worldPoint);
-        if (sp.z < 0) return;
+        if (!showMarker) return;
+        DrawStatus();
+        if (calibrating) { DrawCalibrationUI(); return; }
+        if (cam == null || !HasDirection || !hasDir) return;
+        var sp = cam.ViewportToScreenPoint(new Vector3(GazeViewport.x, GazeViewport.y, 5f));
         var gui = GUIUtility.ScreenToGUIPoint(new Vector2(sp.x, Screen.height - sp.y));
         var old = GUI.color;
         GUI.color = new Color(1f, 0.78f, 0.25f, 0.95f);
@@ -195,6 +371,62 @@ public sealed class GazeTracker : MonoBehaviour
         GUI.DrawTexture(new Rect(gui.x - 1f, gui.y + 3f, 2f, 7f), Texture2D.whiteTexture);
         GUI.Label(new Rect(gui.x + 16f, gui.y + 8f, 220f, 20f), "视线落点");
         GUI.color = old;
+    }
+
+    // 右上角常驻状态条：没数据时也显示，用于区分"Python 没发"和"瞳孔没检测到"
+    void DrawStatus()
+    {
+        long n;
+        lock (gate) n = packetsTotal;
+        string msg;
+        var c = Color.white;
+        if (n == 0)
+        {
+            msg = "眼动: 未收到数据 — 请确认 Python 眼动程序已启动（UDP→9751）且其窗口中检测到瞳孔";
+            c = new Color(1f, 0.45f, 0.3f);
+        }
+        else if (!HasDirection)
+        {
+            msg = $"眼动: 数据中断（{MonoNow() - lastArriveMono:F0} 秒前停发，共 {n} 包）— 检查摄像头是否还能检测到瞳孔";
+            c = new Color(1f, 0.62f, 0.2f);
+        }
+        else
+        {
+            string mode = featureMode == 1 ? "glint" : featureMode == 0 ? "几何" : "?";
+            msg = $"眼动: 在线 共{n}包 特征:{mode} {(calibrated ? "已标定" : "未标定·按F3标定")}  |  F11 显隐";
+            c = calibrated ? new Color(0.4f, 1f, 0.55f) : new Color(1f, 0.9f, 0.4f);
+        }
+        var r = new Rect(Screen.width - 570f, 12f, 558f, 38f);
+        GUI.color = new Color(0f, 0f, 0f, 0.55f);
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = c;
+        GUI.Label(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 30f), msg);
+        GUI.color = Color.white;
+    }
+
+    // 标定模式全屏 UI：暗幕 + 当前目标点 + 进度
+    void DrawCalibrationUI()
+    {
+        GUI.color = new Color(0f, 0f, 0f, 0.6f);
+        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+        var vp = CalibPoints[Mathf.Clamp(calibIndex, 0, CalibPoints.Length - 1)];
+        Vector2 gui;
+        if (cam != null)
+        {
+            var sp = cam.ViewportToScreenPoint(new Vector3(vp.x, vp.y, 5f));
+            gui = GUIUtility.ScreenToGUIPoint(new Vector2(sp.x, Screen.height - sp.y));
+        }
+        else
+        {
+            gui = new Vector2(Screen.width / 2f, Screen.height / 2f);
+        }
+        GUI.color = new Color(1f, 0.78f, 0.25f);
+        GUI.DrawTexture(new Rect(gui.x - 16f, gui.y - 16f, 32f, 32f), Texture2D.whiteTexture);
+        GUI.color = Color.black;
+        GUI.DrawTexture(new Rect(gui.x - 9f, gui.y - 9f, 18f, 18f), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.Label(new Rect(20f, 20f, 760f, 30f),
+            $"注视圆点 {calibIndex + 1}/{CalibPoints.Length}   剩余 {Mathf.Max(0f, calibPointSeconds - calibClock):F1} 秒   样本 {calibSamples.Count}   （保持眼镜稳定，F3 取消）");
     }
 
     // ---------- 播放时自动挂载到 XR Origin 相机 ----------
