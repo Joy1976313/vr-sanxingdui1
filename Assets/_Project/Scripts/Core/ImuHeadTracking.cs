@@ -19,9 +19,9 @@ public sealed class ImuHeadTracking : MonoBehaviour
     [Header("串口（AUTO = 自动扫描 COM1~64 识别固件数据流）")]
     public string portName = "AUTO";
 
-    [Header("板子贴在眼镜/额头上的安装轴（必须互相垂直）")]
-    public Vector3Int forwardAxis = new Vector3Int(0, 0, -1); // 朝前轴，默认 -Z
-    public Vector3Int upAxis = new Vector3Int(1, 0, 0);       // 朝上轴，默认 +X
+    [Header("板子贴在眼镜上的安装轴（必须互相垂直；2026-12 按实机症状标定）")]
+    public Vector3Int forwardAxis = new Vector3Int(0, -1, 0); // 朝前轴：传感器 -Y 从面部朝前
+    public Vector3Int upAxis = new Vector3Int(0, 0, 1);       // 朝上轴：传感器 +Z 指向头顶
 
     [Header("界面")]
     public bool showOverlay = true;
@@ -221,7 +221,8 @@ public sealed class ImuHeadTracking : MonoBehaviour
 
     // ---------- 主线程状态 ----------
     Camera cam;
-    Quaternion refRot = Quaternion.identity;
+    Quaternion refRot0 = Quaternion.identity; // 游戏正前方基准（首次稳定时记录，F6 不改它）
+    bool refRot0Valid;
     DQuat q0;
     bool recentered, warnedBusy, axisWarned;
     bool trackingEnabled = true;
@@ -262,7 +263,7 @@ public sealed class ImuHeadTracking : MonoBehaviour
                 Debug.Log("[IMU头部追踪] 已请求重新标定：请把板子静止放好约 3 秒");
             }
             if (kb.f8Key.wasPressedThisFrame) showOverlay = !showOverlay;
-            if (kb.f9Key.wasPressedThisFrame)
+            if (kb.f12Key.wasPressedThisFrame)
             {
                 trackingEnabled = !trackingEnabled;
                 Debug.Log("[IMU头部追踪] " + (trackingEnabled ? "恢复追踪" : "暂停追踪（鼠标视角交还模拟器）"));
@@ -281,7 +282,11 @@ public sealed class ImuHeadTracking : MonoBehaviour
             var origin = FindFirstObjectByType<XROrigin>();
             cam = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
             poseDrivers = null;
-            if (cam != null) recentered = false; // 新相机（转场/重挂载）需要重新归中
+            if (cam != null)
+            {
+                recentered = false;   // 新相机（转场/重挂载）需要重新归中
+                refRot0Valid = false; // 正前方基准也要按新相机的初始朝向重记
+            }
         }
         if (cam == null) return;
 
@@ -304,7 +309,7 @@ public sealed class ImuHeadTracking : MonoBehaviour
             if (s.calibrated) Recenter(false);
             else return;
         }
-        cam.transform.rotation = refRot * RelativeRotation(s.q);
+        cam.transform.rotation = refRot0 * RelativeRotation(s.q);
     }
 
     // rel = q0⁻¹ ⊗ q，再按 head_scene.py 的朝前/朝上轴映射成相机旋转
@@ -335,15 +340,23 @@ public sealed class ImuHeadTracking : MonoBehaviour
         return Quaternion.LookRotation(F, U);
     }
 
-    void Recenter(bool log)
+    void Recenter(bool manual)
     {
         Snapshot s;
         lock (gate) s = snap;
         if (!s.hasQ || cam == null) return;
         q0 = s.q;
-        refRot = cam.transform.rotation;
+        // 正前方基准只在首次稳定（自动归中）时记录；手动 F6 只把当前物理朝向
+        // 对应到这个基准上，视角会立即回到游戏最初的正前方，而不是留在原地。
+        if (!refRot0Valid || !manual)
+        {
+            refRot0 = cam.transform.rotation;
+            refRot0Valid = true;
+        }
         recentered = true;
-        if (log) Debug.Log("[IMU头部追踪] 已归中：当前朝向设为正前方");
+        Debug.Log(manual
+            ? "[IMU头部追踪] 已归中：视角回到游戏正前方（基准 = 首次稳定时的朝向）"
+            : "[IMU头部追踪] 已自动归中：当前物理朝向设为游戏正前方");
     }
 
     // 相机上的 Tracked Pose Driver（XR 模拟器的写入者）：IMU 追踪时禁用，暂停/无数据时启用
@@ -577,7 +590,7 @@ public sealed class ImuHeadTracking : MonoBehaviour
         if (!showOverlay) return;
         Snapshot s;
         lock (gate) s = snap;
-        string line1, line2 = "", line3 = "F6 归中   F7 重新标定   F8 显隐面板   F9 暂停/恢复";
+        string line1, line2 = "", line3 = "F6 归中   F7 重新标定   F8 显隐面板   F12 暂停/恢复";
         if (!trackingEnabled) line1 = "IMU 头部追踪：已暂停（F9 恢复，鼠标视角交还模拟器）";
         else if (!s.connected) line1 = "IMU 头部追踪：未连接，正在扫描串口…";
         else if (!s.calibrated) line1 = $"IMU 头部追踪：{s.port} | {s.hz:F0} Hz | 标定中 {s.progress:P0}（保持板子静止）";

@@ -131,9 +131,13 @@ public sealed class GuardianCtrl : MonoBehaviour
     /// 近距离(closeDistance内)boost线性升到closeBoost——越近容差越大。</summary>
     private bool IsGazed()
     {
+        // 视线方向：眼动仪在线（GazeTracker 有新鲜数据）时用真实视线，否则回退相机（头部）朝向
+        Vector3 fwd = cam.transform.forward;
+        var gaze = GazeTracker.Instance;
+        if (gaze != null && gaze.HasDirection) fwd = gaze.WorldDirection;
+
         // 石像胸口参考点(玩家视线合理落点)
         Vector3 toMe = transform.position + Vector3.up * 1.5f - cam.transform.position;
-        Vector3 fwd = cam.transform.forward;
 
         // 水平夹角：投影到地面平面
         Vector3 fwdH = new Vector3(fwd.x, 0f, fwd.z);

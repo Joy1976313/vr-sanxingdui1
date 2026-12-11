@@ -57,6 +57,17 @@ public sealed class GuardianManager : MonoBehaviour
         }
     }
 
+    /// <summary>调试跳关面板用：机会重置 + 石像复位 + 玩家传回走廊。</summary>
+    public void DebugReset()
+    {
+        Chances = maxChances;
+        TeleportPlayer();
+        foreach (var g in guardians) g.ResetGuardian();
+        if (fadeCo != null) StopCoroutine(fadeCo);
+        if (fade != null) fade.alpha = 0f;
+        Debug.Log("[石像关] 调试重置：机会与石像已复位，玩家已传回走廊");
+    }
+
     /// <summary>GuardianCtrl 撞到玩家时调用。</summary>
     public void OnGuardianHit()
     {
