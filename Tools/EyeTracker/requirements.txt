@@ -1,0 +1,7 @@
+# 眼动宿主依赖（与 3DTracker.yml 的 pip 段一致，另加 pygrabber 供摄像头枚举）
+# 安装：pip install -r requirements.txt
+opencv-python==4.12.0.88
+numpy==2.2.6
+PyQt5==5.15.11
+PyOpenGL==3.1.10
+pygrabber>=1.2

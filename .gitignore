@@ -85,3 +85,9 @@ crashlytics-build.properties
 /ArtReview/
 
 /ArtReview/
+
+# 眼动宿主（Tools/EyeTracker）运行产物与缓存
+Tools/EyeTracker/capture*.jpg
+Tools/EyeTracker/recordings/
+Tools/EyeTracker/**/__pycache__/
+Tools/EyeTracker/**/*.pyc
