@@ -1,0 +1,192 @@
+using Unity.XR.CoreUtils;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+public sealed class SolarWellExit : MonoBehaviour
+{
+    private const string TargetScene = "Assets/SolarWell/Scenes/SolarWell.unity";
+
+    [SerializeField] private Transform leftDoor;
+    [SerializeField] private Transform rightDoor;
+    [Tooltip("Allows pushing the door while the drawing-completion interaction is being developed.")]
+    [SerializeField] private bool allowPreviewPush = true;
+
+    private PushGate gate;
+    private Collider leftSurface;
+    private Collider rightSurface;
+    internal static bool IsPreparing { get; private set; }
+    private AsyncOperation sceneLoad;
+    private SolarWellArrival arrival;
+    private bool handedOff;
+    private XROrigin player;
+    private Camera playerCamera;
+    private Vector3 closedDoor;
+    private float openedAt;
+    private bool opening;
+#if UNITY_EDITOR
+    private Camera desktopCamera;
+    private float? previousEyeDepth;
+#endif
+
+    private void Awake()
+    {
+        closedDoor = transform.InverseTransformPoint(leftDoor.position);
+        gate = gameObject.AddComponent<PushGate>();
+        gate.leftHinge = leftDoor;
+        gate.rightHinge = rightDoor;
+        leftSurface = AddPushSurface(leftDoor, .47f);
+        rightSurface = AddPushSurface(rightDoor, -.47f);
+
+        var interaction = new GameObject("Solar Well door interaction");
+        interaction.SetActive(false);
+        interaction.transform.SetParent(transform, false);
+        var interactable = interaction.AddComponent<XRSimpleInteractable>();
+        interactable.colliders.Add(leftSurface);
+        interactable.colliders.Add(rightSurface);
+        interactable.selectEntered.AddListener(_ => TryPreviewPush());
+        interaction.SetActive(true);
+    }
+
+    private void Start()
+    {
+        player = FindFirstObjectByType<XROrigin>();
+        playerCamera = player ? player.Camera : Camera.main;
+        if (allowPreviewPush && player && player.Origin.TryGetComponent<CharacterController>(out var controller))
+            controller.gameObject.AddComponent<SolarWellDoorContact>().Exit = this;
+    }
+
+    private static Collider AddPushSurface(Transform hinge, float centerX)
+    {
+        var surface = new GameObject("Door push surface");
+        surface.transform.SetParent(hinge, false);
+        var collider = surface.AddComponent<BoxCollider>();
+        collider.center = new Vector3(centerX, 1.62f, -.22f);
+        collider.size = new Vector3(.94f, 3.24f, .15f);
+        return collider;
+    }
+
+    internal void OnPlayerPush(ControllerColliderHit hit)
+    {
+        if ((hit.collider == leftSurface || hit.collider == rightSurface) &&
+            Vector3.Dot(hit.moveDirection, transform.forward) > .35f)
+            TryPreviewPush();
+    }
+
+    private void TryPreviewPush()
+    {
+        if (allowPreviewPush)
+            OpenAfterDrawing();
+    }
+
+    public void OpenAfterDrawing()
+    {
+        if (opening) return;
+        opening = true;
+        openedAt = Time.unscaledTime;
+        PrepareDestination();
+    }
+
+    private void PrepareDestination()
+    {
+        if (sceneLoad != null) return;
+        IsPreparing = true;
+        sceneLoad = SceneManager.LoadSceneAsync(TargetScene, LoadSceneMode.Additive);
+        sceneLoad.completed += FinishPreparation;
+    }
+
+    private void FinishPreparation(AsyncOperation operation)
+    {
+        IsPreparing = false;
+        var scene = SceneManager.GetSceneByPath(TargetScene);
+        if (!this)
+        {
+            if (scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+            return;
+        }
+
+        foreach (var root in scene.GetRootGameObjects())
+            if (root.TryGetComponent<SolarWellArrival>(out arrival))
+                break;
+    }
+
+    private void Update()
+    {
+        if (sceneLoad == null && playerCamera)
+        {
+            Vector3 eye = transform.InverseTransformPoint(playerCamera.transform.position);
+            float depth = closedDoor.z - eye.z;
+            if (Mathf.Abs(eye.x) < 2.4f && depth > .1f && depth < 7f)
+                PrepareDestination();
+        }
+#if UNITY_EDITOR
+        if (!opening && allowPreviewPush)
+            CheckDesktopPush();
+#endif
+        if (!opening || handedOff) return;
+
+        float travel = Mathf.Clamp01((Time.unscaledTime - openedAt) / .38f);
+        if (!arrival) travel = Mathf.Min(travel, .72f);
+        gate.SetAngle(Mathf.SmoothStep(0f, 58f, travel));
+        if (travel >= 1f)
+            EnterDestination();
+    }
+
+    private void EnterDestination()
+    {
+        var oldScene = gameObject.scene;
+        var next = arrival.gameObject.scene;
+        handedOff = true;
+        // Swap both sets of scene roots before a camera renders this frame.
+        foreach (var root in oldScene.GetRootGameObjects())
+            if (root.activeSelf) root.SetActive(false);
+        SceneManager.SetActiveScene(next);
+        arrival.Enter();
+        SceneManager.UnloadSceneAsync(oldScene);
+    }
+
+    private void OnDestroy()
+    {
+        if (handedOff || !arrival) return;
+        var scene = arrival.gameObject.scene;
+        if (scene.isLoaded)
+            SceneManager.UnloadSceneAsync(scene);
+    }
+
+    private void LateUpdate()
+    {
+        if (!opening || !player || !playerCamera) return;
+
+        // The tracked camera can move ahead of the character controller in the simulator.
+        Vector3 eye = transform.InverseTransformPoint(playerCamera.transform.position);
+        float beyondThreshold = eye.z - (closedDoor.z - .32f);
+        if (beyondThreshold > 0f)
+            player.Origin.transform.position -= transform.TransformVector(Vector3.forward * beyondThreshold);
+    }
+
+#if UNITY_EDITOR
+    private void CheckDesktopPush()
+    {
+        if (!desktopCamera) desktopCamera = Camera.main;
+        if (!desktopCamera) return;
+
+        // The device simulator can move the headset independently of the capsule.
+        // Test the same doorway in local space so the embedded, rotated copy works too.
+        Vector3 eye = transform.InverseTransformPoint(desktopCamera.transform.position);
+        Vector3 leaf = transform.InverseTransformPoint(leftDoor.position);
+        float depth = eye.z - leaf.z;
+        bool pushedAcross = previousEyeDepth is float previous &&
+            previous < -.48f && previous > -1.65f && depth >= -.48f;
+        previousEyeDepth = depth;
+        if (Mathf.Abs(eye.x) > .95f || eye.y < leaf.y || eye.y > leaf.y + 3.25f)
+            return;
+
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        bool clickedDoor = depth > -2.25f && depth < 0f &&
+            Vector3.Dot(desktopCamera.transform.forward, transform.forward) > .7f &&
+            mouse != null && mouse.leftButton.wasPressedThisFrame;
+        if (pushedAcross || clickedDoor)
+            TryPreviewPush();
+    }
+#endif
+}

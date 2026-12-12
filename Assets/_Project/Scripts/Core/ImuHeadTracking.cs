@@ -619,7 +619,7 @@ public sealed class ImuHeadTracking : MonoBehaviour
         SceneManager.sceneLoaded += (_, _) => Attach();
     }
 
-    static void Attach()
+    internal static void Attach()
     {
         if (XRSettings.isDeviceActive) return; // 真实 VR 头显接入时永不接管
         if (FindFirstObjectByType<ImuHeadTracking>() != null) return;

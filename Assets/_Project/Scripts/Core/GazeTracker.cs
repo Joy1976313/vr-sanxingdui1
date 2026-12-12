@@ -437,7 +437,7 @@ public sealed class GazeTracker : MonoBehaviour
         SceneManager.sceneLoaded += (_, _) => Attach();
     }
 
-    static void Attach()
+    internal static void Attach()
     {
         if (FindFirstObjectByType<GazeTracker>() != null) return;
         var origin = FindFirstObjectByType<XROrigin>();

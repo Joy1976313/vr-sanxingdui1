@@ -11,7 +11,10 @@ public sealed class MaskTrialDesktopMovement : MonoBehaviour
     private CharacterController controller;
     private Camera playerCamera;
 
+    [SerializeField] private bool waitForMovementReleaseOnStart;
+
     private bool ready;
+    private bool waitingForMovementRelease;
 
     private System.Collections.IEnumerator Start()
     {
@@ -47,6 +50,7 @@ public sealed class MaskTrialDesktopMovement : MonoBehaviour
         Vector3 trackedOffset = Vector3.ProjectOnPlane(playerCamera.transform.position - root.position, Vector3.up);
         root.position = spawn - trackedOffset;
         controller.enabled = true;
+        waitingForMovementRelease = waitForMovementReleaseOnStart;
         ready = true;
     }
 
@@ -55,6 +59,13 @@ public sealed class MaskTrialDesktopMovement : MonoBehaviour
         var keys = Keyboard.current;
         if (!ready || !simulator.manipulatingFPS || keys == null || !controller.enabled || keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed)
             return;
+
+        if (waitingForMovementRelease)
+        {
+            if (keys.wKey.isPressed || keys.aKey.isPressed || keys.sKey.isPressed || keys.dKey.isPressed)
+                return;
+            waitingForMovementRelease = false;
+        }
 
         float x = (keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0);
         float z = (keys.wKey.isPressed ? 1 : 0) - (keys.sKey.isPressed ? 1 : 0);

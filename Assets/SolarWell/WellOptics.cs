@@ -1,0 +1,69 @@
+using UnityEngine;
+
+public sealed class WellOptics : MonoBehaviour
+{
+    [SerializeField] private WellSlide[] mirrors;
+    [SerializeField] private Renderer[] solvedBeams;
+    [SerializeField] private Material beamMaterial;
+
+    private readonly Vector3 emitter = new Vector3(2.90f, 2.42f, -6.51f);
+    private readonly Vector3 receiver = new Vector3(0f, -14.40f, 0f);
+    private Vector3[] rest;
+    private LineRenderer[] paths;
+    private bool preview;
+
+    private void Start()
+    {
+        rest = new Vector3[mirrors.Length];
+        paths = new LineRenderer[mirrors.Length + 1];
+        for (int i = 0; i < mirrors.Length; i++)
+            rest[i] = mirrors[i].Mirror.position;
+        for (int i = 0; i < paths.Length; i++)
+        {
+            var line = new GameObject($"Adjustable beam {i + 1}").AddComponent<LineRenderer>();
+            line.transform.SetParent(transform, false);
+            line.sharedMaterial = beamMaterial;
+            line.startWidth = .033f;
+            line.endWidth = .024f;
+            line.positionCount = 2;
+            line.enabled = false;
+            paths[i] = line;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        bool adjusted = false;
+        foreach (var slide in mirrors)
+            adjusted |= Mathf.Abs(slide.displacement) > .005f;
+        if (preview != adjusted)
+        {
+            preview = adjusted;
+            foreach (var beam in solvedBeams)
+                beam.enabled = !preview;
+            if (!preview)
+                foreach (var path in paths) path.enabled = false;
+        }
+        if (!preview) return;
+
+        Vector3 from = emitter;
+        bool connected = true;
+        for (int i = 0; i < paths.Length; i++)
+        {
+            var path = paths[i];
+            path.enabled = connected;
+            if (!connected) continue;
+
+            Vector3 nominalFrom = i == 0 ? emitter : rest[i - 1];
+            Vector3 nominalTo = i < mirrors.Length ? rest[i] : receiver;
+            Vector3 axis = (nominalTo - nominalFrom).normalized;
+            Vector3 next = i < mirrors.Length ? mirrors[i].Mirror.position : receiver;
+            float reach = Vector3.Dot(next - from, axis);
+            Vector3 projected = from + axis * reach;
+            connected = (next - projected).sqrMagnitude < .23f * .23f;
+            path.SetPosition(0, from);
+            path.SetPosition(1, connected ? next : projected + axis * .45f);
+            from = next;
+        }
+    }
+}

@@ -44,7 +44,7 @@ public sealed class DebugSkipTool : MonoBehaviour
         ("面具试炼", "MaskTrial_L01"),
     };
 
-    static void Attach()
+    internal static void Attach()
     {
         if (FindFirstObjectByType<DebugSkipTool>() != null) return;
         var origin = FindFirstObjectByType<XROrigin>();

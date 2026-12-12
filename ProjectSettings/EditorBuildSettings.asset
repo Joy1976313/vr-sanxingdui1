@@ -32,6 +32,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/DrawingLevel/Scenes/Sanxingdui_Corridor.unity
     guid: 735c50ce206476049b578a6098c45824
+  - enabled: 1
+    path: Assets/SolarWell/Scenes/SolarWell.unity
+    guid: a254e996906ed3d42b73671d5c55f43b
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: bfa1182bd221b4ca89619141f66f1260, type: 2}
     Unity.XR.WindowsMR.Settings: {fileID: 11400000, guid: dc5a169419fa04987b057f65238cf3ba, type: 2}

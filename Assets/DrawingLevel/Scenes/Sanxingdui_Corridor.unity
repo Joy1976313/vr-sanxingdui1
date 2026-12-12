@@ -152656,6 +152656,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1906305732}
+  - component: {fileID: 8800000000}
   m_Layer: 0
   m_Name: "03\uFF5C\u5C3D\u7AEF\u95E8 \xB7 \u77F3\u95E8\u5957\u3001\u95E8\u6247\u4E0E\u9634\u523B"
   m_TagString: Untagged
@@ -172577,3 +172578,17 @@ SceneRoots:
   - {fileID: 372904744}
   - {fileID: 2068060192}
   - {fileID: 590275985}
+--- !u!114 &8800000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906305731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2161f5d58a4e4983a06f5eef27f47f22, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SolarWellExit
+  leftDoor: {fileID: 1488215050}
+  rightDoor: {fileID: 1246626319}
