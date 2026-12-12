@@ -113,11 +113,11 @@ boolean(b, cyl_y("h_stick", 6.5, -25, -5, x=0, z=STICK_HOLE_Z), 'DIFFERENCE')
 boolean(b, cyl_y("h_btn1", 3.8, -25, -5, x=0, z=BTN1_Z), 'DIFFERENCE')
 boolean(b, cyl_y("h_btn2", 3.8, -25, -5, x=0, z=BTN2_Z), 'DIFFERENCE')
 
-# 内部螺丝柱（竖板, 沿 Y 全深), 带引孔
-boolean(b, box("p1", 10.5, 13.5, -13, 13, 0, CH["z1"]), 'UNION')
-boolean(b, box("p2", -13.5, -10.5, -13, 13, 0, CH["z1"]), 'UNION')
+# 内部螺丝柱（贴左右侧壁, 竖板, 沿 Y 全深), 让中部留出 28mm 通宽安装空间, 带引孔
+boolean(b, box("p1", 14.0, 17.0, -13, 13, 0, CH["z1"]), 'UNION')
+boolean(b, box("p2", -17.0, -14.0, -13, 13, 0, CH["z1"]), 'UNION')
 for zz in (50.0, 130.0):
-    for sx in (12.0, -12.0):
+    for sx in (15.5, -15.5):
         boolean(b, cyl_y("pp", 1.3, 8, 20, x=sx, z=zz), 'DIFFERENCE')
 
 # 底端出线孔（沿 Z 轴打穿底板，USB 线从杖尾引出）
@@ -142,7 +142,7 @@ body_vol = volume_cm3(b)
 # ---------------- 零件 2: 后盖板 ----------------
 l = box("Wand_Lid", -CH["x"], CH["x"], 13, 16, 0, CH["z1"])
 for zz in (50.0, 130.0):
-    for sx in (12.0, -12.0):
+    for sx in (15.5, -15.5):
         boolean(l, cyl_y("lh", 1.7, 11, 18, x=sx, z=zz), 'DIFFERENCE')
 export_stl(l, os.path.join(OUT_DIR, "Wand_Lid.stl"))
 lid_vol = volume_cm3(l)
