@@ -1,0 +1,156 @@
+using Unity.XR.CoreUtils;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR;
+
+/// <summary>
+/// 双目视差（左右分屏 SBS）：自制 3D 眼镜屏用。主相机保持为"头部"（全屏渲染天空盒背景），
+/// 左右眼相机挂在头部相机下（±IPD/2），各渲染半屏场景、只清深度盖在背景上——
+/// 与 IMU 头追 / XR 模拟器 / 眼动追踪互不冲突，转场自动重建。
+/// F4 开关；[ ] 键实时调瞳距（影响立体纵深）。真 VR 头显接入时自动让位。
+/// </summary>
+[DefaultExecutionOrder(300)]
+public sealed class StereoSBS : MonoBehaviour
+{
+    [SerializeField, Range(0.05f, 0.08f), Tooltip("瞳距(米)：两眼相机间距，影响立体纵深强度")]
+    private float ipd = 0.064f;
+    [SerializeField] private bool stereoOn = true;
+
+    private Camera head;          // 主相机 = 头部（全屏背景）
+    private Camera leftEye, rightEye;
+    private int originalMask;
+    private float appliedIpd = -1f;
+    private bool setup;
+
+    void OnEnable()
+    {
+        BootstrapCheck();
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        Application.onBeforeRender += OnBeforeRender;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        Application.onBeforeRender -= OnBeforeRender;
+        Teardown();
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void AutoAttach()
+    {
+        Attach();
+        SceneManager.sceneLoaded += (_, _) => Attach();
+        Debug.Log("[双目] SBS 组件就绪：F4 开关，[ ] 调瞳距（仅桌面模式生效）");
+    }
+
+    static void Attach()
+    {
+        if (FindFirstObjectByType<StereoSBS>() != null) return;
+        var origin = FindFirstObjectByType<XROrigin>();
+        var target = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
+        if (target == null) return;
+        target.gameObject.AddComponent<StereoSBS>();
+    }
+
+    static void BootstrapCheck()
+    {
+        if (FindFirstObjectByType<StereoSBS>() != null) return;
+        var origin = FindFirstObjectByType<XROrigin>();
+        var target = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
+        if (target != null) target.gameObject.AddComponent<StereoSBS>();
+    }
+
+    void Update()
+    {
+        var kb = Keyboard.current;
+        if (kb != null && kb.f4Key.wasPressedThisFrame)
+        {
+            stereoOn = !stereoOn;
+            Debug.Log("[双目] " + (stereoOn ? "开启左右分屏" : "关闭（恢复单屏）") + "（F4 切换）");
+        }
+        if (kb != null && kb.leftBracketKey.wasPressedThisFrame)
+        {
+            ipd = Mathf.Clamp(ipd - 0.002f, 0.05f, 0.08f);
+            Debug.Log($"[双目] 瞳距 {ipd * 1000:F0} mm");
+        }
+        if (kb != null && kb.rightBracketKey.wasPressedThisFrame)
+        {
+            ipd = Mathf.Clamp(ipd + 0.002f, 0.05f, 0.08f);
+            Debug.Log($"[双目] 瞳距 {ipd * 1000:F0} mm");
+        }
+        if (head == null || !head) setup = false;   // 转场后相机失效，重新绑
+        if (stereoOn && !setup) Setup();
+        if (!stereoOn && setup) Teardown();
+        if (setup && !Mathf.Approximately(appliedIpd, ipd))
+        {
+            if (leftEye != null) leftEye.transform.localPosition = new Vector3(-ipd / 2f, 0, 0);
+            if (rightEye != null) rightEye.transform.localPosition = new Vector3(ipd / 2f, 0, 0);
+            appliedIpd = ipd;
+        }
+    }
+
+    void OnBeforeRender()
+    {
+        // 相机被驱动脚本改过位置(重置到未偏移位姿)时兜底重建
+        if (setup && (head == null || !head)) { setup = false; Setup(); }
+    }
+
+    void OnSceneLoaded(Scene _1, LoadSceneMode _2) { setup = false; } // 新场景相机，LateUpdate 重新 Setup
+
+    void Setup()
+    {
+        if (setup || XRSettings.isDeviceActive) return;
+        var origin = FindFirstObjectByType<XROrigin>();
+        head = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
+        if (head == null) return;
+        originalMask = head.cullingMask;
+
+        leftEye = MakeEye("LeftEye", new Rect(0f, 0f, 0.5f, 1f), -ipd / 2f);
+        rightEye = MakeEye("RightEye", new Rect(0.5f, 0f, 0.5f, 1f), ipd / 2f);
+        head.cullingMask = 0;   // 主相机只画背景(天空盒), 场景几何由两只眼睛画
+        setup = true;
+        appliedIpd = ipd;
+        Debug.Log($"[双目] SBS 已开启：左右眼各半屏, 瞳距 {ipd * 1000:F0}mm（真 VR 头显接入时会自动让位）");
+    }
+
+    Camera MakeEye(string name, Rect rect, float xLocal)
+    {
+        var go = new GameObject(name);
+        var cam = go.AddComponent<Camera>();
+        cam.CopyFrom(head);                 // 复制 FOV/裁剪/背景/遮罩/URP 设置
+        cam.rect = rect;
+        cam.clearFlags = CameraClearFlags.Depth;   // 保留主相机的背景颜色, 只清深度
+        cam.depth = head.depth + 1f;
+        var src = head.GetUniversalAdditionalCameraData();
+        var dst = cam.GetUniversalAdditionalCameraData();
+        dst.renderType = src.renderType;
+        dst.renderPostProcessing = src.renderPostProcessing;
+        dst.renderShadows = src.renderShadows;
+        // 该版本 URP 的渲染器索引是私有字段, 反射读取; 拿不到就用默认渲染器(兜底)
+        try
+        {
+            var f = src.GetType().GetField("m_RendererIndex",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var idx = f?.GetValue(src);
+            if (idx is int i && i >= 0) dst.SetRenderer(i);
+        }
+        catch { /* 回退默认渲染器 */ }
+        go.transform.SetParent(head.transform, false);
+        go.transform.localPosition = new Vector3(xLocal, 0, 0);
+        return cam;
+    }
+
+    void Teardown()
+    {
+        if (!setup) return;
+        if (leftEye != null) Destroy(leftEye.gameObject);
+        if (rightEye != null) Destroy(rightEye.gameObject);
+        if (head != null) head.cullingMask = originalMask;
+        leftEye = rightEye = null;
+        setup = false;
+        Debug.Log("[双目] 已恢复单屏渲染");
+    }
+}
