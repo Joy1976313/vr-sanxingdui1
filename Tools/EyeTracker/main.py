@@ -49,6 +49,8 @@ def run_camera(cam_index, headless=False):
         cv2.imshow("Eye Tracker", frame_final)
         if DEBUG_MODE >= 1:
             gl_image = get_gl_image()
+            if gl_image.shape[:2] != frame_final.shape[:2]:  # 窗口尺寸与画面不一致时对齐
+                gl_image = cv2.resize(gl_image, (frame_final.shape[1], frame_final.shape[0]))
             blended = cv2.addWeighted(frame_final, 0.6, gl_image, 0.4, 0)
             cv2.imshow("Eye Tracker + GL Sphere", blended)
         key = cv2.waitKey(1) & 0xFF
@@ -93,6 +95,8 @@ def process_video():
 
         if DEBUG_MODE >= 1:
             gl_image = get_gl_image()
+            if gl_image.shape[:2] != frame_final.shape[:2]:  # 窗口尺寸与画面不一致时对齐
+                gl_image = cv2.resize(gl_image, (frame_final.shape[1], frame_final.shape[0]))
             blended = cv2.addWeighted(frame_final, 0.6, gl_image, 0.4, 0)
             cv2.imshow("Eye Tracker + GL Sphere", blended)
 
