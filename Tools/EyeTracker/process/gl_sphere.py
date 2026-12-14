@@ -157,8 +157,8 @@ class SphereWidget(QOpenGLWidget):
             glVertex3fv(vertex)
         glEnd()
 
-        # 绘制眼球中心点
-        self.draw_2d_circle(x=320, y=240, radius=5, segments=20)
+        # 绘制眼球中心点（跟随窗口尺寸, 方向校正后为 480x640）
+        self.draw_2d_circle(x=self.width() // 2, y=self.height() // 2, radius=5, segments=20)
 
         # 恢复矩阵
         glPopMatrix()
@@ -176,7 +176,7 @@ def start_gl_window():
 
     window.setCentralWidget(sphere_widget)
     window.setWindowTitle("GL Sphere")
-    window.resize(Config.W, Config.H)
+    window.resize(Config.H, Config.W)  # 方向校正后画面为 480x640（原 640x480）
     window.show()
 
     # 使用定时器定期刷新OpenGL窗口
