@@ -31,3 +31,9 @@ class Config:
 
     # Unity 眼动数据接收端（UDP，本机）。对应 GazeTracker.cs 的 listenPort。
     GAZE_UDP_TARGET = ("127.0.0.1", 9751)
+
+    # 摄像头安装方向校正（按顺序依次施加在原始帧上）。
+    # 可选值: "rot90cw" / "rot90ccw" / "rot180" / "flip_h" / "flip_v"
+    # 当前镜框安装位: 原始画面先上下翻转、再顺时针旋转 90° 后为正向。
+    # 再换安装位置时只改这里，ROI 等下游参数按注释同步。
+    FRAME_TRANSFORMS = ("flip_v", "rot90cw")

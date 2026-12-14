@@ -5,7 +5,7 @@ ctypes.windll.shcore.SetProcessDpiAwareness(1)
 import tkinter as tk
 from tkinter import ttk, filedialog
 from process.gl_sphere import start_gl_window, get_gl_image
-from process.process import process
+from process.process import process, apply_orientation
 #from cv2_enumerate_cameras import enumerate_cameras
 
 ## 枚举所有可用的摄像头
@@ -41,7 +41,7 @@ def run_camera(cam_index, headless=False):
             break
         if len(frame.shape) == 2:
             frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
-        frame = cv2.flip(frame, 0)
+        frame = apply_orientation(frame)  # 摄像头安装方向校正（Config.FRAME_TRANSFORMS）
         frame_final = process(frame.copy(), debug)
         if headless:
             time.sleep(0.005)
@@ -86,7 +86,7 @@ def process_video():
         if len(frame.shape) == 2:
             frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
         #废弃frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        frame = cv2.flip(frame, 0)
+        frame = apply_orientation(frame)
         #下一行去看process.py
         frame_final = process(frame.copy(), DEBUG_MODE)
         cv2.imshow("Eye Tracker", frame_final)

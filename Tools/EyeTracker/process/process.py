@@ -17,11 +17,29 @@ LAST_ELLIPSE = None
 # 动态 ROI：瞳孔连续丢失多少帧后，回退到默认大 ROI 重新全局搜索
 LAST_ROI_MISS = 0
 ROI_MISS_RESET = 15
-# 默认 ROI（按最初标定）：[高起点:高终点, 宽起点:宽终点]
-DEFAULT_ROI = (110, 400, 150, 530)
+# 默认 ROI（按方向校正后的图像坐标）：[高起点:高终点, 宽起点:宽终点]
+# 当前变换链 = flip_v + rot90cw（等价于转置），对应原始 ROI (110, 400, 150, 530)。
+# 注意: rot90cw 后图像变为 640(高) x 480(宽)，改 FRAME_TRANSFORMS 时需同步重算这里。
+DEFAULT_ROI = (150, 530, 110, 400)
 # 动态搜索窗（围绕上一帧瞳孔中心）的半径
 ROI_SEARCH_HALF_H = 160
 ROI_SEARCH_HALF_W = 210
+
+
+def apply_orientation(frame):
+    """按 Config.FRAME_TRANSFORMS 依次施加方向变换（适配摄像头安装方向）。"""
+    for op in getattr(Config, "FRAME_TRANSFORMS", ()):
+        if op == "rot90cw":
+            frame = cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
+        elif op == "rot90ccw":
+            frame = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
+        elif op == "rot180":
+            frame = cv2.rotate(frame, cv2.ROTATE_180)
+        elif op == "flip_h":
+            frame = cv2.flip(frame, 1)
+        elif op == "flip_v":
+            frame = cv2.flip(frame, 0)
+    return frame
 
 # 把视线方向实时发给 Unity（GazeTracker.cs 监听本机 9751 端口）。
 # UDP 无连接、开销极低；任何网络异常都不影响眼动主流程，瞳孔丢失时自然停发。
@@ -197,9 +215,10 @@ def process(frame, debug_mode):
             return to_bgr(frame)
     else:
         print("过滤后的点不足 5 个，无法拟合。")
-    # 当调试模式为1或2时，计算视线并更新球体旋转
     if debug_mode >= 1:
-        gaze = compute_gaze(ellipse[0][0], ellipse[0][1])
+        # 眼球模型中心 = 当前(方向校正后)画面的中心
+        model = ((frame.shape[1] // 2, frame.shape[0] // 2), Config.R)
+        gaze = compute_gaze(ellipse[0][0], ellipse[0][1], model)
         # 标定特征：优先 glint 向量（瞳孔中心-glint，对手持抖动不敏感），检测不到回退几何方向
         glint = find_glint(gray, ellipse[0][0], ellipse[0][1], ellipse[1])
         if glint is not None:
