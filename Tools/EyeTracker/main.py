@@ -1,11 +1,13 @@
 import cv2
 import time
+import numpy as np
 import ctypes
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
 import tkinter as tk
 from tkinter import ttk, filedialog
 from process.gl_sphere import start_gl_window, get_gl_image
 from process.process import process, apply_orientation
+import process.process as pp  # 读取 LAST_PUPIL_CENTER 用于 GL 球对位
 #from cv2_enumerate_cameras import enumerate_cameras
 
 ## 枚举所有可用的摄像头
@@ -51,6 +53,11 @@ def run_camera(cam_index, headless=False):
             gl_image = get_gl_image()
             if gl_image.shape[:2] != frame_final.shape[:2]:  # 窗口尺寸与画面不一致时对齐
                 gl_image = cv2.resize(gl_image, (frame_final.shape[1], frame_final.shape[0]))
+            if pp.LAST_PUPIL_CENTER is not None:  # 把 GL 球平移到实际瞳孔位置（两球对齐）
+                h_, w_ = frame_final.shape[:2]
+                dx = int(pp.LAST_PUPIL_CENTER[0] - w_ / 2)
+                dy = int(pp.LAST_PUPIL_CENTER[1] - h_ / 2)
+                gl_image = cv2.warpAffine(gl_image, np.float32([[1, 0, dx], [0, 1, dy]]), (w_, h_))
             blended = cv2.addWeighted(frame_final, 0.6, gl_image, 0.4, 0)
             cv2.imshow("Eye Tracker + GL Sphere", blended)
         key = cv2.waitKey(1) & 0xFF
@@ -97,6 +104,11 @@ def process_video():
             gl_image = get_gl_image()
             if gl_image.shape[:2] != frame_final.shape[:2]:  # 窗口尺寸与画面不一致时对齐
                 gl_image = cv2.resize(gl_image, (frame_final.shape[1], frame_final.shape[0]))
+            if pp.LAST_PUPIL_CENTER is not None:  # 把 GL 球平移到实际瞳孔位置（两球对齐）
+                h_, w_ = frame_final.shape[:2]
+                dx = int(pp.LAST_PUPIL_CENTER[0] - w_ / 2)
+                dy = int(pp.LAST_PUPIL_CENTER[1] - h_ / 2)
+                gl_image = cv2.warpAffine(gl_image, np.float32([[1, 0, dx], [0, 1, dy]]), (w_, h_))
             blended = cv2.addWeighted(frame_final, 0.6, gl_image, 0.4, 0)
             cv2.imshow("Eye Tracker + GL Sphere", blended)
 

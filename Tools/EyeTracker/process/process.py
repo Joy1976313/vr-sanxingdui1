@@ -18,9 +18,8 @@ LAST_ELLIPSE = None
 LAST_ROI_MISS = 0
 ROI_MISS_RESET = 15
 # 默认 ROI（按方向校正后的图像坐标）：[高起点:高终点, 宽起点:宽终点]
-# 当前变换链 = flip_v + rot90cw（等价于转置），对应原始 ROI (110, 400, 150, 530)。
-# 注意: rot90cw 后图像变为 640(高) x 480(宽)，改 FRAME_TRANSFORMS 时需同步重算这里。
-DEFAULT_ROI = (150, 530, 110, 400)
+# 摄像头新机位下眼球偏画面左上, 故默认搜索区放宽到近全幅（动态 ROI 锁定后自动收窄跟随）
+DEFAULT_ROI = (40, 600, 40, 440)
 # 动态搜索窗（围绕上一帧瞳孔中心）的半径
 ROI_SEARCH_HALF_H = 160
 ROI_SEARCH_HALF_W = 210
@@ -215,6 +214,7 @@ def process(frame, debug_mode):
             return to_bgr(frame)
     else:
         print("过滤后的点不足 5 个，无法拟合。")
+    glint = None
     if debug_mode >= 1:
         # 眼球模型中心 = 当前(方向校正后)画面的中心
         model = ((frame.shape[1] // 2, frame.shape[0] // 2), Config.R)
@@ -238,4 +238,7 @@ def process(frame, debug_mode):
             if debug_mode >= 2:
                 test_landing_point(gaze[1])
 
-    return to_bgr(frame, ellipse=ellipse, circle=Config.EYEBALL_MODEL)
+    # 蓝圈以 glint 为眼球中心基准（红线 = 瞳孔远离 glint 的方向, 与 glint 特征一致）；
+    # 无 glint 时退回画面中心假设
+    circle = ((glint[0], glint[1]), Config.R) if glint is not None else Config.EYEBALL_MODEL
+    return to_bgr(frame, ellipse=ellipse, circle=circle)
