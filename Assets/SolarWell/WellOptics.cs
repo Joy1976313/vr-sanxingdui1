@@ -11,6 +11,8 @@ public sealed class WellOptics : MonoBehaviour
     private Vector3[] rest;
     private LineRenderer[] paths;
     private bool preview;
+    private bool adjustedAtStart;
+    private float alignedSeconds;
 
     private void Start()
     {
@@ -18,6 +20,12 @@ public sealed class WellOptics : MonoBehaviour
         paths = new LineRenderer[mirrors.Length + 1];
         for (int i = 0; i < mirrors.Length; i++)
             rest[i] = mirrors[i].Mirror.position;
+        if (mirrors.Length > 0)
+        {
+            mirrors[0].displacement = .42f;
+            adjustedAtStart = true;
+            StartCoroutine(CampaignReturn.Show("黄金权杖试炼\n用金杖瞄准滑轨，扣扳机或按 F，把光线接到接收台。", 4f));
+        }
         for (int i = 0; i < paths.Length; i++)
         {
             var line = new GameObject($"Adjustable beam {i + 1}").AddComponent<LineRenderer>();
@@ -44,7 +52,11 @@ public sealed class WellOptics : MonoBehaviour
             if (!preview)
                 foreach (var path in paths) path.enabled = false;
         }
-        if (!preview) return;
+        if (!preview)
+        {
+            CheckCompletion(true);
+            return;
+        }
 
         Vector3 from = emitter;
         bool connected = true;
@@ -64,6 +76,20 @@ public sealed class WellOptics : MonoBehaviour
             path.SetPosition(0, from);
             path.SetPosition(1, connected ? next : projected + axis * .45f);
             from = next;
+        }
+        CheckCompletion(connected);
+    }
+
+    private void CheckCompletion(bool connected)
+    {
+        if (!adjustedAtStart) return;
+        alignedSeconds = connected ? alignedSeconds + Time.deltaTime : 0f;
+        bool centered = true;
+        foreach (var slide in mirrors) centered &= Mathf.Abs(slide.displacement) < .14f;
+        if (alignedSeconds >= 1.0f && centered)
+        {
+            adjustedAtStart = false;
+            CampaignReturn.Begin(CampaignReturn.Artifact.Staff);
         }
     }
 }

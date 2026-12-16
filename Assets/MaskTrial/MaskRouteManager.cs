@@ -43,6 +43,7 @@ public sealed class MaskRouteManager : MonoBehaviour
 
     private bool attemptActive;   // 本次尝试进行中
     private bool completed;
+    public bool Completed => completed;
 
     private void Start()
     {
@@ -65,8 +66,8 @@ public sealed class MaskRouteManager : MonoBehaviour
             var bc = go.AddComponent<BoxCollider>();
             bc.isTrigger = true;
             // 石板约1.94m见方; 触发器略小, 避免缝隙误触
-            bc.size = new Vector3(1.8f, 0.3f, 1.8f);
-            go.transform.position = s.position + Vector3.up * 0.15f;
+            bc.size = new Vector3(1.8f, 1.2f, 1.8f);
+            go.transform.position = s.position + Vector3.up * 0.45f;
             var trig = go.AddComponent<SlabTrigger>();
             trig.Init(this);
             trig.slabIndex = triggers.Count;
@@ -222,3 +223,4 @@ public sealed class MaskRouteManager : MonoBehaviour
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
     }
 }
+

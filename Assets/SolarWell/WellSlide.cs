@@ -30,6 +30,11 @@ public sealed class WellSlide : MonoBehaviour
         target.transform.SetParent(mirror, false);
         var grip = target.AddComponent<SphereCollider>();
         grip.radius = .43f;
+        if (FindFirstObjectByType<WellOptics>())
+        {
+            target.SetActive(true);
+            return;
+        }
         var interaction = target.AddComponent<XRSimpleInteractable>();
         interaction.colliders.Add(grip);
         interaction.selectEntered.AddListener(Begin);
@@ -55,3 +60,4 @@ public sealed class WellSlide : MonoBehaviour
         if ((next - transform.localPosition).sqrMagnitude > 1e-10f) transform.localPosition = next;
     }
 }
+

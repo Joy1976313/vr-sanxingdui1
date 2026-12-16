@@ -75,13 +75,20 @@ public sealed class SolarWellExit : MonoBehaviour
 
     private void TryPreviewPush()
     {
-        if (allowPreviewPush)
+        // The staff's ray operates the door in the campaign.
+        if (allowPreviewPush && !FindFirstObjectByType<SolarDialPuzzle>())
             OpenAfterDrawing();
     }
 
     public void OpenAfterDrawing()
     {
         if (opening) return;
+        var puzzle = FindFirstObjectByType<SolarDialPuzzle>();
+        if (puzzle)
+        {
+            var staff = FindFirstObjectByType<CampaignTool>();
+            if (!puzzle.IsComplete || !staff || !staff.IsStaff || !staff.InHand) return;
+        }
         opening = true;
         openedAt = Time.unscaledTime;
         PrepareDestination();
@@ -137,11 +144,14 @@ public sealed class SolarWellExit : MonoBehaviour
         var oldScene = gameObject.scene;
         var next = arrival.gameObject.scene;
         handedOff = true;
+        var staff = FindFirstObjectByType<CampaignTool>();
+        if (staff && staff.IsStaff && staff.InHand) staff.TransferTo(next);
         // Swap both sets of scene roots before a camera renders this frame.
         foreach (var root in oldScene.GetRootGameObjects())
             if (root.activeSelf) root.SetActive(false);
         SceneManager.SetActiveScene(next);
         arrival.Enter();
+        if (staff && staff.gameObject.scene == next) staff.EquipAfterTransfer(Camera.main);
         SceneManager.UnloadSceneAsync(oldScene);
     }
 
@@ -190,3 +200,4 @@ public sealed class SolarWellExit : MonoBehaviour
     }
 #endif
 }
+

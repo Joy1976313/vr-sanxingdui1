@@ -4792,6 +4792,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 213841816}
+  - component: {fileID: 213841817}
   m_Layer: 0
   m_Name: "Interactive assemblies \xB7 mirrors and receivers"
   m_TagString: Untagged
@@ -18265,6 +18266,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 894812761}
+  - component: {fileID: 894812762}
   m_Layer: 0
   m_Name: "SLIDE_X \xB7 Right | downward-facing"
   m_TagString: Untagged
@@ -65770,6 +65772,95 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98542142a9e24d9b9762164b6f733a8c, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::SolarWellArrival
+--- !u!114 &213841817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213841815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6751d5baa216476d8439979d964e04ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WellOptics
+  mirrors:
+  - {fileID: 1422562019}
+  - {fileID: 886707869}
+  - {fileID: 1266538846}
+  - {fileID: 894812762}
+  solvedBeams:
+  - {fileID: 4559935708950706421}
+  - {fileID: 2451826342315622940}
+  - {fileID: 1731228067296809264}
+  - {fileID: 8970061731290485567}
+  - {fileID: 6336706792587612572}
+  - {fileID: 1001107546066066705}
+  - {fileID: 7007234737592924209}
+  - {fileID: 4582513445834801570}
+  - {fileID: 494678968415319251}
+  - {fileID: 6661965882388289362}
+  beamMaterial: {fileID: 2100000, guid: d4e1eb11b48cdb8438313165f0c4cb80, type: 2}
+--- !u!114 &886707869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 886707867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e0601923b2ba2489d0ef460fca158e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WellSlide
+  displacement: 0
+  rest: {x: 0, y: 0, z: 0}
+  mirror: {fileID: 484484536}
+--- !u!114 &894812762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 894812760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e0601923b2ba2489d0ef460fca158e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WellSlide
+  displacement: 0
+  rest: {x: 0, y: 0, z: 0}
+  mirror: {fileID: 1455427004}
+--- !u!114 &1266538846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266538844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e0601923b2ba2489d0ef460fca158e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WellSlide
+  displacement: 0
+  rest: {x: 0, y: 0, z: 0}
+  mirror: {fileID: 486978195}
+--- !u!114 &1422562019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1422562017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e0601923b2ba2489d0ef460fca158e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WellSlide
+  displacement: 0
+  rest: {x: 0, y: 0, z: 0}
+  mirror: {fileID: 1293835241}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -66020,6 +66111,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 886707868}
+  - component: {fileID: 886707869}
   m_Layer: 0
   m_Name: "SLIDE_X \xB7 Far | left-facing"
   m_TagString: Untagged
@@ -66073,6 +66165,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1266538845}
+  - component: {fileID: 1266538846}
   m_Layer: 0
   m_Name: "SLIDE_X \xB7 Left | upward-facing"
   m_TagString: Untagged
@@ -66241,6 +66334,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1422562018}
+  - component: {fileID: 1422562019}
   m_Layer: 0
   m_Name: "SLIDE_X \xB7 Near | left-facing"
   m_TagString: Untagged

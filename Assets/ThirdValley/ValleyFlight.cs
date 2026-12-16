@@ -21,6 +21,7 @@ public sealed class ValleyFlight : MonoBehaviour
     Font font;
     int platform;
     bool airborne;
+    CampaignTool bird;
     readonly List<GameObject> dormantRoots = new();
 
     public int CurrentPlatform => platform;
@@ -66,7 +67,9 @@ public sealed class ValleyFlight : MonoBehaviour
         locomotion = player.GetComponentsInChildren<LocomotionProvider>();
         font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei" }, 32);
         if(font) instructions.font = font;
+        bird = CampaignTool.AddTo(GameObject.Find("神鸟 · 底部石台"),false);
         UpdateInstructions();
+        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n抓起石板上的神鸟（桌面 E），再按空格或右手柄 A 起飞。", 4.4f));
     }
 
     void OnDestroy()
@@ -80,12 +83,17 @@ public sealed class ValleyFlight : MonoBehaviour
         bool beginFlight = pressed && !flyWasHeld;
         flyWasHeld = pressed;
         if (airborne || !player) return;
+        UpdateInstructions();
         if (player.position.y < landings[platform].y - 4)
         {
             MoveSafely(landings[platform] + Vector3.up * .08f);
             return;
         }
-        if (beginFlight) TryFly();
+        if (!bird || !bird.InHand) return;
+        if (beginFlight && platform == landings.Length - 1 &&
+            Vector3.Distance(player.position, landings[platform]) <= 4f)
+            CampaignReturn.Begin(CampaignReturn.Artifact.Bird);
+        else if (beginFlight) TryFly();
 
     }
 
@@ -104,7 +112,7 @@ public sealed class ValleyFlight : MonoBehaviour
 
     public bool TryFly()
     {
-        if (airborne || platform >= landings.Length - 1 ||
+        if (!bird || !bird.InHand || airborne || platform >= landings.Length - 1 ||
             Vector3.Distance(player.position, landings[platform]) > 4f) return false;
         StartCoroutine(Fly());
         return true;
@@ -154,10 +162,12 @@ public sealed class ValleyFlight : MonoBehaviour
 
     void UpdateInstructions()
     {
-        instructions.text = airborne ? "正在飞向下一座圆台" : platform == landings.Length - 1 ?
-            "已抵达最后一座圆台" : $"空格 / 右手柄 A：飞向下一座圆台   {platform + 1} / {landings.Length}";
+        instructions.text = airborne ? "正在飞向下一座圆台" : !bird || !bird.InHand ?
+            "先抓起神鸟（桌面 E）" : platform == landings.Length - 1 ?
+            "空格 / 右手柄 A：带神鸟返回大厅" : $"空格 / 右手柄 A：飞向下一座圆台   {platform + 1} / {landings.Length}";
     }
 }
+
 
 
 

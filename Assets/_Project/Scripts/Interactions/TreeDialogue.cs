@@ -123,6 +123,13 @@ public class TreeDialogue : MonoBehaviour
         var cc = player.GetComponent<CharacterController>();
         Vector3 p = cc != null ? player.transform.TransformPoint(cc.center) : player.transform.position + Vector3.up;
 
+        if (GameProgress.ArtifactsReturned == 3 && !GameProgress.TreeAwakened &&
+            Vector3.Distance(transform.position, p) <= 5f)
+        {
+            _playing = StartCoroutine(AwakenTree());
+            return;
+        }
+
         if (TryShowMaskHint(p)) return;
 
         float r = triggerRadius;
@@ -169,6 +176,31 @@ public class TreeDialogue : MonoBehaviour
             yield return ShowLine(line);
         GameProgress.TasksGiven = true;
         if (_glow != null) _glow.intensity = _baseGlow * 1.25f;
+        _playing = null;
+    }
+
+    private IEnumerator AwakenTree()
+    {
+        GameProgress.TreeAwakened = true;
+        var glowObject = new GameObject("神树复苏金光");
+        glowObject.transform.SetParent(transform, false);
+        glowObject.transform.localPosition = Vector3.up * 2.4f;
+        var awakening = glowObject.AddComponent<Light>();
+        awakening.type = LightType.Point;
+        awakening.color = new Color(1f,.70f,.27f);
+        awakening.range = 12f;
+        awakening.intensity = 0f;
+        for (float elapsed = 0f; elapsed < 1.6f; elapsed += Time.deltaTime)
+        {
+            awakening.intensity = Mathf.SmoothStep(0f, 12f, elapsed / 1.6f);
+            yield return null;
+        }
+        awakening.intensity = 12f;
+        if (_glow) _glow.intensity = Mathf.Max(_glow.intensity, _baseGlow * 2.4f);
+
+        yield return ShowLine("纵目面具、黄金权杖、金色神鸟，三件圣物皆已归位。");
+        yield return ShowLine("三千年后，古蜀的光再次亮起。谢谢你，旅人。");
+        yield return CampaignReturn.Show("神树苏醒\n三星堆之旅 · 通关", 7f);
         _playing = null;
     }
 

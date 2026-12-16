@@ -82,12 +82,13 @@ public sealed class WellPlayerView : MonoBehaviour
 
     private void AdjustViewedSlide(float step)
     {
+        if (FindFirstObjectByType<WellOptics>()) return;
         if (ViewedSlide() is WellSlide slide) slide.Adjust(step);
     }
 
     private void OnGUI()
     {
-        if (!eye || !ViewedSlide()) return;
+        if (!eye || FindFirstObjectByType<WellOptics>() || !ViewedSlide()) return;
 
         float x = Screen.width * .5f - 72f;
         float y = Screen.height * .76f;
@@ -129,3 +130,4 @@ public sealed class WellPlayerView : MonoBehaviour
         lastRoot = root;
     }
 }
+

@@ -30,6 +30,9 @@ public sealed class GuardianManager : MonoBehaviour
     public int Chances { get; private set; }
     private bool finished;
     private Coroutine fadeCo;
+    private MaskRouteManager route;
+    private GoldenMaskWearable mask;
+    private bool finishHintShown;
 
     private void Awake()
     {
@@ -40,6 +43,8 @@ public sealed class GuardianManager : MonoBehaviour
     private void Start()
     {
         foreach (var g in guardians) g.Init(player);
+        route = FindFirstObjectByType<MaskRouteManager>();
+        mask = FindFirstObjectByType<GoldenMaskWearable>();
     }
 
     private void Update()
@@ -51,10 +56,19 @@ public sealed class GuardianManager : MonoBehaviour
             Mathf.Abs(d.y) < finishHalfSize.y &&
             Mathf.Abs(d.z) < finishHalfSize.z)
         {
+            if (!mask || !mask.IsEquipped || !route || !route.Completed)
+            {
+                if (!finishHintShown)
+                    StartCoroutine(CampaignReturn.Show("先戴上纵目面具，完成发光石路，再穿过石像阵。", 3.5f));
+                finishHintShown = true;
+                return;
+            }
             finished = true;
             foreach (var g in guardians) g.ResetGuardian(seal: true);   // 全体归位+永久封印
             Debug.Log("[石像关] 通过!石像全部归位沉睡。机会剩余 " + Chances);
+            CampaignReturn.Begin(CampaignReturn.Artifact.Mask);
         }
+        else finishHintShown = false;
     }
 
     /// <summary>调试跳关面板用：机会重置 + 石像复位 + 玩家传回走廊。</summary>

@@ -24,33 +24,44 @@ public sealed class SolarDialPiece : MonoBehaviour
     private void Awake()
     {
         pickup = new Pose(transform.position, transform.rotation);
-        grab.selectExited.AddListener(Released);
+        // Keep the collider available to the staff ray, but remove bare-hand selection.
+        grab.enabled = false;
     }
 
-    private void OnDestroy()
+    internal bool TryTakeWithStaff()
     {
-        if (grab) grab.selectExited.RemoveListener(Released);
+        if (Installed) return false;
+        SetColliders(false);
+        return true;
     }
 
-    private void Released(SelectExitEventArgs args)
+    internal bool TryPlaceWithStaff(Ray ray, float reach)
     {
-        if (!args.isCanceled) StartCoroutine(SettleAfterRelease());
+        Vector3 offset = slot.position - ray.origin;
+        float distance = Vector3.Dot(offset,ray.direction);
+        if (distance <= 0 || distance > reach ||
+            (ray.GetPoint(distance) - slot.position).sqrMagnitude > .40f*.40f)
+            return false;
+        if (Physics.Raycast(ray,out var blocker,Mathf.Max(0,distance-.32f),
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            return false;
+        transform.SetPositionAndRotation(slot.position,slot.rotation);
+        Installed = true;
+        outline.SetActive(false);
+        puzzle.UpdateProgress();
+        return true;
     }
 
-    private System.Collections.IEnumerator SettleAfterRelease()
+    internal void ReturnToRest()
     {
-        yield return null;
-        if (grab.isSelected || Installed) yield break;
-        if (Vector3.Distance(transform.position, slot.position) <= .32f)
-        {
-            transform.SetPositionAndRotation(slot.position, slot.rotation);
-            Installed = true;
-            grab.enabled = false;
-            foreach (var surface in GetComponentsInChildren<Collider>()) surface.enabled = false;
-            outline.SetActive(false);
-            puzzle.UpdateProgress();
-            yield break;
-        }
-        transform.SetPositionAndRotation(pickup.position, pickup.rotation);
+        if (Installed) return;
+        transform.SetPositionAndRotation(pickup.position,pickup.rotation);
+        SetColliders(true);
+    }
+
+    private void SetColliders(bool enabled)
+    {
+        foreach (var surface in GetComponentsInChildren<Collider>())
+            surface.enabled = enabled;
     }
 }

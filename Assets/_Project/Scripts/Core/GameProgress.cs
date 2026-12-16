@@ -6,6 +6,7 @@ public static class GameProgress
 {
     /// <summary>神树是否已授予主线任务</summary>
     public static bool TasksGiven;
+    public static bool TreeAwakened;
 
     /// <summary>已回收文物数（0~3）</summary>
     public static int ArtifactsReturned => (MaskReturned ? 1 : 0) + (RodReturned ? 1 : 0) + (BirdReturned ? 1 : 0);
@@ -18,6 +19,7 @@ public static class GameProgress
     public static void Reset()
     {
         TasksGiven = false;
+        TreeAwakened = false;
         MaskReturned = false;
         RodReturned = false;
         BirdReturned = false;

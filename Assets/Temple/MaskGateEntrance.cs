@@ -45,7 +45,7 @@ public sealed class MaskGateEntrance : MonoBehaviour
         // Only show the plaque to a player approaching from the temple side.
         bool near = Mathf.Abs(localEye.x) < 2.35f && localEye.z > -3.8f && localEye.z < .2f;
         plaque.alpha = Mathf.MoveTowards(plaque.alpha, near ? 1f : 0f, 4f * Time.deltaTime);
-        if (!assisted && near && localEye.z > -.82f && !gate.IsHeld && gate.OpenAngle < 53f)
+        if (!assisted && near && localEye.z > -1.65f && !gate.IsHeld && gate.OpenAngle < 53f)
         {
             assisted = true;
             gate.OpenAutomatically(86f);
@@ -58,7 +58,7 @@ public sealed class MaskGateEntrance : MonoBehaviour
         spill.intensity = 16f * brightness;
 
         if (canTravel && !loading && brightness > .9f &&
-            Mathf.Abs(localEye.x) < 1.65f && localEye.z >= .52f && localEye.z < 2.2f)
+            Mathf.Abs(localEye.x) < 1.65f && localEye.z >= -1.65f && localEye.z < 2.2f)
         {
             loading = true;
             SceneManager.LoadSceneAsync(destinationScene);
@@ -123,4 +123,5 @@ public sealed class MaskGateEntrance : MonoBehaviour
         spill.intensity = 0f;
     }
 }
+
 

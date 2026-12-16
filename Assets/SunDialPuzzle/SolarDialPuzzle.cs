@@ -16,11 +16,13 @@ public sealed class SolarDialPuzzle : MonoBehaviour
     }
 
     private Font labelFont;
+    public bool IsComplete { get; private set; }
 
     private void Start()
     {
         labelFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC" }, 35);
         if (labelFont) progress.font = labelFont;
+        CampaignTool.AddTo(GameObject.Find("Gold staff · 1.42 m"),true);
         UpdateProgress();
     }
 
@@ -36,6 +38,7 @@ public sealed class SolarDialPuzzle : MonoBehaviour
             if (piece.Installed) count++;
 
         bool complete = count == fragments.Length;
+        IsComplete = complete;
         if (complete)
         {
             foreach (var piece in fragments)
@@ -43,8 +46,9 @@ public sealed class SolarDialPuzzle : MonoBehaviour
         }
         barrier.SetActive(!complete);
         progress.text = complete ? "太阳盘已复原 · 出口已开启" :
-            $"复原太阳盘以开启出口\n{count} / {fragments.Length}  ·  抬头找找悬空的碎片";
+            $"用金杖复原太阳盘\n{count} / {fragments.Length}  ·  抬头找找悬空的碎片";
     }
 }
+
 
 
