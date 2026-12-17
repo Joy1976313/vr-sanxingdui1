@@ -38,6 +38,7 @@ public sealed class MaskGateEntrance : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (CampaignReturn.Offering) return;
         var eye = Camera.main;
         if (eye == null) return;
         Vector3 localEye = transform.InverseTransformPoint(eye.transform.position);
@@ -123,5 +124,6 @@ public sealed class MaskGateEntrance : MonoBehaviour
         spill.intensity = 0f;
     }
 }
+
 
 

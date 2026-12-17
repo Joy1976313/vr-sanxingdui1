@@ -32,11 +32,11 @@ public sealed class GuardianManager : MonoBehaviour
     private Coroutine fadeCo;
     private MaskRouteManager route;
     private GoldenMaskWearable mask;
-    private bool finishHintShown;
+    private bool finishHintShown; private BronzeGaze gallery;
 
     private void Awake()
     {
-        Instance = this;
+        Instance = this; gallery = gameObject.AddComponent<BronzeGaze>();
         Chances = maxChances;
     }
 
@@ -56,10 +56,10 @@ public sealed class GuardianManager : MonoBehaviour
             Mathf.Abs(d.y) < finishHalfSize.y &&
             Mathf.Abs(d.z) < finishHalfSize.z)
         {
-            if (!mask || !mask.IsEquipped || !route || !route.Completed)
+            if (!mask || !mask.IsEquipped || !route || !route.Completed || !gallery.Solved)
             {
                 if (!finishHintShown)
-                    StartCoroutine(CampaignReturn.Show("先戴上纵目面具，完成发光石路，再穿过石像阵。", 3.5f));
+                    StartCoroutine(CampaignReturn.Show("先戴上纵目面具，完成石路和三像共鸣，再穿过石像阵。", 3.5f));
                 finishHintShown = true;
                 return;
             }
@@ -161,3 +161,4 @@ public sealed class GuardianManager : MonoBehaviour
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
     }
 }
+

@@ -82,7 +82,7 @@ public sealed class SolarWellExit : MonoBehaviour
 
     public void OpenAfterDrawing()
     {
-        if (opening) return;
+        if (opening || CampaignReturn.Offering) return;
         var puzzle = FindFirstObjectByType<SolarDialPuzzle>();
         if (puzzle)
         {
@@ -200,4 +200,5 @@ public sealed class SolarWellExit : MonoBehaviour
     }
 #endif
 }
+
 

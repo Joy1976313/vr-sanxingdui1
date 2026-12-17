@@ -80,7 +80,7 @@ public class TreeDialogue : MonoBehaviour
         _group = cg;
 
         var rt = go.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(panelWidth * 200f, panelHeight * 200f);
+        rt.sizeDelta = new Vector2(Mathf.Max(1200f,panelWidth * 200f), Mathf.Max(240f,panelHeight * 200f));
         rt.localScale = Vector3.one * 0.005f;   // 像素→米: 1200px * 0.005 = 6m
 
         var bg = new GameObject("BG", typeof(Image));
@@ -98,12 +98,13 @@ public class TreeDialogue : MonoBehaviour
         txtRt.offsetMin = new Vector2(34f, 20f); txtRt.offsetMax = new Vector2(-34f, -20f);
         _text = txtGo.GetComponent<Text>();
         _text.font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei" }, fontSize);
-        _text.fontSize = fontSize;
+        _text.fontSize = Mathf.Min(46,fontSize);
         _text.color = new Color(0.98f, 0.93f, 0.78f);
         _text.alignment = TextAnchor.MiddleCenter;
         _text.horizontalOverflow = HorizontalWrapMode.Wrap;
-        _text.verticalOverflow = VerticalWrapMode.Overflow;
+        _text.verticalOverflow = VerticalWrapMode.Truncate;
         _text.supportRichText = false;
+        CampaignReturn.Caption(_canvas,bgImg,_text);
         var outline = txtGo.GetComponent<Outline>();
         outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
         outline.effectDistance = new Vector2(2f, -2f);
@@ -113,7 +114,7 @@ public class TreeDialogue : MonoBehaviour
     /// <summary>轮询测距触发（瞬移/物理时序均可靠）</summary>
     private void Update()
     {
-        if (_playing != null) return;
+        if (CampaignReturn.Offering || _playing != null) return;
         var player = GameObject.Find("Complete XR Origin Set Up Variant");
         if (player == null)
         {
@@ -235,18 +236,12 @@ public class TreeDialogue : MonoBehaviour
             if (c == null) return;
             _cam = c.transform;
         }
-        var canvasT = transform.Find("TreeDialogueUI");
-        if (canvasT == null) return;
-
-        // 位置：相机前方 followDistance 米、高度抬升
-        Vector3 fwd = _cam.forward; fwd.y = 0f;
-        if (fwd.sqrMagnitude < 0.01f) fwd = _cam.transform.forward;
-        fwd.Normalize();
-        canvasT.position = _cam.position + fwd * followDistance + Vector3.up * followHeight;
-        // 朝向：正对玩家
-        Vector3 toCam = _cam.position - canvasT.position;
-        toCam.y = 0f;
-        if (toCam.sqrMagnitude > 0.01f)
-            canvasT.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
+        var panel=_canvas.transform;
+        if(panel.parent!=_cam)panel.SetParent(_cam,false);
+        panel.localPosition=new Vector3(0,-.31f,1.65f);
+        panel.localRotation=Quaternion.identity;
+        panel.localScale=Vector3.one*(1.27f/_canvas.GetComponent<RectTransform>().sizeDelta.x);
     }
+    void OnDestroy(){if(_canvas)Destroy(_canvas.gameObject);}
 }
+

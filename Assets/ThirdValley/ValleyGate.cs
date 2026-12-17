@@ -24,6 +24,7 @@ public sealed class ValleyGate : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (CampaignReturn.Offering) return;
         if (committed || !Camera.main) return;
         Vector3 eye = transform.InverseTransformPoint(Camera.main.transform.position);
         if (preload == null && eye.sqrMagnitude < 196f && eye.z < 1f)
@@ -130,3 +131,4 @@ public sealed class ValleyGate : MonoBehaviour
         spill.intensity = 0;
     }
 }
+

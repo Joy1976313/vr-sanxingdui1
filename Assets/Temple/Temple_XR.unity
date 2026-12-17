@@ -7864,7 +7864,7 @@ GameObject:
   - component: {fileID: 57579575}
   - component: {fileID: 57579574}
   m_Layer: 0
-  m_Name: Sanctuary step
+  m_Name: Sanctuary continuous stair collision
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7889,7 +7889,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.45, y: 0.26, z: 0.48}
+  m_Size: {x: 4.45, y: 0.3, z: 3.05}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &57579575
 Transform:
@@ -7899,8 +7899,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 57579573}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0.32, z: -7.93}
+  m_LocalRotation: {x: 0.172, y: 0, z: 0, w: 0.985097}
+  m_LocalPosition: {x: 0, y: 0.401, z: -7.96}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -46570,7 +46570,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 4.45, y: 0.26, z: 0.48}
   m_Center: {x: 0, y: 0, z: 0}
@@ -49971,7 +49971,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 4.45, y: 0.26, z: 0.48}
   m_Center: {x: 0, y: 0, z: 0}
@@ -70106,7 +70106,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 4.45, y: 0.26, z: 0.48}
   m_Center: {x: 0, y: 0, z: 0}
@@ -138326,7 +138326,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 4.45, y: 0.26, z: 0.48}
   m_Center: {x: 0, y: 0, z: 0}
@@ -195354,7 +195354,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 4.45, y: 0.26, z: 0.48}
   m_Center: {x: 0, y: 0, z: 0}
@@ -200809,7 +200809,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 4.45, y: 0.26, z: 0.48}
   m_Center: {x: 0, y: 0, z: 0}
@@ -216694,7 +216694,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 4.45, y: 0.26, z: 0.48}
   m_Center: {x: 0, y: 0, z: 0}
@@ -257642,7 +257642,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 10, y: 0.62, z: 4.4}
+  m_Size: {x: 10, y: 0.62, z: 3.2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1824307388
 Transform:
@@ -257653,7 +257653,7 @@ Transform:
   m_GameObject: {fileID: 1824307386}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0.72, z: -10.25}
+  m_LocalPosition: {x: 0, y: 0.72, z: -10.85}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -264665,7 +264665,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -264677,7 +264677,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1875252619}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -288546,7 +288546,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.3, y: 0.36, z: 5.7}
+  m_Size: {x: 5.6, y: 0.36, z: 5.7}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &2044643171
 Transform:
