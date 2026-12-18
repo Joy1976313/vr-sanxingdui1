@@ -7,15 +7,15 @@ using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 
 /// <summary>
-/// 桌面键鼠模式（F4 切换，正式游玩与调试模式都可用）。每次 Play 默认关闭。开启后：
-///   - 隐藏两只模拟手柄的 3D 模型（XRBaseController.hideControllerModel），画面干净
-///   - 屏蔽 XR Device Simulator 的键盘位移，禁用 MaskTrialDesktopMovement，避免双重移动
-///   - 移动由本组件接管：WASD 移动（相机朝向）、左Shift 冲刺、空格 跳跃（自带重力；
-///     第三山谷除外——空格保留给"带神鸟飞行"）
-///   - E 抓取/佩戴/推门：注视目标按 E——纵目面具直接佩戴；PushGate 推门（太阳神庙正门等）
-///     直接自动推开；（CampaignTool 道具仍由其自身 E/F 响应）
-///   - 鼠标视角仍由 XR Device Simulator 负责（本组件不动相机旋转）
-/// 关闭时恢复以上全部状态；切场景（含附加加载换场）时若处于开启状态会自动在新场景重新接管。
+/// 桌面键鼠模式（F4 切换，正式游玩与调试模式都可用）。每次 Play 默认关闭。
+/// 开启 = 彻底放弃本场景自带的 XR 模拟：
+///   - XR Device Simulator 整体停用（屏幕手柄、底部横幅、其自建 EventSystem 一并消失）
+///   - 左右手柄整棵物体停用（模型/射线/白点/交互器全没了，画面彻底干净）
+///   - 相机上的 TrackedPoseDriver 停用，鼠标视角改由本组件驱动（Esc 释放鼠标，点击画面重新锁定）
+///   - 移动：WASD（相机朝向）、左Shift 冲刺、空格 跳跃（自带重力；第三山谷除外——空格留给神鸟飞行）
+///   - E 交互：注视 3m 内目标按 E——纵目面具直接佩戴；PushGate 门（太阳神庙正门等）自动推开
+///   - IMU 头追若在真正驱动相机（IsDrivingPose），鼠标视角自动避让
+/// 关闭 = 恢复以上全部；切场景（含附加加载换场）时开启状态自动在新场景重新接管。
 /// </summary>
 [DefaultExecutionOrder(400)]
 public sealed class DesktopControls : MonoBehaviour
@@ -25,19 +25,24 @@ public sealed class DesktopControls : MonoBehaviour
     public const float JumpSpeed = 4.6f;
     public const float GravityAcceleration = -14f;
     public const float GrabRange = 3f;
+    public const float LookSensitivity = 0.12f;
 
     public static bool Active { get; private set; }
 
     float verticalVelocity;
-    float savedSimTranslate = 5f;
-    bool simSaved;
+    bool savedSimActive;
     GameObject savedSimRef;
+    readonly System.Collections.Generic.List<(GameObject go, bool active)> savedControllerGOs = new();
+    readonly System.Collections.Generic.List<Behaviour> poseDrivers = new();
+    readonly System.Collections.Generic.List<(Behaviour b, bool on)> savedPoseDrivers = new();
     MaskTrialDesktopMovement savedMtm;
     bool savedMtmEnabled;
     GravityProvider savedGravity;
     bool savedGravityEnabled;
-    readonly System.Collections.Generic.List<(XRBaseController c, bool hidden)> savedControllers = new();
-    readonly System.Collections.Generic.List<(Renderer r, bool on)> savedRenderers = new();
+    CursorLockMode savedCursorLock;
+    bool savedCursorVisible;
+    float lookYawBase, lookYaw, lookPitch;
+    bool cursorFree;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -55,92 +60,164 @@ public sealed class DesktopControls : MonoBehaviour
         var kb = Keyboard.current;
         if (kb == null) return;
         if (kb.f4Key.wasPressedThisFrame) SetActive(!Active);
-        if (Active)
-        {
-            DriveMovement(kb);
-            HandleGrab(kb);
-        }
+        if (!Active) return;
+        HandleCursor(kb);
+        ApplyLook();
+        DriveMovement(kb);
+        HandleGrab(kb);
     }
 
     void SetActive(bool on)
     {
         if (Active == on) return;
         Active = on;
-        if (on) TakeOver();
-        else Restore();
+        if (on) TakeOver(); else Restore();
         Debug.Log(on
-            ? "[桌面控制] 已开启：WASD 移动 / 左Shift 冲刺 / 空格 跳跃 / E 抓取佩戴；模拟手柄已隐藏，鼠标视角不变"
-            : "[桌面控制] 已关闭：恢复 XR 模拟器手柄与原有移动方式");
+            ? "[桌面控制] 已开启：XR 模拟器整体停用，WASD 移动 / 左Shift 冲刺 / 空格 跳跃 / E 抓取·推门 / 鼠标视角（Esc 释放，点击锁定）"
+            : "[桌面控制] 已关闭：恢复 XR 模拟器与原有交互方式");
     }
 
     void TakeOver()
     {
         ResetSceneState();
 
-        // 1) 模拟器：屏蔽其键盘位移（鼠标视角保留）。Include 兼顾休眠物体（第三山谷预载）
+        // 1) 彻底停用 XR Device Simulator（UI / EventSystem / 输入模拟一并消失）
         var sim = FindFirstObjectByType<XRDeviceSimulator>(FindObjectsInactive.Include);
         if (sim != null)
         {
             savedSimRef = sim.gameObject;
-            savedSimTranslate = sim.keyboardBodyTranslateMultiplier;
-            simSaved = true;
-            sim.keyboardBodyTranslateMultiplier = 0f;
+            savedSimActive = savedSimRef.activeSelf;
+            savedSimRef.SetActive(false);
         }
 
-        // 2) 隐藏两只模拟手柄：hideControllerModel + 关掉手柄物体下全部可见组件
-        //    （模型网格、交互射线 LineRenderer、指尖白点等全在这棵子树下）
-        savedControllers.Clear();
-        savedRenderers.Clear();
+        // 2) 左右手柄整棵物体停用：模型、射线、交互器、自带 TPD 全部消失
+        savedControllerGOs.Clear();
         foreach (var c in FindObjectsByType<XRBaseController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            savedControllers.Add((c, c.hideControllerModel));
-            c.hideControllerModel = true;
-            foreach (var r in c.GetComponentsInChildren<Renderer>(true))
-            {
-                savedRenderers.Add((r, r.enabled));
-                r.enabled = false;
-            }
+            var go = c.gameObject;
+            savedControllerGOs.Add((go, go.activeSelf));
+            go.SetActive(false);
         }
 
-        // 3) 面具试炼自带桌面移动：暂停，避免双重 WASD
+        // 3) 相机上的 TrackedPoseDriver 停用（视角改由本组件驱动）
+        savedPoseDrivers.Clear();
+        CollectPoseDrivers();
+        foreach (var b in poseDrivers)
+        {
+            savedPoseDrivers.Add((b, b.enabled));
+            b.enabled = false;
+        }
+
+        // 4) XRI 重力 provider：桌面模式下由本组件接管重力与跳跃
+        savedGravity = FindFirstObjectByType<GravityProvider>(FindObjectsInactive.Include);
+        if (savedGravity != null) { savedGravityEnabled = savedGravity.enabled; savedGravity.enabled = false; }
+
+        // 5) 面具试炼自带桌面移动：暂停，避免双重 WASD
         savedMtm = FindFirstObjectByType<MaskTrialDesktopMovement>(FindObjectsInactive.Include);
         if (savedMtm != null) { savedMtmEnabled = savedMtm.enabled; savedMtm.enabled = false; }
 
-        // 4) XRI 重力provider：桌面模式下由本组件接管重力与跳跃
-        savedGravity = FindFirstObjectByType<GravityProvider>(FindObjectsInactive.Include);
-        if (savedGravity != null) { savedGravityEnabled = savedGravity.enabled; savedGravity.enabled = false; }
+        // 6) 光标锁定 + 视角基准
+        savedCursorLock = Cursor.lockState;
+        savedCursorVisible = Cursor.visible;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        cursorFree = false;
+        InitLook();
         verticalVelocity = 0f;
     }
 
     void Restore()
     {
-        if (simSaved && savedSimRef != null)
-        {
-            var sim = savedSimRef.GetComponent<XRDeviceSimulator>();
-            if (sim != null) sim.keyboardBodyTranslateMultiplier = savedSimTranslate;
-        }
-        simSaved = false;
-        foreach (var (c, hidden) in savedControllers)
-            if (c != null) c.hideControllerModel = hidden;
-        foreach (var (r, on) in savedRenderers)
-            if (r != null) r.enabled = on;
-        savedControllers.Clear();
-        savedRenderers.Clear();
-        if (savedMtm != null) savedMtm.enabled = savedMtmEnabled;
+        if (savedSimRef != null) savedSimRef.SetActive(savedSimActive);
+        foreach (var (go, active) in savedControllerGOs)
+            if (go != null) go.SetActive(active);
+        foreach (var (b, on) in savedPoseDrivers)
+            if (b != null) b.enabled = on;
+        savedControllerGOs.Clear();
+        savedPoseDrivers.Clear();
+        poseDrivers.Clear();
         if (savedGravity != null) savedGravity.enabled = savedGravityEnabled;
-        savedMtm = null;
+        if (savedMtm != null) savedMtm.enabled = savedMtmEnabled;
         savedGravity = null;
+        savedMtm = null;
         savedSimRef = null;
+        Cursor.lockState = savedCursorLock;
+        Cursor.visible = savedCursorVisible;
     }
 
     void ResetSceneState()
     {
-        // 切场景后旧引用已销毁（Unity 假 null），只保留仍有效的恢复逻辑
-        if (simSaved && savedSimRef == null) simSaved = false;
-        foreach (var (c, hidden) in savedControllers)
-            if (c == null) { savedControllers.Clear(); break; }
+        // 切场景后旧引用已销毁（Unity 假 null），清掉避免误恢复
+        if (savedSimRef == null) savedSimActive = false;
+        savedControllerGOs.RemoveAll(e => e.go == null);
+        savedPoseDrivers.RemoveAll(e => e.b == null);
+        poseDrivers.RemoveAll(b => b == null);
         if (savedMtm == null) savedMtmEnabled = false;
         if (savedGravity == null) savedGravityEnabled = false;
+    }
+
+    // 相机到 XR Origin 根之间的 TrackedPoseDriver（与 ImuHeadTracking 的查找口径一致）
+    void CollectPoseDrivers()
+    {
+        poseDrivers.Clear();
+        var origin = FindFirstObjectByType<XROrigin>(FindObjectsInactive.Include);
+        var cam = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
+        if (cam == null) return;
+        for (var t = cam.transform; t != null && t.GetComponent<XROrigin>() == null; t = t.parent)
+            foreach (var b in t.GetComponents<Behaviour>())
+                if (b != null && b.GetType().Name == "TrackedPoseDriver")
+                    poseDrivers.Add(b);
+    }
+
+    void InitLook()
+    {
+        var origin = FindFirstObjectByType<XROrigin>(FindObjectsInactive.Include);
+        var cam = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
+        if (cam == null) { lookYawBase = 0f; lookYaw = 0f; lookPitch = 0f; return; }
+        var e = cam.transform.localEulerAngles;
+        lookYawBase = e.y;
+        lookPitch = e.x > 180f ? e.x - 360f : e.x;
+        lookYaw = 0f;
+    }
+
+    void HandleCursor(Keyboard kb)
+    {
+        if (kb.escapeKey.wasPressedThisFrame && !cursorFree)
+        {
+            cursorFree = true;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else if (cursorFree && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            cursorFree = false;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+    }
+
+    void ApplyLook()
+    {
+        var origin = FindFirstObjectByType<XROrigin>();
+        if (origin == null || origin.Camera == null) return;
+        var cam = origin.Camera.transform;
+
+        var imu = FindFirstObjectByType<ImuHeadTracking>();
+        bool imuDrives = imu != null && imu.IsDrivingPose;
+        if (imuDrives) return;   // IMU 正在驱动相机时鼠标视角避让
+
+        // IMU 暂停/释放时可能把 TrackedPoseDriver 重新打开，保持压制
+        foreach (var b in poseDrivers)
+            if (b != null && b.enabled) b.enabled = false;
+
+        var mouse = Mouse.current;
+        if (mouse != null && !cursorFree)
+        {
+            var d = mouse.delta.ReadValue() * LookSensitivity;
+            lookYaw += d.x;
+            lookPitch = Mathf.Clamp(lookPitch - d.y, -85f, 85f);
+        }
+        cam.localRotation = Quaternion.Euler(lookPitch, lookYawBase + lookYaw, 0f);
     }
 
     void DriveMovement(Keyboard kb)

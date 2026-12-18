@@ -375,6 +375,18 @@ public sealed class ImuHeadTracking : MonoBehaviour
             if (b != null && b.enabled != simControls) b.enabled = simControls;
     }
 
+    /// <summary>当前是否正在驱动相机位姿（IMU 在线且有 0.5 秒内的新数据）。桌面键鼠模式据此避让鼠标视角。</summary>
+    public bool IsDrivingPose
+    {
+        get
+        {
+            if (!trackingEnabled || cam == null) return false;
+            Snapshot s;
+            lock (gate) s = snap;
+            return s.connected && MonoNow() - s.lastDataMono < 0.5 && s.hasQ;
+        }
+    }
+
     // ---------- 串口线程 ----------
     void ThreadLoop()
     {

@@ -19,14 +19,15 @@ public sealed class StereoSBS : MonoBehaviour
 {
     [SerializeField, Range(0.05f, 0.08f), Tooltip("瞳距(米)：两眼相机间距，影响立体纵深强度")]
     private float ipd = 0.064f;
-    [SerializeField] private bool stereoOn = true;
+    // F2 开关状态与倒像补偿跨场景保留：组件按相机重建（转场自动重挂），状态必须静态
+    private static bool StereoOn = true;
+    private static bool Flip180;
 
     private Camera head;          // 主相机 = 头部（全屏背景）
     private Camera leftEye, rightEye;
     private int originalMask;
     private float appliedIpd = -1f;
     private bool setup;
-    private bool flip180;            // 双目画面整体旋转 180°（眼镜光学倒像补偿）
     private bool caveRigTakesOver;   // 场景里放置了 CaveStereoRig 时，立体与 F2 开关都由它接管
 
     void OnEnable()
@@ -93,8 +94,8 @@ public sealed class StereoSBS : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null && kb.f2Key.wasPressedThisFrame && !caveRigTakesOver)
         {
-            stereoOn = !stereoOn;
-            Debug.Log("[双目] " + (stereoOn ? "开启左右分屏" : "关闭（恢复单屏）") + "（F2 切换）");
+            StereoOn = !StereoOn;
+            Debug.Log("[双目] " + (StereoOn ? "开启左右分屏" : "关闭（恢复单屏）") + "（F2 切换）");
         }
         if (kb != null && kb.leftBracketKey.wasPressedThisFrame)
         {
@@ -108,13 +109,13 @@ public sealed class StereoSBS : MonoBehaviour
         }
         if (kb != null && kb.semicolonKey.wasPressedThisFrame)
         {
-            flip180 = !flip180;
+            Flip180 = !Flip180;
             ApplyFlip();
-            Debug.Log("[双目] 画面" + (flip180 ? "已旋转 180°（眼镜倒像补偿开）" : "恢复正向"));
+            Debug.Log("[双目] 画面" + (Flip180 ? "已旋转 180°（倒像补偿开）" : "恢复正向"));
         }
         if (head == null || !head) setup = false;   // 转场后相机失效，重新绑
-        if (stereoOn && !setup) Setup();
-        if (!stereoOn && setup) Teardown();
+        if (StereoOn && !setup) Setup();
+        if (!StereoOn && setup) Teardown();
         if (setup && !Mathf.Approximately(appliedIpd, ipd))
         {
             if (leftEye != null) leftEye.transform.localPosition = new Vector3(-ipd / 2f, 0, 0);
@@ -184,7 +185,7 @@ public sealed class StereoSBS : MonoBehaviour
     void ApplyFlip()
     {
         if (leftEye == null || rightEye == null) return;
-        var roll = flip180 ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity;
+        var roll = Flip180 ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity;
         leftEye.transform.localRotation = roll;
         rightEye.transform.localRotation = roll;
     }
