@@ -9,9 +9,6 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Prologue_Cave.unity
     guid: 101d33e76bd670944a236e1a9c8d5fe4
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 55daccc09a3b69647bbab145b54a3ab3
-  - enabled: 1
     path: Assets/_Project/Scenes/Hub.unity
     guid: 63d46479ddb4d654ab0cd0fd0dd094bb
   - enabled: 1

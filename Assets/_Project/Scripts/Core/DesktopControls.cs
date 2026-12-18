@@ -56,7 +56,7 @@ public sealed class DesktopControls : MonoBehaviour
         var go = new GameObject("DesktopControls");
         DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
-        go.AddComponent<DesktopControls>();
+        var dc = go.AddComponent<DesktopControls>();
         SceneManager.sceneLoaded += (scene, _) =>
         {
             FixCaveSpawn(scene);
@@ -69,6 +69,8 @@ public sealed class DesktopControls : MonoBehaviour
         };
         // 首个场景（Play 启动场景）的 sceneLoaded 事件发生在本组件订阅之前——启动时补一次
         FixCaveSpawn(SceneManager.GetActiveScene());
+        // 最终游戏 = 自制手柄 + 键鼠，Play 默认进入键盘控制模式（F4 可切回 XR 模拟器模式）
+        dc.SetActive(true);
     }
 
     void Update()
@@ -201,12 +203,13 @@ public sealed class DesktopControls : MonoBehaviour
         // 2b) 手柄按键提示气泡（VRTemplate 的 Affordance Callouts，挂在相机偏移一侧，
         //     停用手柄不会带走它们）。注意只 SetActive 不够——CalloutGazeController 会在
         //     气泡进入视野时用 UnityEvent 把它重新点亮，必须连驱动组件一起禁用。
+        //     全场景范围扫描（不只 rig 下），并记录命中数量便于排查。
         savedCallouts.Clear();
         savedCalloutBehaviours.Clear();
-        var originForCallouts = FindFirstObjectByType<XROrigin>(FindObjectsInactive.Include);
-        if (originForCallouts != null)
+        int hiddenCallouts = 0;
+        foreach (var sceneRoot in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            foreach (var t in originForCallouts.GetComponentsInChildren<Transform>(true))
+            foreach (var t in sceneRoot.GetComponentsInChildren<Transform>(true))
             {
                 if (!t.name.Contains("Callout")) continue;
                 savedCallouts.Add((t.gameObject, t.gameObject.activeSelf));
@@ -216,8 +219,11 @@ public sealed class DesktopControls : MonoBehaviour
                     savedCalloutBehaviours.Add((b, b.enabled));
                     b.enabled = false;
                 }
+                hiddenCallouts++;
             }
         }
+        Debug.Log($"[桌面控制] 已隐藏提示气泡 {hiddenCallouts} 组" +
+                  (hiddenCallouts == 0 ? "（未找到 Callout 物体，见下方 Canvas 列表）" : ""));
 
         // 2c) VRTemplate 的气泡驱动器（CalloutGazeController 监视视线、进入视野就重新点亮
         //     气泡，且不在气泡子树下）——全局停用，恢复时再启用
@@ -230,6 +236,12 @@ public sealed class DesktopControls : MonoBehaviour
         {
             savedCalloutBehaviours.Add((c, c.enabled));
             c.enabled = false;
+        }
+        if (hiddenCallouts == 0)
+        {
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Debug.Log("[桌面控制] 场景内 Canvas: '" + c.name + "' " +
+                          (c.gameObject.activeInHierarchy ? "(激活)" : "(未激活)"));
         }
 
         // 3) 相机上的 TrackedPoseDriver 停用（视角改由本组件驱动）
