@@ -19,6 +19,8 @@ public sealed class ImuHeadTracking : MonoBehaviour
     [Header("串口（AUTO = 自动扫描 COM1~64 识别固件数据流）")]
     public string portName = "AUTO";
 
+    List<string> lastDenied = new List<string>();   // 已警告过的被占用串口（避免每秒刷屏）
+
     [Header("板子贴在眼镜上的安装轴（必须互相垂直；2026-12 按实机症状标定）")]
     public Vector3Int forwardAxis = new Vector3Int(0, -1, 0); // 朝前轴：传感器 -Y 从面部朝前
     public Vector3Int upAxis = new Vector3Int(0, 0, 1);       // 朝上轴：传感器 +Z 指向头顶
@@ -442,7 +444,17 @@ public sealed class ImuHeadTracking : MonoBehaviour
             return name;
         }
         if (denied.Count > 0)
-            Debug.LogWarning("[IMU头部追踪] 以下串口被其他程序占用：" + string.Join(", ", denied));
+        {
+            bool changed = denied.Count != lastDenied.Count;
+            if (!changed)
+                for (int i = 0; i < denied.Count && !changed; i++)
+                    if (denied[i] != lastDenied[i]) changed = true;
+            if (changed)
+            {
+                lastDenied = new List<string>(denied);
+                Debug.LogWarning("[IMU头部追踪] 以下串口被其他程序占用（手柄/观察台占用属正常）：" + string.Join(", ", denied));
+            }
+        }
         return null;
     }
 

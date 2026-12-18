@@ -1,12 +1,14 @@
 using System;
-using System.Net;
-using System.Net.Sockets;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using UnityEngine;
 
 /// <summary>
-/// 自制手柄（ESP32-C3 SuperMini + BMI270 + 双轴摇杆 + 2×轻触 + 微动扳机）的 UDP 链路。
-/// 固件：Tools/Wand/WandFirmware（50Hz 一行 JSON → 本机 UDP 9752）。
+/// 自制手柄（ESP32-C3 SuperMini + BMI270 + 双轴摇杆 + 2×轻触 + 微动扳机）的 USB 串口链路。
+/// 固件：Tools/Wand/WandFirmware（USB 数据线 115200，50Hz 一行 JSON）。
+/// 本组件自动扫描 COM1~64 识别手柄数据流（与 IMU 头部追踪器可共存，各占一个串口）。
 ///
 /// 手柄是否在用由数据自动识别：0.5 秒内有包即"已连接"，断流或没插手柄时
 /// 自动退回键鼠，完全不影响无硬件调试（因此不需要专门的切换快捷键）。
@@ -20,8 +22,6 @@ using UnityEngine;
 /// </summary>
 public sealed class WandLink : MonoBehaviour
 {
-    public const int ListenPort = 9752;
-
     [Header("指向（BMI270 装配朝向不同就改这里，配合指向归中使用）")]
     [Tooltip("握把“指向”在 BMI270 传感器坐标系里的轴；固件俯仰/横滚反了就换轴或取负")]
     public Vector3 AimAxis = Vector3.forward;
@@ -49,7 +49,45 @@ public sealed class WandLink : MonoBehaviour
     bool hasLatest;
     int lastArriveTick = int.MinValue;
 
-    UdpClient udp;
+    // ---------- 串口 P/Invoke（与 ImuHeadTracking 同款：DTR/RTS 保持禁用，避免打开串口复位板子） ----------
+    const uint GENERIC_READ = 0x80000000u;
+    const uint OPEN_EXISTING = 3u;
+    static readonly IntPtr INVALID_HANDLE_VALUE = new IntPtr(-1);
+    const uint PURGE_RXABORT = 0x2, PURGE_RXCLEAR = 0x8;
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct DCB
+    {
+        public uint DCBlength, BaudRate, Flags;
+        public ushort wReserved, XonLim, XoffLim;
+        public byte ByteSize, Parity, StopBits, XonChar, XoffChar, ErrorChar, EofChar, EvtChar;
+        public ushort wReserved1;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct COMMTIMEOUTS
+    {
+        public uint ReadIntervalTimeout, ReadTotalTimeoutMultiplier, ReadTotalTimeoutConstant,
+                    WriteTotalTimeoutMultiplier, WriteTotalTimeoutConstant;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr CreateFileW(string name, uint access, uint share, IntPtr sec, uint creation, uint flags, IntPtr tmpl);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool GetCommState(IntPtr h, ref DCB dcb);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool SetCommState(IntPtr h, ref DCB dcb);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool SetCommTimeouts(IntPtr h, ref COMMTIMEOUTS t);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool ReadFile(IntPtr h, byte[] buf, uint toRead, out uint read, IntPtr overlapped);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool PurgeComm(IntPtr h, uint flags);
+
+    const uint DCB_BINARY = 0x1;   // Flags 位 0 = fBinary；DTR/RTS 控制位保持 0 = 禁用
+
     Thread thread;
     volatile bool running;
     bool loggedConnect;
@@ -72,26 +110,16 @@ public sealed class WandLink : MonoBehaviour
 
     void OnEnable()
     {
-        try
-        {
-            udp = new UdpClient(ListenPort);
-            running = true;
-            thread = new Thread(ThreadLoop) { IsBackground = true };
-            thread.Start();
-            Debug.Log("[手柄] UDP " + ListenPort + " 监听中，等待固件数据（Tools/Wand/WandFirmware，0.5s 断流自动回键鼠）");
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning("[手柄] UDP 端口 " + ListenPort + " 打不开：" + e.Message + "（不影响无手柄调试）");
-        }
+        running = true;
+        thread = new Thread(ThreadLoop) { IsBackground = true };
+        thread.Start();
+        Debug.Log("[手柄] 串口链路启动：自动扫描 COM1~64 识别手柄固件（USB 数据线，0.5s 断流自动回键鼠）");
     }
 
     void OnDisable()
     {
         running = false;
-        udp?.Close();
-        thread?.Join(300);
-        udp = null;
+        thread?.Join(600);
         thread = null;
         Connected = AimValid = false;
         ClearStatics();
@@ -104,30 +132,142 @@ public sealed class WandLink : MonoBehaviour
         AimDirection = Vector3.forward;
     }
 
+    // ---------- 串口线程：扫描 → 识别 → 持续读取 ----------
     void ThreadLoop()
     {
-        var remote = new IPEndPoint(IPAddress.Any, 0);
         while (running)
         {
+            IntPtr h = IntPtr.Zero;
+            string port = null;
             try
             {
-                var bytes = udp.Receive(ref remote);
-                var text = System.Text.Encoding.UTF8.GetString(bytes);
-                Packet p;
-                try { p = JsonUtility.FromJson<Packet>(text); } catch { continue; }
-                if (p == null) continue;
-                lock (gate)
+                port = OpenCandidate(out h);
+                if (h == IntPtr.Zero)
                 {
-                    latest = p;
-                    hasLatest = true;
-                    lastArriveTick = Environment.TickCount;
+                    Thread.Sleep(1000);
+                    continue;
+                }
+                if (TryStream(h, port))
+                {
+                    // 正常退出 = 断流/拔出 → 清状态回键鼠，稍后重扫
+                    if (running) Debug.Log("[手柄] " + port + " 数据断流，重新扫描串口");
                 }
             }
-            catch (SocketException) { if (running) Thread.Sleep(50); }
-            catch (ObjectDisposedException) { return; }
-            catch (Exception) { /* 坏包丢弃 */ }
+            catch (Exception e) { Debug.LogWarning("[手柄] " + e.Message); }
+            finally
+            {
+                if (h != IntPtr.Zero) CloseHandle(h);
+                lock (gate) { hasLatest = false; }
+                Connected = AimValid = false;
+                ClearStatics();
+            }
+            if (running) Thread.Sleep(400);
         }
     }
+
+    // 扫描 COM1~64：串口被 IMU 头追/其他程序占用时会打开失败(error 5)，直接跳过
+    string OpenCandidate(out IntPtr h)
+    {
+        h = IntPtr.Zero;
+        for (int i = 1; i <= 64 && running; i++)
+        {
+            h = TryOpen("\\\\.\\COM" + i, out _);
+            if (h != IntPtr.Zero) return "COM" + i;
+        }
+        return null;
+    }
+
+    IntPtr TryOpen(string path, out int lastErr)
+    {
+        lastErr = 0;
+        var h = CreateFileW(path, GENERIC_READ, 0, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+        if (h == INVALID_HANDLE_VALUE)
+        {
+            lastErr = Marshal.GetLastWin32Error();
+            return IntPtr.Zero;
+        }
+        var dcb = new DCB { DCBlength = (uint)Marshal.SizeOf<DCB>() };
+        if (!GetCommState(h, ref dcb)) { CloseHandle(h); return IntPtr.Zero; }
+        dcb.BaudRate = 115200;
+        dcb.ByteSize = 8;
+        dcb.Parity = 0;
+        dcb.StopBits = 0;
+        dcb.Flags = DCB_BINARY;
+        if (!SetCommState(h, ref dcb)) { CloseHandle(h); return IntPtr.Zero; }
+        var to = new COMMTIMEOUTS { ReadIntervalTimeout = 1, ReadTotalTimeoutConstant = 50 };
+        if (!SetCommTimeouts(h, ref to)) { CloseHandle(h); return IntPtr.Zero; }
+        PurgeComm(h, PURGE_RXABORT | PURGE_RXCLEAR);
+        return h;
+    }
+
+    // 打开一个串口后：1.2 秒内识别到手柄 JSON 就长期读取；识别失败/断流则返回换下一个口
+    bool TryStream(IntPtr h, string port)
+    {
+        var lineBuf = new List<byte>(256);
+        var buf = new byte[4096];
+        bool accepted = false;
+        double lastValid = MonoNow();
+        double acceptDeadline = MonoNow() + 1.2;
+
+        while (running)
+        {
+            if (!ReadFile(h, buf, (uint)buf.Length, out uint got, IntPtr.Zero))
+            {
+                Debug.LogWarning("[手柄] " + port + " 串口读取失败，重新扫描（板子可能被拔出）");
+                return false;
+            }
+            double now = MonoNow();
+            if (got == 0)
+            {
+                if (!accepted && now > acceptDeadline) return false;   // 这个口上不是手柄固件 → 试下一个
+                if (accepted && now - lastValid > 2.0) return true;    // 数据流断了 → 重连
+                continue;
+            }
+            for (int i = 0; i < got; i++)
+            {
+                byte b = buf[i];
+                if (b == '\n')
+                {
+                    var line = Encoding.UTF8.GetString(lineBuf.ToArray()).Trim('\r');
+                    lineBuf.Clear();
+                    if (line.Length == 0) continue;
+                    if (!accepted)
+                    {
+                        if (line.StartsWith("{") && line.Contains("\"jx\""))
+                        {
+                            accepted = true;
+                            lastValid = now;
+                            Debug.Log("[手柄] 已在 " + port + " 识别到手柄数据流，接管输入（断流自动回键鼠）");
+                        }
+                        continue;
+                    }
+                    ParseLine(line);
+                    lastValid = now;
+                }
+                else if (b != '\r')
+                {
+                    lineBuf.Add(b);
+                    if (lineBuf.Count > 400) lineBuf.Clear();   // 异常保护
+                }
+            }
+        }
+        return false;
+    }
+
+    void ParseLine(string line)
+    {
+        Packet p;
+        try { p = JsonUtility.FromJson<Packet>(line); } catch { return; }
+        if (p == null) return;
+        lock (gate)
+        {
+            latest = p;
+            hasLatest = true;
+            lastArriveTick = Environment.TickCount;
+        }
+    }
+
+    static double MonoNow() => (Environment.TickCount & 0x7FFFFFFF) / 1000.0;
 
     void Update()
     {
@@ -185,9 +325,7 @@ public sealed class WandLink : MonoBehaviour
         {
             aimQuat = new Quaternion(p.qw, p.qx, p.qy, p.qz);
             aimHas = true;
-            AimDirection = aimHas
-                ? (recenterOffset * aimQuat * AimAxis.normalized).normalized
-                : AimDirection;
+            AimDirection = (recenterOffset * aimQuat * AimAxis.normalized).normalized;
         }
 
         prev = p;
@@ -214,7 +352,7 @@ public sealed class WandLink : MonoBehaviour
                 ? (AimValid
                     ? "手柄: 已连接 · 指向有效（摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃/长按归中）"
                     : "手柄: 已连接 · BMI270 标定中（开机保持握稳 3 秒）")
-                : "手柄: 未连接（UDP 9752，插入固件后自动接管，键鼠不受影响）");
+                : "手柄: 未连接（USB 串口自动扫描中，插入固件后自动接管，键鼠不受影响）");
         GUI.color = Color.white;
     }
 }
