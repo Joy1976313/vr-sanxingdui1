@@ -9,9 +9,12 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// 调试跳关通道（仅编辑器 Play 模式）：按 F1 进入调试模式后，F10 显隐面板。
 /// 正式游玩（调试关闭）时本面板与 F10 均不生效。
-/// - 场景直载：序章 / 神庙大厅 / 面具试炼，绕过前置关卡
-/// - 关键点传送：视路起点 / L02 拼图 / L03 走廊 / L03 石像阵 / L03 出口（可在 Inspector 增改）
-/// - 状态重置：石像关机会与石像复位、全局任务进度清零、打印玩家当前坐标（便于补充传送点）
+/// - 场景直载：序章 / 神庙大厅 / 面具试炼 / 太阳井 / 第三山谷，绕过前置关卡
+/// - 关键点传送：按当前场景过滤显示；坐标取自各场景实测地面（BoxCollider 顶面）与脚本内
+///   基准点（出生平台/面具祭台/石路起止/重生点/出口凹室/飞行圆台等），WarpTo 会把"相机"
+///   对齐到目标点（补偿头部跟踪偏移），传送后落在地面上方约 0.1m 由重力自然落底
+/// - 特殊传送：左/右青铜门内侧（动态取门位置）、石像关重生点
+/// - 状态重置：石像关复位、全局任务进度清零、打印玩家当前坐标（便于补充传送点）
 /// 与既有快捷键的分工：F2 立体/单相机切换(StereoSBS/CaveStereoRig)、F5/F9 出生点工具(SpawnPointTool)、
 /// F6-F8/F12 IMU、F11 眼动落点。
 /// </summary>
@@ -22,18 +25,37 @@ public sealed class DebugSkipTool : MonoBehaviour
     public struct WarpPoint
     {
         public string label;
+        public string scene;        // 只在同名活动场景里显示/生效，避免跨场景误传送
         public Vector3 position;
         public float yaw;
+        public int platformIndex;   // >=0 时同步 ValleyFlight 的飞行平台进度（第三山谷）
     }
 
-    [SerializeField, Tooltip("传送点预设（面具试炼场景内坐标，按实测可增改）")]
+    [SerializeField, Tooltip("传送点预设（按 scene 过滤显示；坐标为 XR Origin 根的目标位置，WarpTo 会补偿头部偏移）")]
     private WarpPoint[] warpPoints = new WarpPoint[]
     {
-        new WarpPoint { label = "视路起点",   position = new Vector3(-13.0f, 0.10f, 0.0f),  yaw = 90f },
-        new WarpPoint { label = "L02 拼图",   position = new Vector3(31.5f, 0.10f, 0.0f),   yaw = 90f },
-        new WarpPoint { label = "L03 走廊",   position = new Vector3(50.6f, 0.10f, 0.0f),   yaw = 90f },
-        new WarpPoint { label = "L03 石像阵", position = new Vector3(59.7f, 0.10f, -3.7f),  yaw = 90f },
-        new WarpPoint { label = "L03 出口",   position = new Vector3(82.0f, 0.10f, 1.2f),   yaw = 90f },
+        // —— 序章·考古洞穴（地面高度取自场景 BoxCollider 顶面实测）——
+        new WarpPoint { label = "出生平台",        scene = "Prologue_Cave",   position = new Vector3(0f, 0.05f, -0.5f),          yaw = 0f },
+        new WarpPoint { label = "出口·青铜大门",    scene = "Prologue_Cave",   position = new Vector3(0f, -3.30f, 17.0f),         yaw = 0f },
+        // —— 神庙大厅（Temple_XR）——
+        new WarpPoint { label = "神树前",          scene = "Temple_XR",       position = new Vector3(0f, 0.15f, -5.5f),          yaw = 0f },
+        new WarpPoint { label = "太阳井·南轴步道",   scene = "Temple_XR",       position = new Vector3(0f, 1.20f, -12.0f),         yaw = 180f },
+        // —— 面具试炼（MaskTrial_L01）——
+        new WarpPoint { label = "出生点·场地中央",   scene = "MaskTrial_L01",   position = new Vector3(0f, 0.05f, 0f),             yaw = 0f },
+        new WarpPoint { label = "面具祭台",        scene = "MaskTrial_L01",   position = new Vector3(-24.0f, -1.55f, -1.4f),     yaw = 270f },
+        new WarpPoint { label = "石路·起点",       scene = "MaskTrial_L01",   position = new Vector3(-12.0f, 0.12f, 0f),         yaw = 90f },
+        new WarpPoint { label = "石路·出口",       scene = "MaskTrial_L01",   position = new Vector3(11.5f, 0.10f, 0f),          yaw = 90f },
+        new WarpPoint { label = "L03走廊·重生点",   scene = "MaskTrial_L01",   position = new Vector3(50.6f, 0.10f, 0f),          yaw = 90f },
+        new WarpPoint { label = "L03石像阵",       scene = "MaskTrial_L01",   position = new Vector3(59.7f, 0.10f, -3.7f),       yaw = 90f },
+        new WarpPoint { label = "L03出口凹室(触发通关)", scene = "MaskTrial_L01", position = new Vector3(82.8f, 0.10f, 1.2f),     yaw = 90f },
+        // —— 太阳井（SolarWell）——
+        new WarpPoint { label = "井底·出生点",     scene = "SolarWell",       position = new Vector3(-2.95f, -14.55f, -3.5f),    yaw = 180f },
+        // —— 第三山谷（Sanxingdui_360）：ValleyFlight 序列化圆台坐标 +0.08（同 MoveSafely 惯例）——
+        new WarpPoint { label = "起飞平台①",       scene = "Sanxingdui_360",  position = new Vector3(-10.75f, 15.61f, -63.82f),  yaw = 8f,  platformIndex = 0 },
+        new WarpPoint { label = "圆台②",          scene = "Sanxingdui_360",  position = new Vector3(-9.24f, 18.79f, -53.14f),   yaw = 22f, platformIndex = 1 },
+        new WarpPoint { label = "圆台③",          scene = "Sanxingdui_360",  position = new Vector3(-0.98f, 18.53f, -33.19f),   yaw = 41f, platformIndex = 2 },
+        new WarpPoint { label = "圆台④",          scene = "Sanxingdui_360",  position = new Vector3(17.19f, 18.08f, -12.30f),   yaw = 45f, platformIndex = 3 },
+        new WarpPoint { label = "末平台·返程点",    scene = "Sanxingdui_360",  position = new Vector3(38.00f, 19.41f, 8.14f),     yaw = 45f, platformIndex = 4 },
     };
 
     private bool showPanel;
@@ -41,9 +63,11 @@ public sealed class DebugSkipTool : MonoBehaviour
 
     private static readonly (string label, string scene)[] Scenes =
     {
-        ("序章·考古现场", "Prologue_Cave"),
+        ("序章", "Prologue_Cave"),
         ("神庙大厅", "Temple_XR"),
         ("面具试炼", "MaskTrial_L01"),
+        ("太阳井", "SolarWell"),
+        ("第三山谷", "Sanxingdui_360"),
     };
 
     internal static void Attach()
@@ -85,17 +109,21 @@ public sealed class DebugSkipTool : MonoBehaviour
         GUILayout.EndHorizontal();
 
         GUILayout.Space(8f);
-        GUILayout.Label("② 面具试炼·传送点");
-        var wps = warpPoints;
+        string activeScene = SceneManager.GetActiveScene().name;
+        var wps = System.Array.FindAll(warpPoints, w => w.scene == activeScene);
+        GUILayout.Label($"② 本场景传送点（{activeScene}，共 {wps.Length} 个）");
+        if (wps.Length == 0)
+            GUILayout.Label("（当前场景没有预设传送点，其他场景的点不会误传送）");
         for (int i = 0; i < wps.Length; i++)
         {
             if (GUILayout.Button("传送 → " + wps[i].label, GUILayout.Height(22f)))
-                WarpTo(wps[i].position, wps[i].yaw);
+                WarpTo(wps[i]);
         }
 
         GUILayout.Space(8f);
         GUILayout.Label("③ 特殊传送");
-        if (GUILayout.Button("传送 → 神庙·青铜门内侧", GUILayout.Height(22f))) WarpTempleGate();
+        if (GUILayout.Button("传送 → 左门·纵目试炼门内侧", GUILayout.Height(22f))) WarpTempleGate();
+        if (GUILayout.Button("传送 → 右门·神鸟谷门内侧", GUILayout.Height(22f))) WarpValleyGate();
         if (GUILayout.Button("传送 → 石像关重生点", GUILayout.Height(22f))) WarpGuardianRespawn();
 
         GUILayout.Space(8f);
@@ -120,25 +148,46 @@ public sealed class DebugSkipTool : MonoBehaviour
         SceneManager.LoadScene(scene);
     }
 
-    static void WarpTo(Vector3 pos, float yaw)
+    static void WarpTo(WarpPoint p) => WarpTo(p.position, p.yaw, p.platformIndex);
+
+    static void WarpTo(Vector3 pos, float yaw, int platformIndex = -1)
     {
         var origin = FindFirstObjectByType<XROrigin>();
         if (origin == null) { Debug.LogWarning("[跳关] 场景里没有 XR Origin"); return; }
-        var root = origin.Origin.transform.gameObject;
-        var cc = root.GetComponent<CharacterController>();
+        var rootT = origin.Origin.transform;
+        var cc = rootT.GetComponent<CharacterController>();
+        // 对齐"相机"而不是 rig 原点：把头部跟踪偏移一并补偿，否则人会偏离目标点半米
+        Vector3 headLocal = Vector3.zero;
+        if (origin.Camera != null)
+            headLocal = rootT.InverseTransformPoint(origin.Camera.transform.position);
+        var yawRot = Quaternion.Euler(0f, yaw, 0f);
+        Vector3 headXZ = yawRot * new Vector3(headLocal.x, 0f, headLocal.z);
         if (cc != null) cc.enabled = false;
-        root.transform.position = pos;
-        root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        rootT.position = pos - headXZ;
+        rootT.rotation = yawRot;
         if (cc != null) cc.enabled = true;
+        if (platformIndex >= 0)
+        {
+            var flight = FindFirstObjectByType<ValleyFlight>();
+            if (flight != null) flight.DebugSetPlatform(platformIndex);
+        }
         Debug.Log("[跳关] 已传送到 " + pos + " 朝向 " + yaw + "°");
     }
 
-    // 与 EntryKeyboardCheck 同款落位：青铜门内侧（MaskGateEntrance 前方一点）
+    // 与 EntryKeyboardCheck 同款落位：青铜门内侧（MaskGateEntrance 神庙一侧前方）
     static void WarpTempleGate()
     {
         var entrance = FindFirstObjectByType<MaskGateEntrance>();
         if (entrance == null) { Debug.LogWarning("[跳关] 本场景没有 MaskGateEntrance（请先进入神庙场景）"); return; }
         WarpTo(entrance.transform.TransformPoint(new Vector3(0f, 0.055f, -0.76f)), entrance.transform.eulerAngles.y);
+    }
+
+    // 右门（神鸟谷）同理：门枢神庙一侧前方一点
+    static void WarpValleyGate()
+    {
+        var gate = FindFirstObjectByType<ValleyGate>();
+        if (gate == null) { Debug.LogWarning("[跳关] 本场景没有 ValleyGate（请先进入神庙场景）"); return; }
+        WarpTo(gate.transform.TransformPoint(new Vector3(0f, 0.055f, -0.76f)), gate.transform.eulerAngles.y);
     }
 
     static void WarpGuardianRespawn()

@@ -25,6 +25,9 @@ public sealed class ValleyFlight : MonoBehaviour
     readonly List<GameObject> dormantRoots = new();
 
     public int CurrentPlatform => platform;
+
+    /// <summary>调试跳关用：把飞行进度直接设到第 index 座圆台（配合 DebugSkipTool 传送圆台点位）。</summary>
+    public void DebugSetPlatform(int index) => platform = Mathf.Clamp(index, 0, Mathf.Max(0, landings.Length - 1));
     public bool IsFlying => airborne;
     public Vector3 Landing(int index) => landings[index];
 
