@@ -1,9 +1,11 @@
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 
 /// <summary>
@@ -33,6 +35,7 @@ public sealed class DesktopControls : MonoBehaviour
     bool savedSimActive;
     GameObject savedSimRef;
     readonly System.Collections.Generic.List<(GameObject go, bool active)> savedControllerGOs = new();
+    readonly System.Collections.Generic.List<(GameObject go, bool active)> savedCallouts = new();
     readonly System.Collections.Generic.List<Behaviour> poseDrivers = new();
     readonly System.Collections.Generic.List<(Behaviour b, bool on)> savedPoseDrivers = new();
     MaskTrialDesktopMovement savedMtm;
@@ -43,6 +46,7 @@ public sealed class DesktopControls : MonoBehaviour
     bool savedCursorVisible;
     float lookYawBase, lookYaw, lookPitch;
     bool cursorFree;
+    float nextEventSystemPrune;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -51,12 +55,30 @@ public sealed class DesktopControls : MonoBehaviour
         DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
         go.AddComponent<DesktopControls>();
-        SceneManager.sceneLoaded += (_, _) => { if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver(); };
-        SceneManager.activeSceneChanged += (_, _) => { if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver(); };
+        SceneManager.sceneLoaded += (scene, _) =>
+        {
+            FixCaveSpawn(scene);
+            SetupCaveExitDoor(scene);
+            if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver();
+        };
+        SceneManager.activeSceneChanged += (_, to) =>
+        {
+            FixCaveSpawn(to);
+            SetupCaveExitDoor(to);
+            if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver();
+        };
     }
 
     void Update()
     {
+        // 重复 EventSystem 会每帧刷警告淹没控制台（序章自带一个 + XR 模拟器一个）——
+        // 每 1 秒清理一次，只保留活动场景里那个，与 F4 开关无关
+        if (Time.unscaledTime >= nextEventSystemPrune)
+        {
+            nextEventSystemPrune = Time.unscaledTime + 1f;
+            PruneDuplicateEventSystems();
+        }
+
         var kb = Keyboard.current;
         if (kb == null) return;
         if (kb.f4Key.wasPressedThisFrame) SetActive(!Active);
@@ -65,6 +87,69 @@ public sealed class DesktopControls : MonoBehaviour
         ApplyLook();
         DriveMovement(kb);
         HandleGrab(kb);
+    }
+
+    static void PruneDuplicateEventSystems()
+    {
+        var systems = FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+        var activeScene = SceneManager.GetActiveScene();
+        EventSystem keep = null;
+        foreach (var es in systems)
+        {
+            if (!es.enabled) continue;
+            if (keep == null && es.gameObject.scene == activeScene) { keep = es; break; }
+        }
+        if (keep == null)
+        {
+            foreach (var es in systems)
+                if (es.enabled) { keep = es; break; }
+        }
+        if (keep == null) return;
+        foreach (var es in systems)
+        {
+            if (es == keep || !es.enabled) continue;
+            es.enabled = false;
+            Debug.Log("[桌面控制] 已停用重复的 EventSystem '" + es.name + "'（消除刷屏警告）");
+        }
+    }
+
+    // 序章洞穴：玩家预制体默认落在世界原点（岩石凹槽内、入口地板标高之下），
+    // 开局是"卡在石头里往下坠"。场景加载后把出生位置修正到入口地板（台阶前）。
+    static void FixCaveSpawn(Scene scene)
+    {
+        if (scene.name != "Prologue_Cave") return;
+        var origin = FindFirstObjectByType<XROrigin>();
+        if (origin == null) return;
+        var root = origin.Origin.transform;
+        if (root.position.sqrMagnitude < 0.25f)
+            root.position = new Vector3(0f, 0.2f, 1.6f);
+    }
+
+    // 序章洞穴：出口青铜门是美术裸门（场景里只有 SceneTransition 和灯光脚本，没有任何
+    // 开门逻辑，门后才是传送触发区）。运行时补上 PushGate + 可交互门面：
+    // 桌面模式对门按 E 自动推开，普通模式抓着门扇推拉（与 SolarWellExit 同款接线）。
+    static void SetupCaveExitDoor(Scene scene)
+    {
+        if (scene.name != "Prologue_Cave") return;
+        var left = GameObject.Find("Left bronze door hinge");
+        var right = GameObject.Find("Right bronze door hinge");
+        if (left == null || right == null) return;
+        if (left.GetComponentInParent<PushGate>() != null) return;   // 已补过
+        var gateGO = left.transform.parent != null ? left.transform.parent.gameObject : left;
+        var gate = gateGO.AddComponent<PushGate>();
+        gate.leftHinge = left.transform;
+        gate.rightHinge = right.transform;
+        gate.SetHeavyDoorTravel(86f);
+        var interaction = new GameObject("Cave door interaction");
+        interaction.transform.SetParent(gateGO.transform, false);
+        var interactable = interaction.AddComponent<XRSimpleInteractable>();
+        var leftCol = left.GetComponent<Collider>();
+        var rightCol = right.GetComponent<Collider>();
+        if (leftCol != null) interactable.colliders.Add(leftCol);
+        if (rightCol != null) interactable.colliders.Add(rightCol);
+        interactable.selectEntered.AddListener(args => gate.Begin(args));
+        interactable.selectExited.AddListener(args => gate.End(args));
+        Debug.Log("[桌面控制] 序章出口青铜门已补挂 PushGate（E 推开 / 抓住门扇推拉）");
     }
 
     void SetActive(bool on)
@@ -99,6 +184,20 @@ public sealed class DesktopControls : MonoBehaviour
             go.SetActive(false);
         }
 
+        // 2b) 手柄按键提示气泡（Affordance Callouts 挂在相机偏移一侧而非手柄物体上，
+        //     停用手柄不会带走它们，需要单独隐藏）
+        savedCallouts.Clear();
+        var originForCallouts = FindFirstObjectByType<XROrigin>(FindObjectsInactive.Include);
+        if (originForCallouts != null)
+        {
+            foreach (var t in originForCallouts.GetComponentsInChildren<Transform>(true))
+            {
+                if (!t.name.Contains("Affordance Callout")) continue;
+                savedCallouts.Add((t.gameObject, t.gameObject.activeSelf));
+                t.gameObject.SetActive(false);
+            }
+        }
+
         // 3) 相机上的 TrackedPoseDriver 停用（视角改由本组件驱动）
         savedPoseDrivers.Clear();
         CollectPoseDrivers();
@@ -131,9 +230,12 @@ public sealed class DesktopControls : MonoBehaviour
         if (savedSimRef != null) savedSimRef.SetActive(savedSimActive);
         foreach (var (go, active) in savedControllerGOs)
             if (go != null) go.SetActive(active);
+        foreach (var (go, active) in savedCallouts)
+            if (go != null) go.SetActive(active);
         foreach (var (b, on) in savedPoseDrivers)
             if (b != null) b.enabled = on;
         savedControllerGOs.Clear();
+        savedCallouts.Clear();
         savedPoseDrivers.Clear();
         poseDrivers.Clear();
         if (savedGravity != null) savedGravity.enabled = savedGravityEnabled;
@@ -150,6 +252,7 @@ public sealed class DesktopControls : MonoBehaviour
         // 切场景后旧引用已销毁（Unity 假 null），清掉避免误恢复
         if (savedSimRef == null) savedSimActive = false;
         savedControllerGOs.RemoveAll(e => e.go == null);
+        savedCallouts.RemoveAll(e => e.go == null);
         savedPoseDrivers.RemoveAll(e => e.b == null);
         poseDrivers.RemoveAll(b => b == null);
         if (savedMtm == null) savedMtmEnabled = false;

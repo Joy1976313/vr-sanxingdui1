@@ -35,7 +35,7 @@ public sealed class DebugSkipTool : MonoBehaviour
     private WarpPoint[] warpPoints = new WarpPoint[]
     {
         // —— 序章·考古洞穴（地面高度取自场景 BoxCollider 顶面实测）——
-        new WarpPoint { label = "出生平台",        scene = "Prologue_Cave",   position = new Vector3(0f, 0.05f, -0.5f),          yaw = 0f },
+        new WarpPoint { label = "出生平台·台阶前",  scene = "Prologue_Cave",   position = new Vector3(0f, 0.20f, 1.6f),           yaw = 0f },
         new WarpPoint { label = "出口·青铜大门",    scene = "Prologue_Cave",   position = new Vector3(0f, -3.30f, 17.0f),         yaw = 0f },
         // —— 神庙大厅（Temple_XR）——
         new WarpPoint { label = "神树前",          scene = "Temple_XR",       position = new Vector3(0f, 0.15f, -5.5f),          yaw = 0f },
