@@ -207,9 +207,11 @@ public sealed class DebugSkipTool : MonoBehaviour
     static void LogPlayerPosition()
     {
         var origin = FindFirstObjectByType<XROrigin>();
-        if (origin == null) return;
+        if (origin == null || origin.Camera == null) return;
         var t = origin.Origin.transform;
-        Debug.Log($"[跳关] 当前位置 ({t.position.x:F2}, {t.position.y:F2}, {t.position.z:F2}) 朝向 {t.eulerAngles.y:F0}° —— 复制到 warpPoints 数组即可固化为传送点");
+        float camYaw = origin.Camera.transform.eulerAngles.y;
+        Debug.Log($"[跳关] 脚底位置 ({t.position.x:F2}, {t.position.y:F2}, {t.position.z:F2}) 视线朝向 {camYaw:F0}°" +
+                  " —— 粘进 DebugSkipTool.warpPoints 时填入 position，yaw 填视线朝向");
     }
 }
 #endif

@@ -85,6 +85,26 @@ public sealed class GoldenMaskWearable : MonoBehaviour
         Debug.Log("[视路] 显形结束, 组已隐藏");
     }
 
+    /// <summary>桌面键鼠模式（F4，DesktopControls）专用：注视按 E 直接佩戴，等效"抓起送到脸前松手"。</summary>
+    public void DesktopEquip()
+    {
+        var camera = Camera.main;
+        if (equipped || camera == null) return;
+        equipped = true;
+        if (instruction != null) instruction.SetActive(false);
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        body.isKinematic = true;
+        grab.enabled = false;
+        foreach (var collider in GetComponentsInChildren<Collider>()) collider.enabled = false;
+        foreach (var renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = false;
+        transform.SetParent(camera.transform, false);
+        transform.localPosition = new Vector3(0f, -.025f, .13f);
+        transform.localRotation = Quaternion.identity;
+        OnWorn?.Invoke();
+        Debug.Log("[面具] 桌面模式已佩戴纵目面具，视路显形已解锁");
+    }
+
     /// <summary>是否已佩戴（RouteRevealZone 判断玩家有没有资格触发显形）。</summary>
     public bool IsEquipped => equipped;
 }
