@@ -56,7 +56,7 @@ public sealed class DebugModeController : MonoBehaviour
     void OnGUI()
     {
         if (!DebugMode.Enabled) return;
-        var area = new Rect(Screen.width - 392f, Screen.height - 294f, 380f, 282f);
+        var area = new Rect(Screen.width - 392f, Screen.height - 276f, 380f, 262f);
         GUI.color = new Color(0f, 0f, 0f, 0.65f);
         GUI.DrawTexture(area, Texture2D.whiteTexture);
         GUI.color = Color.white;
@@ -64,8 +64,9 @@ public sealed class DebugModeController : MonoBehaviour
         string[] lines =
         {
             "F2  立体/单相机切换      [ ]  调瞳距",
+            " ;  双目画面旋转 180°（倒像补偿）",
             "F4  桌面键鼠模式开关（见下）",
-            "    └ WASD 移动  左Shift 冲刺  空格 跳跃  E 抓取/佩戴面具",
+            "    WASD 移动 / 左Shift 冲刺 / 空格 跳跃 / E 抓取·推门",
             "F3  眼动标定（再按取消）",
             "F5  存当前位置为出生点   F9  传送到出生点",
             "F6  IMU 视角归中         F7  IMU 重新标定",
@@ -73,8 +74,8 @@ public sealed class DebugModeController : MonoBehaviour
             "F10 跳关面板（仅编辑器） F11 眼动落点显隐",
         };
         for (int i = 0; i < lines.Length; i++)
-            GUI.Label(new Rect(area.x + 12f, area.y + 36f + i * 24f, area.width - 24f, 24f), lines[i]);
-        GUI.Label(new Rect(area.x + 12f, area.y + area.height - 32f, area.width - 24f, 24f),
-                  "<i>正式游玩（调试关闭）不显示任何调试信息；F4 桌面键鼠不受此限</i>");
+            GUI.Label(new Rect(area.x + 12f, area.y + 34f + i * 21f, area.width - 24f, 21f), lines[i]);
+        GUI.Label(new Rect(area.x + 12f, area.y + area.height - 30f, area.width - 24f, 26f),
+                  "<i>调试关闭 = 正式游玩画面；F4 桌面键鼠不受此限</i>");
     }
 }

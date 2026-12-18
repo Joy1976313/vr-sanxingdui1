@@ -12,9 +12,10 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 ///   - 屏蔽 XR Device Simulator 的键盘位移，禁用 MaskTrialDesktopMovement，避免双重移动
 ///   - 移动由本组件接管：WASD 移动（相机朝向）、左Shift 冲刺、空格 跳跃（自带重力；
 ///     第三山谷除外——空格保留给"带神鸟飞行"）
-///   - E 抓取/佩戴：注视 3m 内的目标按 E；纵目面具直接佩戴（CampaignTool 道具仍由其自身 E/F 响应）
+///   - E 抓取/佩戴/推门：注视目标按 E——纵目面具直接佩戴；PushGate 推门（太阳神庙正门等）
+///     直接自动推开；（CampaignTool 道具仍由其自身 E/F 响应）
 ///   - 鼠标视角仍由 XR Device Simulator 负责（本组件不动相机旋转）
-/// 关闭时恢复以上全部状态；切场景时若处于开启状态会自动在新场景重新接管。
+/// 关闭时恢复以上全部状态；切场景（含附加加载换场）时若处于开启状态会自动在新场景重新接管。
 /// </summary>
 [DefaultExecutionOrder(400)]
 public sealed class DesktopControls : MonoBehaviour
@@ -36,6 +37,7 @@ public sealed class DesktopControls : MonoBehaviour
     GravityProvider savedGravity;
     bool savedGravityEnabled;
     readonly System.Collections.Generic.List<(XRBaseController c, bool hidden)> savedControllers = new();
+    readonly System.Collections.Generic.List<(Renderer r, bool on)> savedRenderers = new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -45,6 +47,7 @@ public sealed class DesktopControls : MonoBehaviour
         go.hideFlags = HideFlags.HideAndDontSave;
         go.AddComponent<DesktopControls>();
         SceneManager.sceneLoaded += (_, _) => { if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver(); };
+        SceneManager.activeSceneChanged += (_, _) => { if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver(); };
     }
 
     void Update()
@@ -74,8 +77,8 @@ public sealed class DesktopControls : MonoBehaviour
     {
         ResetSceneState();
 
-        // 1) 模拟器：屏蔽其键盘位移（鼠标视角保留）
-        var sim = FindFirstObjectByType<XRDeviceSimulator>();
+        // 1) 模拟器：屏蔽其键盘位移（鼠标视角保留）。Include 兼顾休眠物体（第三山谷预载）
+        var sim = FindFirstObjectByType<XRDeviceSimulator>(FindObjectsInactive.Include);
         if (sim != null)
         {
             savedSimRef = sim.gameObject;
@@ -84,20 +87,27 @@ public sealed class DesktopControls : MonoBehaviour
             sim.keyboardBodyTranslateMultiplier = 0f;
         }
 
-        // 2) 隐藏两只模拟手柄的 3D 模型
+        // 2) 隐藏两只模拟手柄：hideControllerModel + 关掉手柄物体下全部可见组件
+        //    （模型网格、交互射线 LineRenderer、指尖白点等全在这棵子树下）
         savedControllers.Clear();
-        foreach (var c in FindObjectsByType<XRBaseController>(FindObjectsSortMode.None))
+        savedRenderers.Clear();
+        foreach (var c in FindObjectsByType<XRBaseController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             savedControllers.Add((c, c.hideControllerModel));
             c.hideControllerModel = true;
+            foreach (var r in c.GetComponentsInChildren<Renderer>(true))
+            {
+                savedRenderers.Add((r, r.enabled));
+                r.enabled = false;
+            }
         }
 
         // 3) 面具试炼自带桌面移动：暂停，避免双重 WASD
-        savedMtm = FindFirstObjectByType<MaskTrialDesktopMovement>();
+        savedMtm = FindFirstObjectByType<MaskTrialDesktopMovement>(FindObjectsInactive.Include);
         if (savedMtm != null) { savedMtmEnabled = savedMtm.enabled; savedMtm.enabled = false; }
 
         // 4) XRI 重力provider：桌面模式下由本组件接管重力与跳跃
-        savedGravity = FindFirstObjectByType<GravityProvider>();
+        savedGravity = FindFirstObjectByType<GravityProvider>(FindObjectsInactive.Include);
         if (savedGravity != null) { savedGravityEnabled = savedGravity.enabled; savedGravity.enabled = false; }
         verticalVelocity = 0f;
     }
@@ -112,7 +122,10 @@ public sealed class DesktopControls : MonoBehaviour
         simSaved = false;
         foreach (var (c, hidden) in savedControllers)
             if (c != null) c.hideControllerModel = hidden;
+        foreach (var (r, on) in savedRenderers)
+            if (r != null) r.enabled = on;
         savedControllers.Clear();
+        savedRenderers.Clear();
         if (savedMtm != null) savedMtm.enabled = savedMtmEnabled;
         if (savedGravity != null) savedGravity.enabled = savedGravityEnabled;
         savedMtm = null;
@@ -187,6 +200,13 @@ public sealed class DesktopControls : MonoBehaviour
         {
             mask.DesktopEquip();
             Debug.Log("[桌面控制] E：已佩戴纵目面具");
+            return;
+        }
+        var gate = hit.collider.GetComponentInParent<PushGate>();
+        if (gate != null)
+        {
+            gate.OpenAutomatically(gate.OpenTarget);   // 按门自身配置的开幅自动推开
+            Debug.Log("[桌面控制] E：已推开门 " + hit.collider.name);
             return;
         }
         Debug.Log("[桌面控制] E：注视目标 " + hit.collider.name +

@@ -15,6 +15,7 @@ public sealed class PushGate : MonoBehaviour
     bool complete;
     float openTarget = 48f;
     public float OpenAngle => angle;
+    public float OpenTarget => openTarget;
     public bool IsHeld => hand != null;
     public void SetHeavyDoorTravel(float degrees) => openTarget = degrees;
 

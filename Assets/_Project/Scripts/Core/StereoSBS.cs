@@ -9,7 +9,9 @@ using UnityEngine.XR;
 /// 双目视差（左右分屏 SBS）：自制 3D 眼镜屏用。主相机保持为"头部"（全屏渲染天空盒背景），
 /// 左右眼相机挂在头部相机下（±IPD/2），各渲染半屏场景、只清深度盖在背景上——
 /// 与 IMU 头追 / XR 模拟器 / 眼动追踪互不冲突，转场自动重建。
-/// F2 开关；[ ] 键实时调瞳距（影响立体纵深）。真 VR 头显接入时自动让位。
+/// F2 开关；[ ] 键实时调瞳距（影响立体纵深）；;（分号）把双目画面整体旋转 180°
+/// （眼镜光学倒像/装反补偿：若开启双目后按 W 后退、按 A 向右，按 ; 一次即可）。
+/// 真 VR 头显接入时自动让位。
 /// 若场景里另外放置了 CaveStereoRig（离轴立体，接管同一开关），本组件自动不挂载/不生效。
 /// </summary>
 [DefaultExecutionOrder(300)]
@@ -24,6 +26,7 @@ public sealed class StereoSBS : MonoBehaviour
     private int originalMask;
     private float appliedIpd = -1f;
     private bool setup;
+    private bool flip180;            // 双目画面整体旋转 180°（眼镜光学倒像补偿）
     private bool caveRigTakesOver;   // 场景里放置了 CaveStereoRig 时，立体与 F2 开关都由它接管
 
     void OnEnable()
@@ -46,20 +49,34 @@ public sealed class StereoSBS : MonoBehaviour
     {
         Attach();
         SceneManager.sceneLoaded += (_, _) => Attach();
-        Debug.Log("[双目] SBS 组件就绪：F2 开关，[ ] 调瞳距（仅桌面模式生效）");
+        SceneManager.activeSceneChanged += (_, _) => Attach();
+        Debug.Log("[双目] SBS 组件就绪：F2 开关，[ ] 调瞳距，; 画面旋转180°（仅桌面模式生效）");
     }
 
+    // 挂到"当前活动场景"的相机；场景切换回调触发时旧场景实例还活着，
+    // 必须主动转移到新相机，否则换场景后双目失效
     static void Attach()
     {
-        if (FindFirstObjectByType<StereoSBS>() != null) return;
         if (FindFirstObjectByType<CaveStereoRig>() != null)
         {
             Debug.Log("[双目] 场景内已有 CaveStereoRig 接管立体切换（F2），SBS 组件不挂载");
             return;
         }
-        var origin = FindFirstObjectByType<XROrigin>();
+        var scene = SceneManager.GetActiveScene();
+        XROrigin origin = null;
+        foreach (var root in scene.GetRootGameObjects())
+        {
+            origin = root.GetComponentInChildren<XROrigin>(true);
+            if (origin != null) break;
+        }
         var target = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
         if (target == null) return;
+        var existing = FindFirstObjectByType<StereoSBS>();
+        if (existing != null)
+        {
+            if (existing.transform == target.transform) return;
+            Destroy(existing); // 残留在旧场景相机上，主动转移
+        }
         target.gameObject.AddComponent<StereoSBS>();
     }
 
@@ -88,6 +105,12 @@ public sealed class StereoSBS : MonoBehaviour
         {
             ipd = Mathf.Clamp(ipd + 0.002f, 0.05f, 0.08f);
             Debug.Log($"[双目] 瞳距 {ipd * 1000:F0} mm");
+        }
+        if (kb != null && kb.semicolonKey.wasPressedThisFrame)
+        {
+            flip180 = !flip180;
+            ApplyFlip();
+            Debug.Log("[双目] 画面" + (flip180 ? "已旋转 180°（眼镜倒像补偿开）" : "恢复正向"));
         }
         if (head == null || !head) setup = false;   // 转场后相机失效，重新绑
         if (stereoOn && !setup) Setup();
@@ -124,6 +147,7 @@ public sealed class StereoSBS : MonoBehaviour
         leftEye = MakeEye("LeftEye", new Rect(0f, 0f, 0.5f, 1f), -ipd / 2f);
         rightEye = MakeEye("RightEye", new Rect(0.5f, 0f, 0.5f, 1f), ipd / 2f);
         head.cullingMask = 0;   // 主相机只画背景(天空盒), 场景几何由两只眼睛画
+        ApplyFlip();
         setup = true;
         appliedIpd = ipd;
         Debug.Log($"[双目] SBS 已开启：左右眼各半屏, 瞳距 {ipd * 1000:F0}mm（真 VR 头显接入时会自动让位）");
@@ -154,6 +178,15 @@ public sealed class StereoSBS : MonoBehaviour
         go.transform.SetParent(head.transform, false);
         go.transform.localPosition = new Vector3(xLocal, 0, 0);
         return cam;
+    }
+
+    // 眼镜光学倒像/装反补偿：把每只眼睛的渲染绕视线轴整体转 180°
+    void ApplyFlip()
+    {
+        if (leftEye == null || rightEye == null) return;
+        var roll = flip180 ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity;
+        leftEye.transform.localRotation = roll;
+        rightEye.transform.localRotation = roll;
     }
 
     void Teardown()

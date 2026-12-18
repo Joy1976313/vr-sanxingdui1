@@ -39,7 +39,8 @@ public sealed class DebugSkipTool : MonoBehaviour
         new WarpPoint { label = "出口·青铜大门",    scene = "Prologue_Cave",   position = new Vector3(0f, -3.30f, 17.0f),         yaw = 0f },
         // —— 神庙大厅（Temple_XR）——
         new WarpPoint { label = "神树前",          scene = "Temple_XR",       position = new Vector3(0f, 0.15f, -5.5f),          yaw = 0f },
-        new WarpPoint { label = "太阳井·南轴步道",   scene = "Temple_XR",       position = new Vector3(0f, 1.20f, -12.0f),         yaw = 180f },
+        new WarpPoint { label = "太阳神庙·正门前",  scene = "Temple_XR",       position = new Vector3(0f, 1.15f, -8.5f),          yaw = 180f },
+        new WarpPoint { label = "太阳神庙·门内",    scene = "Temple_XR",       position = new Vector3(0f, 1.08f, -11.5f),         yaw = 180f },
         // —— 面具试炼（MaskTrial_L01）——
         new WarpPoint { label = "出生点·场地中央",   scene = "MaskTrial_L01",   position = new Vector3(0f, 0.05f, 0f),             yaw = 0f },
         new WarpPoint { label = "面具祭台",        scene = "MaskTrial_L01",   position = new Vector3(-24.0f, -1.55f, -1.4f),     yaw = 270f },
@@ -58,7 +59,7 @@ public sealed class DebugSkipTool : MonoBehaviour
         new WarpPoint { label = "末平台·返程点",    scene = "Sanxingdui_360",  position = new Vector3(38.00f, 19.41f, 8.14f),     yaw = 45f, platformIndex = 4 },
     };
 
-    private bool showPanel;
+    private static bool showPanel;   // static：跨场景保留面板开关状态
     private Vector2 sceneScroll;
 
     private static readonly (string label, string scene)[] Scenes =
@@ -72,10 +73,21 @@ public sealed class DebugSkipTool : MonoBehaviour
 
     internal static void Attach()
     {
-        if (FindFirstObjectByType<DebugSkipTool>() != null) return;
-        var origin = FindFirstObjectByType<XROrigin>();
+        var scene = SceneManager.GetActiveScene();
+        XROrigin origin = null;
+        foreach (var root in scene.GetRootGameObjects())
+        {
+            origin = root.GetComponentInChildren<XROrigin>(true);
+            if (origin != null) break;
+        }
         var target = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
         if (target == null) return;
+        var existing = FindFirstObjectByType<DebugSkipTool>();
+        if (existing != null)
+        {
+            if (existing.transform == target.transform) return;
+            Destroy(existing); // 残留在旧场景相机上，主动转移
+        }
         target.gameObject.AddComponent<DebugSkipTool>();
     }
 
@@ -84,6 +96,7 @@ public sealed class DebugSkipTool : MonoBehaviour
     {
         Attach();
         SceneManager.sceneLoaded += (_, _) => Attach();
+        SceneManager.activeSceneChanged += (_, _) => Attach();
         Debug.Log("[跳关] 调试面板就绪：F10 显隐（仅编辑器）");
     }
 

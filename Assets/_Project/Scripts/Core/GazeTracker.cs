@@ -442,14 +442,28 @@ public sealed class GazeTracker : MonoBehaviour
     {
         Attach();
         SceneManager.sceneLoaded += (_, _) => Attach();
+        SceneManager.activeSceneChanged += (_, _) => Attach();
     }
 
+    // 挂到"当前活动场景"的相机；场景切换回调触发时旧场景实例还活着，
+    // 必须主动转移到新相机，否则换场景后眼动接收失效
     internal static void Attach()
     {
-        if (FindFirstObjectByType<GazeTracker>() != null) return;
-        var origin = FindFirstObjectByType<XROrigin>();
+        var scene = SceneManager.GetActiveScene();
+        XROrigin origin = null;
+        foreach (var root in scene.GetRootGameObjects())
+        {
+            origin = root.GetComponentInChildren<XROrigin>(true);
+            if (origin != null) break;
+        }
         var target = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
         if (target == null) return;
+        var existing = FindFirstObjectByType<GazeTracker>();
+        if (existing != null)
+        {
+            if (existing.transform == target.transform) return;
+            Destroy(existing); // 残留在旧场景相机上，主动转移
+        }
         target.gameObject.AddComponent<GazeTracker>();
         Debug.Log("[眼动] GazeTracker 已挂载 " + target.name + "：等待 UDP 数据；F11 显隐落点标记");
     }
