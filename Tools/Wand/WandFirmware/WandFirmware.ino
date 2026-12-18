@@ -3,7 +3,9 @@
 // 硬件：BMI270(I2C 0x68) + 双轴摇杆(ADC) + 2×轻触 + 微动扳机
 // 输出：50Hz 一行 JSON → WiFi UDP → Unity WandLink（端口 9752）
 //
-// 依赖库：Arduino IDE 库管理器安装 "SparkFun BMI270 Arduino Library"
+// 依赖库：库管理器安装 "SparkFun BMI270 Arduino Library"（作者 SparkFun Electronics）。
+//         注意别装成别的 BMI270 库（类名不同会编译失败——报错里若提示 BMI270_SensorData
+//         就说明装了别的库）。没装该库也能编译：摇杆/按键照常发送，仅姿态(cal=0)不可用。
 // 烧录前修改下方 WIFI_SSID / WIFI_PASS / PC_IP 三处。
 //
 // 注意：摇杆按压开关(GPIO4)故意不读取——摇杆按压有硬件故障（胶带固定）。
@@ -14,12 +16,19 @@
 #include <WiFiUdp.h>
 #include <Wire.h>
 #include <math.h>
-#include <SparkFun_BMI270_Arduino_Library.h>
+
+#if __has_include(<SparkFun_BMI270_Arduino_Library.h>)
+  #define HAS_BMI270_LIB 1
+  #include <SparkFun_BMI270_Arduino_Library.h>
+#else
+  #define HAS_BMI270_LIB 0
+  #warning "未检测到 SparkFun BMI270 库：请在库管理器安装 'SparkFun BMI270 Arduino Library'（作者 SparkFun Electronics）。当前固件仍会发送摇杆/按键，仅姿态不可用。若你已装了别的 BMI270 库，把库名/作者告诉我来适配。"
+#endif
 
 // ====== 烧录前按你的环境修改这三处 ======
-const char* WIFI_SSID = "你的WiFi名称";
-const char* WIFI_PASS = "你的WiFi密码";
-IPAddress PC_IP(192, 168, 1, 100);   // 运行 Unity 的电脑局域网 IP（ipconfig 查看）
+const char* WIFI_SSID = "Tsinghua-Secure";
+const char* WIFI_PASS = "wly232010607294";
+IPAddress PC_IP(101, 5, 158, 182);   // 运行 Unity 的电脑局域网 IP（ipconfig 查看）
 // ========================================
 const uint16_t PC_PORT = 9752;       // Unity WandLink 监听端口（防火墙需放行 UDP 9752）
 
@@ -38,7 +47,9 @@ const bool  INVERT_GY = false;
 const bool  INVERT_GZ = false;
 
 WiFiUDP udp;
+#if HAS_BMI270_LIB
 SparkFun_BMI270_Arduino_Library bmi;
+#endif
 bool bmiOk = false;
 
 // —— 摇杆中心标定 ——
@@ -74,12 +85,14 @@ void setup() {
   Wire.begin(8, 9);                                  // SDA=GPIO8, SCL=GPIO9（沿用旧调试固件）
   Wire.setTimeOut(50);
 
+#if HAS_BMI270_LIB
   if (bmi.beginI2C() == BMI2_OK) {
     bmiOk = true;
     Serial.println("[BMI270] 初始化成功 (0x68)");
   } else {
     Serial.println("[BMI270] 初始化失败——检查接线/地址后重启（输入仍会照常发送）");
   }
+#endif
 
   // 摇杆中心标定：开机 1 秒内不要碰摇杆
   long sx = 0, sy = 0;
@@ -112,6 +125,7 @@ void loop() {
 
   // —— BMI270 读数 ——
   float ax = 0, ay = 0, az = 0, gx = 0, gy = 0, gz = 0;
+#if HAS_BMI270_LIB
   if (bmiOk) {
     bmi270SensorData d;
     bmi.getSensorData(&d);
@@ -122,6 +136,7 @@ void loop() {
     if (INVERT_GY) gy = -gy;
     if (INVERT_GZ) gz = -gz;
   }
+#endif
 
   // —— 静止 3 秒标定陀螺零偏（开机保持握稳） ——
   if (!calibrated) {
