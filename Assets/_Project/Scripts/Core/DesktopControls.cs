@@ -279,6 +279,14 @@ public sealed class DesktopControls : MonoBehaviour
             Debug.Log("[桌面控制] E：已佩戴纵目面具");
             return;
         }
+        var wellExit = hit.collider.GetComponentInParent<SolarWellExit>();
+        if (wellExit != null)
+        {
+            // 太阳井尽端门自带 PushGate，但传送/预加载全由 SolarWellExit.OpenAfterDrawing 驱动——
+            // 直接推门只会开门扇、永远不换场景。走正规开门流程（要求日晷拼完 + 金杖在手）。
+            wellExit.OpenAfterDrawing();
+            return;
+        }
         var gate = hit.collider.GetComponentInParent<PushGate>();
         if (gate != null)
         {
