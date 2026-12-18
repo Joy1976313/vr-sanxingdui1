@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEditor;
 
 /// <summary>
-/// Play 模式快捷键工具：
+/// Play 模式快捷键工具（仅调试模式生效，按 F1 进入调试）：
 /// - 按 F5：把玩家当前所处位置存为"该场景的偏好出生点"（写入 EditorPrefs，按场景名记录）
 /// - 按 F9：立即把玩家传送到该场景的偏好出生点（快速校准预览）
 /// 位置在停止 Play 后依然保留（编辑器级持久存储）。
@@ -18,7 +18,7 @@ public class SpawnPointTool : MonoBehaviour
     private void Update()
     {
         var kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null || !DebugMode.Enabled) return;   // 正式游玩不响应调试按键
         if (kb.f5Key.wasPressedThisFrame)
         {
             Vector3 p = transform.position;

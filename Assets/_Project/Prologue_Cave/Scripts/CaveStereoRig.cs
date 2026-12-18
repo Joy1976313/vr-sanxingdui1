@@ -16,7 +16,7 @@ using UnityEditor;
 /// and converge at `convergence` metres without introducing vertical parallax
 /// (the classic off-axis stereo projection).
 ///
-///   F7           : switch between stereo and normal single-camera view
+///   F2           : switch between stereo and normal single-camera view
 ///   stereoOn     : default state, also editable in the Inspector
 ///
 /// If a real XR device is active (OpenXR / Quest etc.) the rig stands down and
@@ -33,7 +33,7 @@ public class CaveStereoRig : MonoBehaviour
     [Range(0.02f, 0.10f)] public float ipd = 0.064f;
     [Tooltip("Distance at which the two eyes converge (metres).")]
     [Min(0.5f)] public float convergence = 6f;
-    public bool toggleWithF7 = true;
+    public bool toggleWithF2 = true;
     [Tooltip("Thin black seam between the two eyes, useful in a phone VR viewer.")]
     public bool divider = true;
 
@@ -215,13 +215,13 @@ public class CaveStereoRig : MonoBehaviour
 
     void HandleToggle()
     {
-        if (!toggleWithF7 || !Application.isPlaying) return;
+        if (!toggleWithF2 || !Application.isPlaying) return;
         bool pressed = false;
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
         Keyboard kb = Keyboard.current;
-        pressed = kb != null && kb.f7Key.wasPressedThisFrame;
+        pressed = kb != null && kb.f2Key.wasPressedThisFrame;
 #else
-        pressed = Input.GetKeyDown(KeyCode.F7);
+        pressed = Input.GetKeyDown(KeyCode.F2);
 #endif
         if (pressed)
         {

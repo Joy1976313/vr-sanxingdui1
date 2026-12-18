@@ -162,7 +162,7 @@ public sealed class GazeTracker : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current;
-        if (kb != null && kb.f11Key.wasPressedThisFrame)
+        if (kb != null && DebugMode.Enabled && kb.f11Key.wasPressedThisFrame)
         {
             showMarker = !showMarker;
             Debug.Log("[眼动] 落点标记 " + (showMarker ? "显示" : "隐藏") + "（F11 切换）");
@@ -210,7 +210,8 @@ public sealed class GazeTracker : MonoBehaviour
 
     void UpdateMarker()
     {
-        bool show = showMarker && HasDirection && hasDir && cam != null && !calibrating;
+        // 落点球是调试显示：正式游玩（DebugMode 关闭）不出现
+        bool show = DebugMode.Enabled && showMarker && HasDirection && hasDir && cam != null && !calibrating;
         if (show && marker == null) BuildMarker();
         if (marker != null && marker.activeSelf != show) marker.SetActive(show);
         if (!show || cam == null) return;
@@ -358,6 +359,12 @@ public sealed class GazeTracker : MonoBehaviour
     void OnGUI()
     {
         if (!showMarker) return;
+        if (!DebugMode.Enabled)
+        {
+            // 正式游玩只保留标定 UI（给佩戴者标定属于设备配置，不算调试信息）
+            if (calibrating) DrawCalibrationUI();
+            return;
+        }
         DrawStatus();
         if (calibrating) { DrawCalibrationUI(); return; }
         if (cam == null || !HasDirection || !hasDir) return;

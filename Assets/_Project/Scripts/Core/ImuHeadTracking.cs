@@ -12,7 +12,7 @@ using UnityEngine.XR;
 // ESP32-C5 + BMI270 串口头部追踪（单目眼镜屏桌面模式）。
 // 固件协议: "IMU,seq,t_us,sensor_ticks,ax,ay,az,gx,gy,gz,status" 115200 8N1，加速度 m/s^2，角速度 rad/s。
 // 姿态解算移植自 D:\vr_imu\Codes\read_imu.py（静止3秒标定零偏 + 加速度修正互补滤波，body→world 四元数）。
-// 使用方式：直接按 Play。F6 归中，F7 重新标定，F8 显隐面板，F9 暂停/恢复追踪。
+// 使用方式：直接按 Play。F6 归中，F7 重新标定，F8 显隐面板，F12 暂停/恢复追踪。
 [DefaultExecutionOrder(-100)]
 public sealed class ImuHeadTracking : MonoBehaviour
 {
@@ -262,7 +262,7 @@ public sealed class ImuHeadTracking : MonoBehaviour
                 recentered = false;
                 Debug.Log("[IMU头部追踪] 已请求重新标定：请把板子静止放好约 3 秒");
             }
-            if (kb.f8Key.wasPressedThisFrame) showOverlay = !showOverlay;
+            if (kb.f8Key.wasPressedThisFrame && DebugMode.Enabled) showOverlay = !showOverlay;
             if (kb.f12Key.wasPressedThisFrame)
             {
                 trackingEnabled = !trackingEnabled;
@@ -587,11 +587,11 @@ public sealed class ImuHeadTracking : MonoBehaviour
     // ---------- 悬浮状态面板 ----------
     void OnGUI()
     {
-        if (!showOverlay) return;
+        if (!showOverlay || !DebugMode.Enabled) return;   // 状态面板属于调试显示
         Snapshot s;
         lock (gate) s = snap;
         string line1, line2 = "", line3 = "F6 归中   F7 重新标定   F8 显隐面板   F12 暂停/恢复";
-        if (!trackingEnabled) line1 = "IMU 头部追踪：已暂停（F9 恢复，鼠标视角交还模拟器）";
+        if (!trackingEnabled) line1 = "IMU 头部追踪：已暂停（F12 恢复，鼠标视角交还模拟器）";
         else if (!s.connected) line1 = "IMU 头部追踪：未连接，正在扫描串口…";
         else if (!s.calibrated) line1 = $"IMU 头部追踪：{s.port} | {s.hz:F0} Hz | 标定中 {s.progress:P0}（保持板子静止）";
         else

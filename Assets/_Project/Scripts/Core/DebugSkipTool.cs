@@ -7,11 +7,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 调试跳关通道（仅编辑器 Play 模式）：F10 显隐面板。
+/// 调试跳关通道（仅编辑器 Play 模式）：按 F1 进入调试模式后，F10 显隐面板。
+/// 正式游玩（调试关闭）时本面板与 F10 均不生效。
 /// - 场景直载：序章 / 神庙大厅 / 面具试炼，绕过前置关卡
 /// - 关键点传送：视路起点 / L02 拼图 / L03 走廊 / L03 石像阵 / L03 出口（可在 Inspector 增改）
 /// - 状态重置：石像关机会与石像复位、全局任务进度清零、打印玩家当前坐标（便于补充传送点）
-/// 与既有快捷键的分工：F5/F9 出生点工具(SpawnPointTool)、F6-F8/F12 IMU、F11 眼动落点。
+/// 与既有快捷键的分工：F2 立体/单相机切换(StereoSBS/CaveStereoRig)、F5/F9 出生点工具(SpawnPointTool)、
+/// F6-F8/F12 IMU、F11 眼动落点。
 /// </summary>
 [DefaultExecutionOrder(-80)]
 public sealed class DebugSkipTool : MonoBehaviour
@@ -64,12 +66,12 @@ public sealed class DebugSkipTool : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current;
-        if (kb != null && kb.f10Key.wasPressedThisFrame) showPanel = !showPanel;
+        if (kb != null && DebugMode.Enabled && kb.f10Key.wasPressedThisFrame) showPanel = !showPanel;
     }
 
     private void OnGUI()
     {
-        if (!showPanel) return;
+        if (!showPanel || !DebugMode.Enabled) return;
         var rect = new Rect(12f, 96f, 330f, 430f);
         GUI.Box(rect, "调试跳关 (F10)");
         GUILayout.BeginArea(new Rect(rect.x + 8f, rect.y + 22f, rect.width - 16f, rect.height - 30f));

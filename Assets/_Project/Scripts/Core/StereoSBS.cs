@@ -9,7 +9,8 @@ using UnityEngine.XR;
 /// 双目视差（左右分屏 SBS）：自制 3D 眼镜屏用。主相机保持为"头部"（全屏渲染天空盒背景），
 /// 左右眼相机挂在头部相机下（±IPD/2），各渲染半屏场景、只清深度盖在背景上——
 /// 与 IMU 头追 / XR 模拟器 / 眼动追踪互不冲突，转场自动重建。
-/// F4 开关；[ ] 键实时调瞳距（影响立体纵深）。真 VR 头显接入时自动让位。
+/// F2 开关；[ ] 键实时调瞳距（影响立体纵深）。真 VR 头显接入时自动让位。
+/// 若场景里另外放置了 CaveStereoRig（离轴立体，接管同一开关），本组件自动不挂载/不生效。
 /// </summary>
 [DefaultExecutionOrder(300)]
 public sealed class StereoSBS : MonoBehaviour
@@ -23,9 +24,11 @@ public sealed class StereoSBS : MonoBehaviour
     private int originalMask;
     private float appliedIpd = -1f;
     private bool setup;
+    private bool caveRigTakesOver;   // 场景里放置了 CaveStereoRig 时，立体与 F2 开关都由它接管
 
     void OnEnable()
     {
+        caveRigTakesOver = FindFirstObjectByType<CaveStereoRig>() != null;
         BootstrapCheck();
         SceneManager.sceneLoaded += OnSceneLoaded;
         Application.onBeforeRender += OnBeforeRender;
@@ -43,12 +46,17 @@ public sealed class StereoSBS : MonoBehaviour
     {
         Attach();
         SceneManager.sceneLoaded += (_, _) => Attach();
-        Debug.Log("[双目] SBS 组件就绪：F4 开关，[ ] 调瞳距（仅桌面模式生效）");
+        Debug.Log("[双目] SBS 组件就绪：F2 开关，[ ] 调瞳距（仅桌面模式生效）");
     }
 
     static void Attach()
     {
         if (FindFirstObjectByType<StereoSBS>() != null) return;
+        if (FindFirstObjectByType<CaveStereoRig>() != null)
+        {
+            Debug.Log("[双目] 场景内已有 CaveStereoRig 接管立体切换（F2），SBS 组件不挂载");
+            return;
+        }
         var origin = FindFirstObjectByType<XROrigin>();
         var target = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
         if (target == null) return;
@@ -66,10 +74,10 @@ public sealed class StereoSBS : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current;
-        if (kb != null && kb.f4Key.wasPressedThisFrame)
+        if (kb != null && kb.f2Key.wasPressedThisFrame && !caveRigTakesOver)
         {
             stereoOn = !stereoOn;
-            Debug.Log("[双目] " + (stereoOn ? "开启左右分屏" : "关闭（恢复单屏）") + "（F4 切换）");
+            Debug.Log("[双目] " + (stereoOn ? "开启左右分屏" : "关闭（恢复单屏）") + "（F2 切换）");
         }
         if (kb != null && kb.leftBracketKey.wasPressedThisFrame)
         {
@@ -98,11 +106,16 @@ public sealed class StereoSBS : MonoBehaviour
         if (setup && (head == null || !head)) { setup = false; Setup(); }
     }
 
-    void OnSceneLoaded(Scene _1, LoadSceneMode _2) { setup = false; } // 新场景相机，LateUpdate 重新 Setup
+    void OnSceneLoaded(Scene _1, LoadSceneMode _2)
+    {
+        caveRigTakesOver = FindFirstObjectByType<CaveStereoRig>() != null;
+        setup = false; // 新场景相机，LateUpdate 重新 Setup
+    }
 
     void Setup()
     {
-        if (setup || XRSettings.isDeviceActive) return;
+        // 真头显接入让位；场景里放了 CaveStereoRig 也让位（同一 F2 开关的另一种立体实现）
+        if (setup || caveRigTakesOver || XRSettings.isDeviceActive) return;
         var origin = FindFirstObjectByType<XROrigin>();
         head = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
         if (head == null) return;
