@@ -36,6 +36,7 @@ public sealed class DesktopControls : MonoBehaviour
     GameObject savedSimRef;
     readonly System.Collections.Generic.List<(GameObject go, bool active)> savedControllerGOs = new();
     readonly System.Collections.Generic.List<(GameObject go, bool active)> savedCallouts = new();
+    readonly System.Collections.Generic.List<(Behaviour b, bool on)> savedCalloutBehaviours = new();
     readonly System.Collections.Generic.List<Behaviour> poseDrivers = new();
     readonly System.Collections.Generic.List<(Behaviour b, bool on)> savedPoseDrivers = new();
     MaskTrialDesktopMovement savedMtm;
@@ -79,6 +80,30 @@ public sealed class DesktopControls : MonoBehaviour
             PruneDuplicateEventSystems();
         }
 
+        // 序章出生点保护窗（5 秒）：期间若 rig 被其他系统拉离出生点则纠正；
+        // 玩家自己走动（F4 模式下 0.3 秒内有输入）时不干预
+        if (caveFixWindowEnd > 0f)
+        {
+            if (Time.realtimeSinceStartup >= caveFixWindowEnd)
+            {
+                caveFixWindowEnd = 0f;
+            }
+            else if (SceneManager.GetActiveScene().name == "Prologue_Cave" &&
+                     Time.unscaledTime - lastPlayerMove > 0.3f)
+            {
+                var originCaveFix = FindFirstObjectByType<XROrigin>();
+                if (originCaveFix != null)
+                {
+                    var rootCaveFix = originCaveFix.Origin.transform;
+                    if ((rootCaveFix.position - CaveSpawnPoint).sqrMagnitude > 0.0009f)
+                    {
+                        Debug.LogWarning($"[桌面控制] 序章出生点被移动到 {rootCaveFix.position:F2}，已拉回 {CaveSpawnPoint:F2}（若反复出现请把此日志发我）");
+                        rootCaveFix.position = CaveSpawnPoint;
+                    }
+                }
+            }
+        }
+
         var kb = Keyboard.current;
         if (kb == null) return;
         if (kb.f4Key.wasPressedThisFrame) SetActive(!Active);
@@ -113,16 +138,28 @@ public sealed class DesktopControls : MonoBehaviour
         }
     }
 
-    // 序章洞穴：玩家预制体默认落在世界原点（岩石凹槽内、入口地板标高之下），
-    // 开局是"卡在石头里往下坠"。场景加载后把出生位置修正到入口地板（台阶前）。
+    // 序章洞穴：玩家 rig 的默认出生位（世界原点）在岩石凹槽内、入口地板标高之下，
+    // 开局是"卡在石头里往下坠"。加载后无条件修正到入口地板（台阶前），
+    // 并开 5 秒保护窗：期间若有系统把 rig 拉回低处会立即纠正并记录（用于查明元凶）。
+    static readonly Vector3 CaveSpawnPoint = new Vector3(0f, 0.2f, 1.6f);
+    static float caveFixWindowEnd;
+    static float lastPlayerMove;
+
     static void FixCaveSpawn(Scene scene)
     {
         if (scene.name != "Prologue_Cave") return;
+        caveFixWindowEnd = Time.realtimeSinceStartup + 5f;
+        ApplyCaveSpawnFix(true);
+    }
+
+    static void ApplyCaveSpawnFix(bool logAlways)
+    {
         var origin = FindFirstObjectByType<XROrigin>();
         if (origin == null) return;
         var root = origin.Origin.transform;
-        if (root.position.sqrMagnitude < 0.25f)
-            root.position = new Vector3(0f, 0.2f, 1.6f);
+        if (logAlways)
+            Debug.Log($"[桌面控制] 序章出生修正: {root.position:F2} → {CaveSpawnPoint:F2}");
+        root.position = CaveSpawnPoint;
     }
 
     // 序章洞穴：出口青铜门是美术裸门（场景里只有 SceneTransition 和灯光脚本，没有任何
@@ -184,17 +221,24 @@ public sealed class DesktopControls : MonoBehaviour
             go.SetActive(false);
         }
 
-        // 2b) 手柄按键提示气泡（Affordance Callouts 挂在相机偏移一侧而非手柄物体上，
-        //     停用手柄不会带走它们，需要单独隐藏）
+        // 2b) 手柄按键提示气泡（VRTemplate 的 Affordance Callouts，挂在相机偏移一侧，
+        //     停用手柄不会带走它们）。注意只 SetActive 不够——CalloutGazeController 会在
+        //     气泡进入视野时用 UnityEvent 把它重新点亮，必须连驱动组件一起禁用。
         savedCallouts.Clear();
+        savedCalloutBehaviours.Clear();
         var originForCallouts = FindFirstObjectByType<XROrigin>(FindObjectsInactive.Include);
         if (originForCallouts != null)
         {
             foreach (var t in originForCallouts.GetComponentsInChildren<Transform>(true))
             {
-                if (!t.name.Contains("Affordance Callout")) continue;
+                if (!t.name.Contains("Callout")) continue;
                 savedCallouts.Add((t.gameObject, t.gameObject.activeSelf));
                 t.gameObject.SetActive(false);
+                foreach (var b in t.GetComponentsInChildren<Behaviour>(true))
+                {
+                    savedCalloutBehaviours.Add((b, b.enabled));
+                    b.enabled = false;
+                }
             }
         }
 
@@ -216,6 +260,9 @@ public sealed class DesktopControls : MonoBehaviour
         if (savedMtm != null) { savedMtmEnabled = savedMtm.enabled; savedMtm.enabled = false; }
 
         // 6) 光标锁定 + 视角基准
+        // 6a) 序章出生点再校正一次（曾有系统把 rig 挪回低处）
+        if (SceneManager.GetActiveScene().name == "Prologue_Cave")
+            ApplyCaveSpawnFix(true);
         savedCursorLock = Cursor.lockState;
         savedCursorVisible = Cursor.visible;
         Cursor.lockState = CursorLockMode.Locked;
@@ -232,10 +279,13 @@ public sealed class DesktopControls : MonoBehaviour
             if (go != null) go.SetActive(active);
         foreach (var (go, active) in savedCallouts)
             if (go != null) go.SetActive(active);
+        foreach (var (b, on) in savedCalloutBehaviours)
+            if (b != null) b.enabled = on;
         foreach (var (b, on) in savedPoseDrivers)
             if (b != null) b.enabled = on;
         savedControllerGOs.Clear();
         savedCallouts.Clear();
+        savedCalloutBehaviours.Clear();
         savedPoseDrivers.Clear();
         poseDrivers.Clear();
         if (savedGravity != null) savedGravity.enabled = savedGravityEnabled;
@@ -253,6 +303,7 @@ public sealed class DesktopControls : MonoBehaviour
         if (savedSimRef == null) savedSimActive = false;
         savedControllerGOs.RemoveAll(e => e.go == null);
         savedCallouts.RemoveAll(e => e.go == null);
+        savedCalloutBehaviours.RemoveAll(e => e.b == null);
         savedPoseDrivers.RemoveAll(e => e.b == null);
         poseDrivers.RemoveAll(b => b == null);
         if (savedMtm == null) savedMtmEnabled = false;
@@ -335,6 +386,7 @@ public sealed class DesktopControls : MonoBehaviour
         if (kb.aKey.isPressed) wasd.x -= 1f;
         if (kb.dKey.isPressed) wasd.x += 1f;
         wasd += WandLink.MoveInput;                       // 自制手柄摇杆（模拟量，与 WASD 叠加）
+        if (wasd != Vector2.zero) lastPlayerMove = Time.unscaledTime;   // 玩家在主动走动
 
         float speed = WalkSpeed * ((kb.leftShiftKey.isPressed || WandLink.Sprint) ? SprintMultiplier : 1f);
         var cam = origin.Camera.transform;
