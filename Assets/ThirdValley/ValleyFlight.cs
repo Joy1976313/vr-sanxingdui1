@@ -82,7 +82,7 @@ public sealed class ValleyFlight : MonoBehaviour
 
     void Update()
     {
-        bool pressed = Keyboard.current?.spaceKey.isPressed == true || RightPrimaryPressed();
+        bool pressed = Keyboard.current?.spaceKey.isPressed == true || WandLink.JumpPressed || RightPrimaryPressed();
         bool beginFlight = pressed && !flyWasHeld;
         flyWasHeld = pressed;
         if (airborne || !player) return;

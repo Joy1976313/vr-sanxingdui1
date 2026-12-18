@@ -334,16 +334,18 @@ public sealed class DesktopControls : MonoBehaviour
         if (kb.sKey.isPressed) wasd.y -= 1f;
         if (kb.aKey.isPressed) wasd.x -= 1f;
         if (kb.dKey.isPressed) wasd.x += 1f;
+        wasd += WandLink.MoveInput;                       // 自制手柄摇杆（模拟量，与 WASD 叠加）
 
-        float speed = WalkSpeed * (kb.leftShiftKey.isPressed ? SprintMultiplier : 1f);
+        float speed = WalkSpeed * ((kb.leftShiftKey.isPressed || WandLink.Sprint) ? SprintMultiplier : 1f);
         var cam = origin.Camera.transform;
         Vector3 fwd = cam.forward; fwd.y = 0f;
         if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
         fwd.Normalize();
         Vector3 right = cam.right; right.y = 0f; right.Normalize();
         Vector3 move = (fwd * wasd.y + right * wasd.x);
-        if (move.sqrMagnitude > 1f) move.Normalize();
-        move *= speed * Time.deltaTime;
+        float mag = move.magnitude;
+        if (mag > 1f) { move.Normalize(); mag = 1f; }
+        move *= speed * Mathf.Clamp01(mag) * Time.deltaTime;   // 摇杆轻推=慢走，推满=全速
 
         var cc = rootT.GetComponent<CharacterController>();
         if (cc != null && cc.enabled)
@@ -351,8 +353,8 @@ public sealed class DesktopControls : MonoBehaviour
             // 垂直方向由本组件负责（GravityProvider 已暂停）：落地吸附 + 空格跳跃
             if (cc.isGrounded && verticalVelocity < 0f) verticalVelocity = -1.5f;
             verticalVelocity += GravityAcceleration * Time.deltaTime;
-            if (kb.spaceKey.wasPressedThisFrame && cc.isGrounded &&
-                FindFirstObjectByType<ValleyFlight>() == null)   // 第三山谷：空格留给神鸟飞行
+            if ((kb.spaceKey.wasPressedThisFrame || WandLink.JumpPressed) && cc.isGrounded &&
+                FindFirstObjectByType<ValleyFlight>() == null)   // 第三山谷：跳跃键留给神鸟飞行
             {
                 verticalVelocity = JumpSpeed;
                 Debug.Log("[桌面控制] 空格：跳跃");
@@ -367,11 +369,13 @@ public sealed class DesktopControls : MonoBehaviour
 
     void HandleGrab(Keyboard kb)
     {
-        if (!kb.eKey.wasPressedThisFrame) return;
+        if (!kb.eKey.wasPressedThisFrame && !WandLink.EPressed) return;   // 键盘 E 或手柄扳机
         var origin = FindFirstObjectByType<XROrigin>();
         if (origin == null || origin.Camera == null) return;
         var cam = origin.Camera.transform;
-        if (!Physics.Raycast(cam.position, cam.forward, out var hit, GrabRange,
+        // 手柄在线时射线走 BMI270 指向（"枝头指向"），否则沿视线
+        var aimDir = WandLink.AimValid ? WandLink.AimDirection : cam.forward;
+        if (!Physics.Raycast(cam.position, aimDir, out var hit, GrabRange,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             return;
 

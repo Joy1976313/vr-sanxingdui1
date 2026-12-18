@@ -56,7 +56,7 @@ public sealed class DebugModeController : MonoBehaviour
     void OnGUI()
     {
         if (!DebugMode.Enabled) return;
-        var area = new Rect(Screen.width - 392f, Screen.height - 276f, 380f, 262f);
+        var area = new Rect(Screen.width - 392f, Screen.height - 298f, 380f, 284f);
         GUI.color = new Color(0f, 0f, 0f, 0.65f);
         GUI.DrawTexture(area, Texture2D.whiteTexture);
         GUI.color = Color.white;
@@ -67,6 +67,8 @@ public sealed class DebugModeController : MonoBehaviour
             " ;  双目画面旋转 180°（倒像补偿）",
             "F4  桌面键鼠模式开关（见下）",
             "    WASD 移动 / 左Shift 冲刺 / 空格 跳跃 / E 抓取·推门",
+            "手柄: 摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃",
+            "    (自动识别 UDP 9752；侧键2长按=手柄指向归中)",
             "F3  眼动标定（再按取消）",
             "F5  存当前位置为出生点   F9  传送到出生点",
             "F6  IMU 视角归中         F7  IMU 重新标定",
@@ -76,6 +78,6 @@ public sealed class DebugModeController : MonoBehaviour
         for (int i = 0; i < lines.Length; i++)
             GUI.Label(new Rect(area.x + 12f, area.y + 34f + i * 21f, area.width - 24f, 21f), lines[i]);
         GUI.Label(new Rect(area.x + 12f, area.y + area.height - 30f, area.width - 24f, 26f),
-                  "<i>调试关闭 = 正式游玩画面；F4 桌面键鼠不受此限</i>");
+                  "<i>调试关闭 = 正式游玩画面；F4/F4键鼠、手柄不受此限</i>");
     }
 }

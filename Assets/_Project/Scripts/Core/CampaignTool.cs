@@ -100,7 +100,7 @@ public sealed class CampaignTool : MonoBehaviour
     {
         var camera = Camera.main;
         var keyboard = Keyboard.current;
-        bool pickupHeld = keyboard?.eKey.isPressed == true;
+        bool pickupHeld = keyboard?.eKey.isPressed == true || WandLink.EHeld;   // 手柄扳机 = E 等效
         if (!pickupHeld) pickupArmed = true;
         if (pickupHeld && pickupArmed)
         {
@@ -135,7 +135,8 @@ public sealed class CampaignTool : MonoBehaviour
         Vector3 aim = transform.up;
         if (carriedBy)
         {
-            aim = carriedBy.transform.forward;
+            // 手柄在线时金杖指向跟随 BMI270（"枝头指向"），否则沿视线
+            aim = WandLink.AimValid ? WandLink.AimDirection : carriedBy.transform.forward;
             origin = carriedBy.transform.position + aim*.15f;
         }
         var ray = new Ray(origin,aim);
