@@ -7,6 +7,7 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
+using Unity.VRTemplate;
 
 /// <summary>
 /// 桌面键鼠模式（F4 切换，正式游玩与调试模式都可用）。每次 Play 默认关闭。
@@ -59,15 +60,15 @@ public sealed class DesktopControls : MonoBehaviour
         SceneManager.sceneLoaded += (scene, _) =>
         {
             FixCaveSpawn(scene);
-            SetupCaveExitDoor(scene);
             if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver();
         };
         SceneManager.activeSceneChanged += (_, to) =>
         {
             FixCaveSpawn(to);
-            SetupCaveExitDoor(to);
             if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver();
         };
+        // 首个场景（Play 启动场景）的 sceneLoaded 事件发生在本组件订阅之前——启动时补一次
+        FixCaveSpawn(SceneManager.GetActiveScene());
     }
 
     void Update()
@@ -141,7 +142,7 @@ public sealed class DesktopControls : MonoBehaviour
     // 序章洞穴：玩家 rig 的默认出生位（世界原点）在岩石凹槽内、入口地板标高之下，
     // 开局是"卡在石头里往下坠"。加载后无条件修正到入口地板（台阶前），
     // 并开 5 秒保护窗：期间若有系统把 rig 拉回低处会立即纠正并记录（用于查明元凶）。
-    static readonly Vector3 CaveSpawnPoint = new Vector3(0f, 0.2f, 1.6f);
+    static readonly Vector3 CaveSpawnPoint = new Vector3(0f, 0f, 1.6f);   // 入口地板顶面 Y=0，站立时重力正好落在这里
     static float caveFixWindowEnd;
     static float lastPlayerMove;
 
@@ -162,32 +163,8 @@ public sealed class DesktopControls : MonoBehaviour
         root.position = CaveSpawnPoint;
     }
 
-    // 序章洞穴：出口青铜门是美术裸门（场景里只有 SceneTransition 和灯光脚本，没有任何
-    // 开门逻辑，门后才是传送触发区）。运行时补上 PushGate + 可交互门面：
-    // 桌面模式对门按 E 自动推开，普通模式抓着门扇推拉（与 SolarWellExit 同款接线）。
-    static void SetupCaveExitDoor(Scene scene)
-    {
-        if (scene.name != "Prologue_Cave") return;
-        var left = GameObject.Find("Left bronze door hinge");
-        var right = GameObject.Find("Right bronze door hinge");
-        if (left == null || right == null) return;
-        if (left.GetComponentInParent<PushGate>() != null) return;   // 已补过
-        var gateGO = left.transform.parent != null ? left.transform.parent.gameObject : left;
-        var gate = gateGO.AddComponent<PushGate>();
-        gate.leftHinge = left.transform;
-        gate.rightHinge = right.transform;
-        gate.SetHeavyDoorTravel(86f);
-        var interaction = new GameObject("Cave door interaction");
-        interaction.transform.SetParent(gateGO.transform, false);
-        var interactable = interaction.AddComponent<XRSimpleInteractable>();
-        var leftCol = left.GetComponent<Collider>();
-        var rightCol = right.GetComponent<Collider>();
-        if (leftCol != null) interactable.colliders.Add(leftCol);
-        if (rightCol != null) interactable.colliders.Add(rightCol);
-        interactable.selectEntered.AddListener(args => gate.Begin(args));
-        interactable.selectExited.AddListener(args => gate.End(args));
-        Debug.Log("[桌面控制] 序章出口青铜门已补挂 PushGate（E 推开 / 抓住门扇推拉）");
-    }
+    // 序章洞穴：出口青铜门是物理铰链门（刚体 + HingeJoint + XRGrabInteractable），
+    // 无需补挂任何组件：普通模式抓着门扇甩开，桌面模式 E 施加冲量推开（见 HandleGrab）。
 
     void SetActive(bool on)
     {
@@ -240,6 +217,19 @@ public sealed class DesktopControls : MonoBehaviour
                     b.enabled = false;
                 }
             }
+        }
+
+        // 2c) VRTemplate 的气泡驱动器（CalloutGazeController 监视视线、进入视野就重新点亮
+        //     气泡，且不在气泡子树下）——全局停用，恢复时再启用
+        foreach (var c in FindObjectsByType<CalloutGazeController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            savedCalloutBehaviours.Add((c, c.enabled));
+            c.enabled = false;
+        }
+        foreach (var c in FindObjectsByType<Callout>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            savedCalloutBehaviours.Add((c, c.enabled));
+            c.enabled = false;
         }
 
         // 3) 相机上的 TrackedPoseDriver 停用（视角改由本组件驱动）
@@ -444,6 +434,17 @@ public sealed class DesktopControls : MonoBehaviour
             // 太阳井尽端门自带 PushGate，但传送/预加载全由 SolarWellExit.OpenAfterDrawing 驱动——
             // 直接推门只会开门扇、永远不换场景。走正规开门流程（要求日晷拼完 + 金杖在手）。
             wellExit.OpenAfterDrawing();
+            return;
+        }
+        // 物理铰链门（序章出口：刚体 + HingeJoint + 可抓取门扇）——E 顺着手势施加冲量推门，
+        // 与门体自身的物理/抓取系统配合；PushGate 的运动学转角会和刚体打架，不适用于这类门
+        var leafRb = hit.collider.GetComponentInParent<Rigidbody>();
+        if (leafRb != null && hit.collider.GetComponentInParent<HingeJoint>() != null)
+        {
+            var push = new Vector3(aimDir.x, 0f, aimDir.z);
+            if (push.sqrMagnitude < 1e-4f) push = Vector3.forward;
+            leafRb.AddForceAtPosition(push.normalized * 5f, hit.point, ForceMode.VelocityChange);
+            Debug.Log("[桌面控制] E：推开门 " + hit.collider.name);
             return;
         }
         var gate = hit.collider.GetComponentInParent<PushGate>();
