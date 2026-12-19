@@ -34,6 +34,7 @@ public sealed class BronzeGaze : MonoBehaviour
         if(statues.Length!=3){Debug.LogError("Missing gallery bronzes");return;}
         statueRenderers=new Renderer[3][];statueGlowing=new bool[3];
         pillars=new GameObject[3];glyphs=new GameObject[3];spots=new Vector3[3];
+        platformCenter=(statues[0].position+statues[1].position+statues[2].position)/3f;
         for(int i=0;i<3;i++){
             statueRenderers[i]=statues[i].GetComponentsInChildren<Renderer>();
             var rs=statueRenderers[i];
@@ -46,11 +47,8 @@ public sealed class BronzeGaze : MonoBehaviour
             pillars[i]=Column(marks[i].position+Vector3.up*.55f,.06f,1.1f,new Color(1f,.62f,.16f));
             pillars[i].name="纵目引光柱 "+(i+1);
             pillars[i].SetActive(false);
-            // 地面符印：贴着铜像脚下的台面（沿大厅中轴方向拉出 2.4m）
-            var spot=new Vector3(statues[i].position.x,
-                statues[i].position.y+.04f,
-                statues[i].position.z+(statues[i].position.z>=0?-2.4f:2.4f));
-            spots[i]=spot;
+            // 地面符印：放在环绕台座的步行道上（玩家到不了台座顶，符印必须落在步行道）
+            spots[i]=FindWalkwaySpot(statues[i]);
             glyphs[i]=Disc(spot,.5f,new Color(1f,.62f,.16f));
             glyphs[i].name="纵目符印 "+(i+1);
         }
@@ -67,6 +65,25 @@ public sealed class BronzeGaze : MonoBehaviour
         beam.material=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
         beam.material.color=new Color(1f,.62f,.16f);
         beam.enabled=false;
+    }
+
+    Vector3 platformCenter;
+
+    // 符印落位：从铜像沿"远离台座中心"方向逐档试探，用下落射线找"比台座顶低"的环形步行道
+    Vector3 FindWalkwaySpot(Transform statue)
+    {
+        var outDir=statue.position-platformCenter;outDir.y=0;
+        outDir=outDir.sqrMagnitude<1e-4f?Vector3.forward:outDir.normalized;
+        for(float d=1.4f;d<=4.6f;d+=0.6f){
+            var xz=statue.position+outDir*d;
+            if(Physics.Raycast(new Vector3(xz.x,statue.position.y+1.2f,xz.z),Vector3.down,
+                out var hit,6f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            {
+                if(hit.point.y<statue.position.y-.12f)          // 比台座顶低 → 环形步行道
+                    return new Vector3(xz.x,hit.point.y+.04f,xz.z);
+            }
+        }
+        return new Vector3(statue.position.x,statue.position.y+.04f,statue.position.z);   // 兜底：台座顶
     }
 
     // 发光圆盘/光柱（基本几何体，无新模型）：符印、引光柱共用
@@ -138,9 +155,17 @@ public sealed class BronzeGaze : MonoBehaviour
         if(!eye||!seal||Solved)return;
         var p=eye.transform.position;
         bool ready=mask&&mask.IsEquipped&&route&&route.Completed;
-        lamp.enabled=ready&&p.x>20&&p.x<46;
-        if(!lamp.enabled){focus=0;return;}
-        if(!intro){intro=true;Hint("纵目 · 三印共鸣\n站上地面符印，凝视铜像一秒，逐一唤醒。",4);}
+        lamp.enabled=ready&&p.x>18&&p.x<50;
+        if(!lamp.enabled){
+            focus=0;beam.enabled=false;
+            // 跳关/直达会跳过石路标记——在展廊区间给一条未就绪提示，避免"看着没反应"的静默
+            if(!ready&&p.x>18&&p.x<50&&Time.time>nextHint)
+                Hint(!mask||!mask.IsEquipped
+                    ?"先戴上纵目面具、走完石板路——三印才会苏醒"
+                    :"先走完石板路——三印才会苏醒",3);
+            return;
+        }
+        if(!intro){intro=true;Hint("纵目 · 三印共鸣\n站上步行道的符印，凝视铜像一秒，逐一唤醒。",4);}
         // 引光柱只标记当前目标
         for(int i=0;i<3;i++)
             if(pillars[i]!=null)pillars[i].SetActive(i==count);
@@ -173,13 +198,13 @@ public sealed class BronzeGaze : MonoBehaviour
         else Hint($"铜像已唤醒 · {count}/3\n寻找下一束金光。",1.4f);
     }
 
-    // 调试模式：凝视落点十字（眼动追踪在线时会跟着真实视线走，不再固定屏幕中心）
+    // 凝视落点十字：三印期间的瞄准辅助（眼动在线时跟随真实视线落点，离线=视野中心）
     void OnGUI(){
-        if(!DebugMode.Enabled||Solved)return;
+        if(Solved)return;
         var eye=Camera.main;
         if(eye==null||seal==null)return;
         if(!(mask&&mask.IsEquipped&&route&&route.Completed))return;
-        if(eye.transform.position.x<20||eye.transform.position.x>46)return;
+        if(eye.transform.position.x<18||eye.transform.position.x>50)return;
         var gt=GazeTracker.Instance;
         var vp=gt!=null?gt.GazeViewport:new Vector2(.5f,.5f);
         var sp=eye.ViewportToScreenPoint(new Vector3(vp.x,vp.y,1f));
