@@ -360,7 +360,7 @@ public sealed class WandLink : MonoBehaviour
         if (ctrl && kb.f6Key.wasPressedThisFrame && AimValid)
             RecenterAim();                                  // Ctrl+F6 指向归中（键盘版侧键2长按）
         if (ctrl && kb.f7Key.wasPressedThisFrame)
-            WandAimCalibrate();                             // Ctrl+F7 指向两点标定
+            WandAimCalibrate(kb.shiftKey.isPressed);        // Ctrl+F7 对准前方 / Ctrl+Shift+F7 重标杖轴
 
         // 第二步前的竖直采样：固件世界系 roll/pitch 已对准重力，q⁻¹·up 即杖轴在传感器系的方向
         if (wandCalibStage == 1 && aimHas && AimValid)
@@ -383,8 +383,9 @@ public sealed class WandLink : MonoBehaviour
         }
     }
 
-    // 两步标定入口：stage0→1 开始竖直采样；stage2→0 对准前方完成
-    void WandAimCalibrate()
+    // 指向标定入口：fullRecalib=false 且杖轴已标定 → 一步对准前方（日常）；
+    // fullRecalib=true 或杖轴未标定 → 两步：竖举解杖轴 → 对准前方（仅在传感器重新安装后需要）
+    void WandAimCalibrate(bool fullRecalib)
     {
         if (!AimValid)
         {
@@ -393,6 +394,14 @@ public sealed class WandLink : MonoBehaviour
         }
         var cam = Camera.main;
         if (cam == null) return;
+
+        if (!fullRecalib && WandShaftValid && wandCalibStage == 0)
+        {
+            recenterOffset = Quaternion.FromToRotation(aimQuat * WandShaftAxis, cam.transform.forward);
+            StartCoroutine(CampaignReturn.Show("指向已对准正前方（日常归中用侧键2长按或 Ctrl+F6）", 3f));
+            Debug.Log("[手柄] 指向已对准相机前方（杖轴沿用上次标定）");
+            return;
+        }
 
         if (wandCalibStage == 0)
         {
