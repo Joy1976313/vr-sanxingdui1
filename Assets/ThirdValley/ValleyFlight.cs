@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using UnityEngine;
@@ -17,7 +16,17 @@ public sealed class ValleyFlight : MonoBehaviour
     [SerializeField] Vector3[] landings;
     [SerializeField] Collider arrivalFloor;
     [SerializeField] Text instructions;
+    private const float HorizontalSpeed = 6f;
+    private const float VerticalSpeed = 3.2f;
+    private const float TakeoffTime = .36f;
+    private const float PlatformReach = 4f;
+
     bool flyWasHeld;
+    bool[] locomotionState;
+    float launchTime;
+    float flightCeiling;
+    float recoveryHeight;
+    Vector3 groundedCheckpoint;
     LocomotionProvider[] locomotion;
     Font font;
     int platform;
@@ -28,7 +37,13 @@ public sealed class ValleyFlight : MonoBehaviour
     public int CurrentPlatform => platform;
 
     /// <summary>调试跳关用：把飞行进度直接设到第 index 座圆台（配合 DebugSkipTool 传送圆台点位）。</summary>
-    public void DebugSetPlatform(int index) => platform = Mathf.Clamp(index, 0, Mathf.Max(0, landings.Length - 1));
+    public void DebugSetPlatform(int index)
+    {
+        StopFlying();
+        platform = Mathf.Clamp(index, 0, landings.Length - 1);
+        groundedCheckpoint = landings[platform] + Vector3.up * .08f;
+        UpdateInstructions();
+    }
     public bool IsFlying => airborne;
     public Vector3 Landing(int index) => landings[index];
 
@@ -73,6 +88,16 @@ public sealed class ValleyFlight : MonoBehaviour
         if(font) instructions.font = font;
         bird = CampaignTool.AddTo(GameObject.Find("神鸟 · 底部石台"),false);
         PlaceAtEntrance();
+        groundedCheckpoint = player.position;
+        flightCeiling = landings[0].y;
+        recoveryHeight = landings[0].y;
+        foreach (var landing in landings)
+        {
+            flightCeiling = Mathf.Max(flightCeiling, landing.y);
+            recoveryHeight = Mathf.Min(recoveryHeight, landing.y);
+        }
+        flightCeiling += 12f;
+        recoveryHeight -= 6f;
         if (bird)
         {
             // Keep XR pickup colliders usable without letting them push the player off the entrance.
@@ -80,7 +105,7 @@ public sealed class ValleyFlight : MonoBehaviour
                 Physics.IgnoreCollision(body, pickup);
         }
         UpdateInstructions();
-        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n抓起石板上的神鸟（桌面 E），再按空格或右手柄 A 起飞。", 4.4f));
+        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n抓起神鸟后按侧键2 / 空格起飞。松开摇杆可悬停，降到终点石台后再按起飞键归还。", 4.4f));
     }
 
     private void PlaceAtEntrance()
@@ -108,94 +133,140 @@ public sealed class ValleyFlight : MonoBehaviour
 
     void Update()
     {
-        bool pressed = Keyboard.current?.spaceKey.isPressed == true || WandLink.JumpPressed || RightPrimaryPressed();
-        bool beginFlight = pressed && !flyWasHeld;
-        flyWasHeld = pressed;
-        if (airborne || !player) return;
-        UpdateInstructions();
-        if (player.position.y < landings[platform].y - 4)
+        var keyboard = Keyboard.current;
+        var gamepad = Gamepad.current;
+        var right = GetRightController();
+        bool flyHeld = keyboard?.spaceKey.isPressed == true ||
+            right?.TryGetChildControl<ButtonControl>("primaryButton")?.isPressed == true ||
+            gamepad?.buttonSouth.isPressed == true;
+        bool flyPressed = (flyHeld && !flyWasHeld) || WandLink.JumpPressed;
+        flyWasHeld = flyHeld;
+
+        if (player.position.y < recoveryHeight)
         {
-            MoveSafely(landings[platform] + Vector3.up * .08f);
+            StopFlying();
+            MoveSafely(groundedCheckpoint);
+            UpdateInstructions();
             return;
         }
-        if (!bird || !bird.InHand) return;
-        if (beginFlight && platform == landings.Length - 1 &&
-            Vector3.Distance(player.position, landings[platform]) <= 4f)
-            CampaignReturn.Begin(CampaignReturn.Artifact.Bird);
-        else if (beginFlight) TryFly();
 
+        if (airborne)
+        {
+            if (!bird || !bird.InHand)
+            {
+                StopFlying();
+                MoveSafely(groundedCheckpoint);
+                UpdateInstructions();
+                return;
+            }
+            MoveInAir(keyboard, gamepad, right);
+            return;
+        }
+
+        if (body.isGrounded)
+            RememberLanding();
+
+        if (flyPressed && bird && bird.InHand)
+        {
+            if (body.isGrounded && IsNearPlatform(landings.Length - 1))
+                CampaignReturn.Begin(CampaignReturn.Artifact.Bird);
+            else
+                TryFly();
+        }
+        UpdateInstructions();
     }
 
-    static bool RightPrimaryPressed()
+    private static XRController GetRightController()
     {
         foreach (var device in InputSystem.devices)
-        {
-            if (!(device is XRController)) continue;
-            var button = device.TryGetChildControl<ButtonControl>("primaryButton");
-            if (button?.isPressed != true) continue;
-            foreach (var usage in device.usages)
-                if (usage == CommonUsages.RightHand) return true;
-        }
-        return false;
+            if (device is XRController controller)
+                foreach (var usage in device.usages)
+                    if (usage == CommonUsages.RightHand) return controller;
+        return null;
     }
 
     public bool TryFly()
     {
-        if (!bird || !bird.InHand || airborne || platform >= landings.Length - 1 ||
-            Vector3.Distance(player.position, landings[platform]) > 4f) return false;
-        StartCoroutine(Fly());
+        if (!bird || !bird.InHand || airborne || !body.isGrounded) return false;
+        groundedCheckpoint = player.position;
+        airborne = true;
+        launchTime = TakeoffTime;
+        locomotionState = new bool[locomotion.Length];
+        for (int i = 0; i < locomotion.Length; i++)
+        {
+            locomotionState[i] = locomotion[i].enabled;
+            locomotion[i].enabled = false;
+        }
+        UpdateInstructions();
         return true;
     }
 
-    IEnumerator Fly()
+    private void MoveInAir(Keyboard keyboard, Gamepad gamepad, XRController right)
     {
-        airborne = true;
-        UpdateInstructions();
-        var enabled = new bool[locomotion.Length];
-        for (int i = 0; i < locomotion.Length; i++)
+        Vector2 move = WandLink.MoveInput;
+        if (gamepad != null) move += gamepad.leftStick.ReadValue();
+        if (right != null)
+            move += right.TryGetChildControl<Vector2Control>("primary2DAxis")?.ReadValue() ?? Vector2.zero;
+        if (keyboard != null)
         {
-            enabled[i] = locomotion[i].enabled;
-            locomotion[i].enabled = false;
+            move.x += (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
+            move.y += (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
         }
+        move = Vector2.ClampMagnitude(move, 1f);
 
-        Vector3 start = player.position;
-        Vector3 end = landings[platform + 1] + Vector3.up * .08f;
-        float duration = Mathf.Clamp(Vector3.Distance(start, end) / 6f, 2.4f, 5.4f);
-        bool reached = true;
-        for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+        bool ascend = WandLink.EHeld || keyboard?.qKey.isPressed == true ||
+            gamepad?.rightTrigger.isPressed == true ||
+            right?.TryGetChildControl<ButtonControl>("triggerPressed")?.isPressed == true;
+        bool descend = WandLink.FHeld || keyboard?.fKey.isPressed == true ||
+            gamepad?.leftTrigger.isPressed == true ||
+            right?.TryGetChildControl<ButtonControl>("gripPressed")?.isPressed == true;
+
+        var eye = Camera.main;
+        Vector3 forward = Vector3.ProjectOnPlane(eye ? eye.transform.forward : player.forward, Vector3.up);
+        if (forward.sqrMagnitude < .001f) forward = Vector3.ProjectOnPlane(player.forward, Vector3.up);
+        forward.Normalize();
+        Vector3 side = Vector3.Cross(Vector3.up, forward);
+        Vector3 velocity = (side * move.x + forward * move.y) * HorizontalSpeed;
+        velocity.y = launchTime > 0f ? VerticalSpeed :
+            ((ascend ? 1f : 0f) - (descend ? 1f : 0f)) * VerticalSpeed;
+        launchTime -= Time.deltaTime;
+
+        Vector3 displacement = velocity * Time.deltaTime;
+        if (displacement.y > 0f)
+            displacement.y = Mathf.Min(displacement.y, Mathf.Max(0f, flightCeiling - player.position.y));
+        var collision = body.Move(displacement);
+        if (displacement.y < 0f && (collision & CollisionFlags.Below) != 0)
         {
-            float t = Mathf.SmoothStep(0, 1, elapsed / duration);
-            if (!AdvanceFlight(Arc(start, end, t)))
-            {
-                reached = false;
-                break;
-            }
-            yield return null;
+            StopFlying();
+            RememberLanding();
+            UpdateInstructions();
         }
-        reached = reached && AdvanceFlight(end);
-        if (reached)
-            body.Move(Vector3.down * .45f);
-        else
-        {
-            Debug.LogWarning($"Flight blocked between platforms {platform + 1} and {platform + 2} at {player.position:F3}.", this);
-            MoveSafely(start);
-            StartCoroutine(CampaignReturn.Show("飞行路线受阻，已回到起飞台。", 2.5f));
-        }
-        for (int i = 0; i < locomotion.Length; i++)
-            locomotion[i].enabled = enabled[i];
-        if (reached) platform++;
+    }
+
+    private void StopFlying()
+    {
+        if (!airborne) return;
         airborne = false;
-        UpdateInstructions();
+        for (int i = 0; i < locomotion.Length; i++)
+            if (locomotion[i]) locomotion[i].enabled = locomotionState[i];
     }
 
-    private bool AdvanceFlight(Vector3 target)
+    private bool IsNearPlatform(int index)
     {
-        body.Move(target - player.position);
-        return (player.position - target).sqrMagnitude <= .12f * .12f;
+        Vector3 offset = player.position - landings[index];
+        return Mathf.Abs(offset.y) <= 1.2f && Vector3.ProjectOnPlane(offset, Vector3.up).sqrMagnitude <= PlatformReach * PlatformReach;
     }
 
-    public static Vector3 Arc(Vector3 start, Vector3 end, float t) =>
-        Vector3.Lerp(start, end, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 3.7f);
+    private void RememberLanding()
+    {
+        for (int i = 0; i < landings.Length; i++)
+        {
+            if (!IsNearPlatform(i)) continue;
+            platform = i;
+            groundedCheckpoint = player.position;
+            break;
+        }
+    }
 
     void MoveSafely(Vector3 point)
     {
@@ -206,15 +277,11 @@ public sealed class ValleyFlight : MonoBehaviour
 
     void UpdateInstructions()
     {
-        instructions.text = airborne ? "正在飞向下一座圆台" : !bird || !bird.InHand ?
-            "先抓起神鸟（桌面 E）" : platform == landings.Length - 1 ?
-            "空格 / 右手柄 A：带神鸟返回大厅" : $"空格 / 右手柄 A：飞向下一座圆台   {platform + 1} / {landings.Length}";
+        instructions.text = airborne ?
+            "摇杆 / WASD 飞行 · 扳机 / Q 上升 · 侧键1 / F 下降" :
+            !bird || !bird.InHand ? "先抓起神鸟（扳机 / E）" :
+            body.isGrounded && IsNearPlatform(landings.Length - 1) ?
+            "侧键2 / 空格 / A：带神鸟返回大厅" :
+            "侧键2 / 空格 / A：起飞 · 飞向终点石台";
     }
 }
-
-
-
-
-
-
-
