@@ -44,14 +44,19 @@ public sealed class GazeTracker : MonoBehaviour
 
     [Header("标定（F3 开始/取消：依次注视屏幕圆点，每人每次佩戴后建议标一次）")]
     [SerializeField, Tooltip("每个标定点的停留时长(秒)，后半段才采样")]
-    private float calibPointSeconds = 2.0f;
+    private float calibPointSeconds = 2.5f;
+    // 5 点标定（中 + 左、右、下、上），点位内收到 0.35~0.65：
+    // 避免 VR 视野/眼镜光学边缘裁掉，也方便手持标定
     private static readonly Vector2[] CalibPoints =
     {
-        new(0.10f, 0.50f), new(0.50f, 0.10f), new(0.90f, 0.50f), new(0.50f, 0.90f),
-        new(0.10f, 0.10f), new(0.90f, 0.10f), new(0.10f, 0.90f), new(0.90f, 0.90f), new(0.50f, 0.50f),
+        new(0.50f, 0.50f), new(0.35f, 0.50f), new(0.65f, 0.50f), new(0.50f, 0.35f), new(0.50f, 0.65f),
     };
-    struct CalSample { public float fx, fy, u, v; }
-    private readonly List<CalSample> calibSamples = new();
+    private const int MinCalibPoints = 4; // 5 点里允许丢 1 个点仍能求解仿射
+    struct CalSample { public float fx, fy, u, v; public int mode; }
+    private readonly List<CalSample> calibSamples = new();      // 每个标定点取中位数后的一条样本
+    private readonly List<CalSample> pointGlintSamples = new(); // 当前累积点：glint 特征原始采样
+    private readonly List<CalSample> pointGeomSamples = new();  // 当前累积点：几何回退原始采样
+    private float calibRms;                                      // 最近一次标定的拟合残差（视口比例）
     private bool calibrating, calibrated;
     private int calibIndex;
     private float calibClock;
@@ -234,6 +239,8 @@ public sealed class GazeTracker : MonoBehaviour
     }
 
     // ---------- 9 点标定：把视线特征映射到屏幕落点，吸收个体差异与安装偏差 ----------
+    // 手持眼镜时会抖：每个点只采后半段，并对该点所有采样取中位数（抗抖动尖峰/误检），
+    // 再优先用 glint 特征做最小二乘仿射拟合（残差过大时判失败提示重标）。
     void StartCalibration()
     {
         if (calibrating) { calibrating = false; Debug.Log("[眼动] 标定已取消"); return; }
@@ -242,9 +249,12 @@ public sealed class GazeTracker : MonoBehaviour
         calibIndex = 0;
         calibClock = 0f;
         calibSamples.Clear();
+        pointGlintSamples.Clear();
+        pointGeomSamples.Clear();
         calibFeatureMode = -1;
         calibSkipped = 0;
-        Debug.Log("[眼动] 开始 9 点标定：请依次注视屏幕上的圆点，保持眼镜稳定");
+        calibRms = 0f;
+        Debug.Log("[眼动] 开始 5 点标定：请依次注视屏幕上的圆点，尽量托稳眼镜（可把肘部靠在桌面/双手拿稳）");
     }
 
     void TickCalibration()
@@ -252,47 +262,84 @@ public sealed class GazeTracker : MonoBehaviour
         if (cam == null) return;
         calibClock += Time.deltaTime;
         var t = CalibPoints[Mathf.Clamp(calibIndex, 0, CalibPoints.Length - 1)];
-        // 后半段才采样：给眼睛移到目标点的时间；只采与首个样本同来源的特征（拒绝混合）
+        // 后半段才采样：给眼睛移到目标点的时间；glint / 几何回退分开存，优先用 glint
         if (calibClock > calibPointSeconds * 0.5f && HasDirection && hasFeature)
         {
-            if (calibFeatureMode < 0) calibFeatureMode = featureMode;
-            if (featureMode == calibFeatureMode)
-                calibSamples.Add(new CalSample { fx = fxs, fy = fys, u = t.x, v = t.y });
-            else calibSkipped++;
+            var s = new CalSample { fx = fxs, fy = fys, u = t.x, v = t.y };
+            if (featureMode == 1) pointGlintSamples.Add(s);
+            else pointGeomSamples.Add(s);
         }
         if (calibClock >= calibPointSeconds)
         {
+            CollapseCalibPoint();
             calibClock = 0f;
             calibIndex++;
             if (calibIndex >= CalibPoints.Length) FinishCalibration();
         }
     }
 
+    // 一个点结束：对 glint/几何两类采样各取中位数，优先保留 glint 那一类
+    void CollapseCalibPoint()
+    {
+        var glint = MedianSample(pointGlintSamples, 1);
+        var geom = MedianSample(pointGeomSamples, 0);
+        pointGlintSamples.Clear();
+        pointGeomSamples.Clear();
+
+        // 有足够 glint 样本就收 glint 点；否则退而收几何点（Finish 时会报告来源）
+        if (glint.HasValue) calibSamples.Add(glint.Value);
+        else if (geom.HasValue) calibSamples.Add(geom.Value);
+        else calibSkipped++;
+    }
+
+    static CalSample? MedianSample(List<CalSample> src, int mode)
+    {
+        if (src.Count < 4) return null; // 该点有效帧太少，视为无效点
+        var fx = new List<float>(src.Count);
+        var fy = new List<float>(src.Count);
+        foreach (var s in src) { fx.Add(s.fx); fy.Add(s.fy); }
+        fx.Sort(); fy.Sort();
+        return new CalSample
+        {
+            fx = fx[fx.Count / 2], fy = fy[fy.Count / 2],
+            u = src[0].u, v = src[0].v, mode = mode
+        };
+    }
+
     void FinishCalibration()
     {
         calibrating = false;
-        if (SolveAffine())
+        if (SolveAffine(out int used, out int mode))
         {
             calibrated = true;
+            calibFeatureMode = mode;
             SaveCalib();
-            Debug.Log($"[眼动] 标定完成（{calibSamples.Count} 样本，来源={calibFeatureModeName}，丢弃混合特征 {calibSkipped}），已保存，下次 Play 自动生效");
-            if (calibFeatureMode == 0)
+            Debug.Log($"[眼动] 标定完成（{used} 个标定点，来源={calibFeatureModeName}，残差 RMS≈{calibRms * 100f:0.0}% 视口，已保存，下次 Play 自动生效）");
+            if (used < CalibPoints.Length)
+                Debug.LogWarning($"[眼动] 有 {CalibPoints.Length - used} 个标定点因抖动/丢帧被丢弃，仍用其余点完成标定；若落点偏差大请按 F3 重标");
+            if (mode == 0)
                 Debug.LogWarning("[眼动] 本次标定用的是几何回退特征（没检测到 glint）——手持抖动会直接进误差。建议确认红外补光正常后按 F3 重标");
         }
         else
         {
-            Debug.LogWarning($"[眼动] 标定求解失败（有效样本 {calibSamples.Count} 不足或退化，丢弃 {calibSkipped}）——请按 F3 重试，全程保持稳定");
+            Debug.LogWarning($"[眼动] 标定求解失败（有效标定点 {calibSamples.Count} 不足或残差过大，丢弃 {calibSkipped}）——请按 F3 重试；手持时把肘部靠桌/双手托稳眼镜");
         }
     }
 
-    bool SolveAffine()
+    bool SolveAffine(out int used, out int mode)
     {
-        int m = calibSamples.Count;
-        if (m < 6) return false;
-        double[,] N = new double[6, 6];
-        double[] ru = new double[6], rv = new double[6];
+        // 优先用 glint 特征点（至少 MinCalibPoints 个），没有足够 glint 点再用几何点
+        int nGlint = 0, nGeom = 0;
+        foreach (var s in calibSamples) { if (s.mode == 1) nGlint++; else nGeom++; }
+        mode = nGlint >= MinCalibPoints ? 1 : (nGeom >= MinCalibPoints ? 0 : -1);
+        used = 0;
+        if (mode < 0) return false;
+
+        double[,] N = new double[3, 3];
+        double[] ru = new double[3], rv = new double[3];
         foreach (var s in calibSamples)
         {
+            if (s.mode != mode) continue;
             double[] row = { 1.0, s.fx, s.fy };
             for (int i = 0; i < 3; i++)
             {
@@ -300,18 +347,32 @@ public sealed class GazeTracker : MonoBehaviour
                 ru[i] += row[i] * s.u;
                 rv[i] += row[i] * s.v;
             }
+            used++;
         }
-        var ca = Solve6(N, ru);
-        var cb = Solve6(N, rv);
+        var ca = SolveLinear(N, ru);
+        var cb = SolveLinear(N, rv);
         if (ca == null || cb == null) return false;
         a0 = (float)ca[0]; a1 = (float)ca[1]; a2 = (float)ca[2];
         b0 = (float)cb[0]; b1 = (float)cb[1]; b2 = (float)cb[2];
+
+        // 拟合残差（视口比例）：太大说明采样期间抖动/误检严重，判失败让用户重标
+        double err = 0; int cnt = 0;
+        foreach (var s in calibSamples)
+        {
+            if (s.mode != mode) continue;
+            double pu = a0 + a1 * s.fx + a2 * s.fy;
+            double pv = b0 + b1 * s.fx + b2 * s.fy;
+            err += (pu - s.u) * (pu - s.u) + (pv - s.v) * (pv - s.v);
+            cnt++;
+        }
+        calibRms = cnt > 0 ? (float)Math.Sqrt(err / cnt) : 0f;
+        if (calibRms > 0.20f) return false; // 平均偏差 >20% 屏幕，认为标定不可信
         return true;
     }
 
-    static double[] Solve6(double[,] A, double[] b)
+    static double[] SolveLinear(double[,] A, double[] b)
     {
-        int n = 6;
+        int n = A.GetLength(0);
         var M = (double[,])A.Clone();
         var y = (double[])b.Clone();
         for (int col = 0; col < n; col++)

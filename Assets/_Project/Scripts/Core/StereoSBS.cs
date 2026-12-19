@@ -127,13 +127,20 @@ public sealed class StereoSBS : MonoBehaviour
     void OnBeforeRender()
     {
         // 相机被驱动脚本改过位置(重置到未偏移位姿)时兜底重建
-        if (setup && (head == null || !head)) { setup = false; Setup(); }
+        if (setup && (head == null || !head))
+        {
+            setup = false;
+            if (StereoOn) Setup();
+        }
     }
 
     void OnSceneLoaded(Scene _1, LoadSceneMode _2)
     {
         caveRigTakesOver = FindFirstObjectByType<CaveStereoRig>() != null;
-        setup = false; // 新场景相机，LateUpdate 重新 Setup
+        // 必须先 Teardown 再允许重建：之前只置 setup=false 会让旧眼睛残留，
+        // 重建时把已被置 0 的 cullingMask 当成 originalMask 抄给新眼睛（整屏只剩背景纯蓝）
+        Teardown();
+        setup = false;
     }
 
     void Setup()
@@ -143,7 +150,18 @@ public sealed class StereoSBS : MonoBehaviour
         var origin = FindFirstObjectByType<XROrigin>();
         head = origin != null && origin.Camera != null ? origin.Camera : Camera.main;
         if (head == null) return;
-        originalMask = head.cullingMask;
+
+        // 防御：相机上若还残留上次 Setup 的眼睛（场景切换/重复挂载时序导致），先清理
+        if (leftEye != null || rightEye != null) Teardown();
+        foreach (var c in head.GetComponentsInChildren<Camera>(true))
+        {
+            if (c != head && (c.name == "LeftEye" || c.name == "RightEye"))
+                Destroy(c.gameObject);
+        }
+        int mask = head.cullingMask;
+        // cullingMask 已是 0 说明相机被未清理的上一次 Setup 改过，不能把 0 当原始遮罩，
+        // 否则新眼睛也会复制到 0，场景只剩主相机背景（纯蓝）
+        originalMask = mask != 0 ? mask : ~0;
 
         leftEye = MakeEye("LeftEye", new Rect(0f, 0f, 0.5f, 1f), -ipd / 2f);
         rightEye = MakeEye("RightEye", new Rect(0.5f, 0f, 0.5f, 1f), ipd / 2f);
@@ -195,7 +213,7 @@ public sealed class StereoSBS : MonoBehaviour
         if (!setup) return;
         if (leftEye != null) Destroy(leftEye.gameObject);
         if (rightEye != null) Destroy(rightEye.gameObject);
-        if (head != null) head.cullingMask = originalMask;
+        if (head != null && originalMask != 0) head.cullingMask = originalMask;
         leftEye = rightEye = null;
         setup = false;
         Debug.Log("[双目] 已恢复单屏渲染");

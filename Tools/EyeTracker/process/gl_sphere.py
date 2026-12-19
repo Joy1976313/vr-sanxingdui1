@@ -176,7 +176,7 @@ def start_gl_window():
 
     window.setCentralWidget(sphere_widget)
     window.setWindowTitle("GL Sphere")
-    window.resize(Config.H, Config.W)  # 方向校正后画面为 480x640（原 640x480）
+    window.resize(Config.W, Config.H)  # 方向校正后画面为横屏 640x480，与 Config.W/H 一致
     window.show()
 
     # 使用定时器定期刷新OpenGL窗口
