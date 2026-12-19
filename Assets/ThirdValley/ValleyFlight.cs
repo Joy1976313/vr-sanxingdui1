@@ -17,13 +17,17 @@ public sealed class ValleyFlight : MonoBehaviour
     [SerializeField] Collider arrivalFloor;
     [SerializeField] Text instructions;
     private const float HorizontalSpeed = 6f;
-    private const float VerticalSpeed = 3.2f;
-    private const float TakeoffTime = .36f;
+    private const float TakeoffSpeed = 4.2f;
+    private const float AscentSpeed = 4f;
+    private const float FallSpeed = 5.4f;
+    private const float GlideSinkSpeed = 1.8f;
+    private const float DiveSpeed = 7f;
+    private const float LiftAcceleration = 13f;
     private const float PlatformReach = 4f;
 
     bool flyWasHeld;
     bool[] locomotionState;
-    float launchTime;
+    float verticalSpeed;
     float flightCeiling;
     float recoveryHeight;
     Vector3 groundedCheckpoint;
@@ -105,7 +109,7 @@ public sealed class ValleyFlight : MonoBehaviour
                 Physics.IgnoreCollision(body, pickup);
         }
         UpdateInstructions();
-        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n抓起神鸟后按侧键2 / 空格起飞。松开摇杆可悬停，降到终点石台后再按起飞键归还。", 4.4f));
+        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n抓起神鸟后按侧键2 / 空格起飞。松开升力会下沉，向前可滑翔。降到终点石台后再按起飞键归还。", 4.4f));
     }
 
     private void PlaceAtEntrance()
@@ -190,7 +194,7 @@ public sealed class ValleyFlight : MonoBehaviour
         if (!bird || !bird.InHand || airborne || !body.isGrounded) return false;
         groundedCheckpoint = player.position;
         airborne = true;
-        launchTime = TakeoffTime;
+        verticalSpeed = TakeoffSpeed;
         locomotionState = new bool[locomotion.Length];
         for (int i = 0; i < locomotion.Length; i++)
         {
@@ -227,14 +231,34 @@ public sealed class ValleyFlight : MonoBehaviour
         forward.Normalize();
         Vector3 side = Vector3.Cross(Vector3.up, forward);
         Vector3 velocity = (side * move.x + forward * move.y) * HorizontalSpeed;
-        velocity.y = launchTime > 0f ? VerticalSpeed :
-            ((ascend ? 1f : 0f) - (descend ? 1f : 0f)) * VerticalSpeed;
-        launchTime -= Time.deltaTime;
+        // CharacterController.Move handles contacts, so flight integrates its own vertical velocity.
+        float gravity = Mathf.Max(.1f, -Physics.gravity.y);
+        float dt = Time.deltaTime;
+        if (descend)
+        {
+            verticalSpeed = Mathf.MoveTowards(verticalSpeed, -DiveSpeed, 1.4f * gravity * dt);
+        }
+        else if (ascend)
+        {
+            verticalSpeed = Mathf.MoveTowards(verticalSpeed, AscentSpeed, LiftAcceleration * dt);
+        }
+        else
+        {
+            float terminalSink = Mathf.Lerp(FallSpeed, GlideSinkSpeed, Mathf.Max(0f, move.y));
+            verticalSpeed = Mathf.MoveTowards(verticalSpeed, -terminalSink, gravity * dt);
+        }
+        velocity.y = verticalSpeed;
 
-        Vector3 displacement = velocity * Time.deltaTime;
+        Vector3 displacement = velocity * dt;
         if (displacement.y > 0f)
-            displacement.y = Mathf.Min(displacement.y, Mathf.Max(0f, flightCeiling - player.position.y));
+        {
+            float headroom = Mathf.Max(0f, flightCeiling - player.position.y);
+            if (displacement.y >= headroom) verticalSpeed = 0f;
+            displacement.y = Mathf.Min(displacement.y, headroom);
+        }
         var collision = body.Move(displacement);
+        if ((collision & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
+            verticalSpeed = 0f;
         if (displacement.y < 0f && (collision & CollisionFlags.Below) != 0)
         {
             StopFlying();
@@ -247,6 +271,7 @@ public sealed class ValleyFlight : MonoBehaviour
     {
         if (!airborne) return;
         airborne = false;
+        verticalSpeed = 0f;
         for (int i = 0; i < locomotion.Length; i++)
             if (locomotion[i]) locomotion[i].enabled = locomotionState[i];
     }
@@ -278,7 +303,7 @@ public sealed class ValleyFlight : MonoBehaviour
     void UpdateInstructions()
     {
         instructions.text = airborne ?
-            "摇杆 / WASD 飞行 · 扳机 / Q 上升 · 侧键1 / F 下降" :
+            "摇杆 / WASD 转向 · 扳机 / Q 上升 · 侧键1 / F 加速下降" :
             !bird || !bird.InHand ? "先抓起神鸟（扳机 / E）" :
             body.isGrounded && IsNearPlatform(landings.Length - 1) ?
             "侧键2 / 空格 / A：带神鸟返回大厅" :
