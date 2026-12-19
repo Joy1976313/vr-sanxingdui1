@@ -15,6 +15,7 @@ public sealed class ValleyFlight : MonoBehaviour
     [SerializeField] Transform player;
     [SerializeField] CharacterController body;
     [SerializeField] Vector3[] landings;
+    [SerializeField] Collider arrivalFloor;
     [SerializeField] Text instructions;
     bool flyWasHeld;
     LocomotionProvider[] locomotion;
@@ -71,8 +72,33 @@ public sealed class ValleyFlight : MonoBehaviour
         font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei" }, 32);
         if(font) instructions.font = font;
         bird = CampaignTool.AddTo(GameObject.Find("神鸟 · 底部石台"),false);
+        PlaceAtEntrance();
+        if (bird)
+        {
+            // Keep XR pickup colliders usable without letting them push the player off the entrance.
+            foreach (var pickup in bird.GetComponentsInChildren<Collider>())
+                Physics.IgnoreCollision(body, pickup);
+        }
         UpdateInstructions();
         StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n抓起石板上的神鸟（桌面 E），再按空格或右手柄 A 起飞。", 4.4f));
+    }
+
+    private void PlaceAtEntrance()
+    {
+        Vector3 feet = landings[0];
+        Physics.SyncTransforms();
+        if (arrivalFloor)
+        {
+            var ray = new Ray(feet + Vector3.up * 2f, Vector3.down);
+            if (arrivalFloor.Raycast(ray, out RaycastHit surface, 4f))
+                feet.y = surface.point.y;
+            else
+                Debug.LogWarning("The valley entrance floor was not found at the first landing.", this);
+        }
+
+        // Account for the capsule's foot offset and leave a small gap for grounding.
+        float capsuleFoot = body.center.y - body.height * .5f;
+        MoveSafely(feet + Vector3.up * (.02f - capsuleFoot));
     }
 
     void OnDestroy()
@@ -135,22 +161,37 @@ public sealed class ValleyFlight : MonoBehaviour
         Vector3 start = player.position;
         Vector3 end = landings[platform + 1] + Vector3.up * .08f;
         float duration = Mathf.Clamp(Vector3.Distance(start, end) / 6f, 2.4f, 5.4f);
-        body.enabled = false;
+        bool reached = true;
         for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
         {
             float t = Mathf.SmoothStep(0, 1, elapsed / duration);
-            player.position = Arc(start,end,t);
+            if (!AdvanceFlight(Arc(start, end, t)))
+            {
+                reached = false;
+                break;
+            }
             yield return null;
         }
-
-        player.position = end;
-        body.enabled = true;
-        body.Move(Vector3.down * .45f);
+        reached = reached && AdvanceFlight(end);
+        if (reached)
+            body.Move(Vector3.down * .45f);
+        else
+        {
+            Debug.LogWarning($"Flight blocked between platforms {platform + 1} and {platform + 2} at {player.position:F3}.", this);
+            MoveSafely(start);
+            StartCoroutine(CampaignReturn.Show("飞行路线受阻，已回到起飞台。", 2.5f));
+        }
         for (int i = 0; i < locomotion.Length; i++)
             locomotion[i].enabled = enabled[i];
-        platform++;
+        if (reached) platform++;
         airborne = false;
         UpdateInstructions();
+    }
+
+    private bool AdvanceFlight(Vector3 target)
+    {
+        body.Move(target - player.position);
+        return (player.position - target).sqrMagnitude <= .12f * .12f;
     }
 
     public static Vector3 Arc(Vector3 start, Vector3 end, float t) =>

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 /// - F 选中/取消：球形判定（镜心距光束 <0.65m 即命中，不依赖碰撞体，杜绝"按 F 没反应"）；
 /// - 键盘：Q 按住向左拉、R 按住向右拉（displacement 减/增，滑轨全称 ±0.49m）；
 /// - 手柄：按住扳机（WandLink.EHeld）推摇杆左右；选中+扳机期间摇杆 X 不驱动行走；
-/// - 选中反馈：镜子套金色脉冲光环（URP/Unlit LineRenderer，跟随滑块移动）。
+/// - 选中反馈：镜子套金色脉冲光环（LineRenderer，跟随滑块移动）。
 /// 由 WellOptics.Start 创建并注入 mirrors；光路接通判定仍在 WellOptics。
 /// </summary>
 public sealed class WellSlideInteraction : MonoBehaviour
