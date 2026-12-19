@@ -49,6 +49,7 @@ public sealed class DesktopControls : MonoBehaviour
     float lookYawBase, lookYaw, lookPitch;
     bool cursorFree;
     float nextEventSystemPrune;
+    float nextXrSelfHealCheck;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -81,6 +82,19 @@ public sealed class DesktopControls : MonoBehaviour
         {
             nextEventSystemPrune = Time.unscaledTime + 1f;
             PruneDuplicateEventSystems();
+        }
+
+        // 自愈：键盘模式下若场景里出现了"未停用的 XR 模拟器/手柄模型"（转场漏网、
+        // 订阅链被打断等任何原因），1 秒内自动接管——现场演示不依赖事件时序
+        if (Active && Time.unscaledTime >= nextXrSelfHealCheck)
+        {
+            nextXrSelfHealCheck = Time.unscaledTime + 1f;
+            if (FindFirstObjectByType<XRDeviceSimulator>(FindObjectsInactive.Exclude) != null ||
+                FindFirstObjectByType<XRBaseController>(FindObjectsInactive.Exclude) != null)
+            {
+                Debug.Log("[桌面控制] 检测到未停用的 XR 模拟器/手柄，重新接管");
+                TakeOver();
+            }
         }
 
         // 序章出生点保护窗（5 秒）：只纠正"明显低于出生点"（深度超 40cm，即真的在地板下）
