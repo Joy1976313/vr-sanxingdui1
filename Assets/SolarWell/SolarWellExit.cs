@@ -87,10 +87,10 @@ public sealed class SolarWellExit : MonoBehaviour
         if (puzzle)
         {
             var staff = FindFirstObjectByType<CampaignTool>();
-            if (!puzzle.IsComplete || !staff || !staff.IsStaff || !staff.InHand)
+            if (!puzzle.ExitIsOpen || !staff || !staff.IsStaff || !staff.InHand)
             {
                 Debug.LogWarning("[太阳井门] 开门条件未满足：" +
-                    (!puzzle.IsComplete ? "太阳盘未复原(还差碎片) " : "") +
+                    (!puzzle.IsComplete ? "太阳盘未复原(还差碎片) " : !puzzle.ExitIsOpen ? "太阳盘铜门正在开启 " : "") +
                     (staff == null || !staff.IsStaff ? "金杖不在场景 " : "") +
                     (staff != null && staff.IsStaff && !staff.InHand ? "金杖不在手上" : ""));
                 return;
@@ -207,5 +207,3 @@ public sealed class SolarWellExit : MonoBehaviour
     }
 #endif
 }
-
-

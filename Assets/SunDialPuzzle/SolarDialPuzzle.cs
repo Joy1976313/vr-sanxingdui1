@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine.UI;
 using UnityEngine;
 
@@ -15,8 +16,12 @@ public sealed class SolarDialPuzzle : MonoBehaviour
         progress = label;
     }
 
+    private const float SealTravel = 3.7f;
+    private const float SealOpeningSeconds = 3f;
+
     private Font labelFont;
     public bool IsComplete { get; private set; }
+    public bool ExitIsOpen { get; private set; }
 
     private void Start()
     {
@@ -37,18 +42,37 @@ public sealed class SolarDialPuzzle : MonoBehaviour
         foreach (var piece in fragments)
             if (piece.Installed) count++;
 
-        bool complete = count == fragments.Length;
-        IsComplete = complete;
-        if (complete)
+        if (IsComplete) return;
+        if (count < fragments.Length)
         {
-            foreach (var piece in fragments)
-                piece.gameObject.SetActive(false);
+            progress.text = $"用金杖复原太阳盘\n{count} / {fragments.Length}  ·  抬头找找悬空的碎片";
+            return;
         }
-        barrier.SetActive(!complete);
-        progress.text = complete ? "太阳盘已复原 · 出口已开启" :
-            $"用金杖复原太阳盘\n{count} / {fragments.Length}  ·  抬头找找悬空的碎片";
+
+        IsComplete = true;
+        foreach (var piece in fragments)
+            piece.gameObject.SetActive(false);
+        progress.text = "太阳盘已复原 · 铜门正在开启";
+        StartCoroutine(RaiseSeal());
+    }
+
+    private IEnumerator RaiseSeal()
+    {
+        Transform seal = barrier.transform;
+        Vector3 closedPosition = seal.localPosition;
+        Vector3 raisedPosition = closedPosition + Vector3.up * SealTravel;
+        var blocker = barrier.GetComponent<Collider>();
+
+        for (float elapsed = 0f; elapsed < SealOpeningSeconds; elapsed += Time.deltaTime)
+        {
+            float progress = Mathf.SmoothStep(0f, 1f, elapsed / SealOpeningSeconds);
+            seal.localPosition = Vector3.Lerp(closedPosition, raisedPosition, progress);
+            yield return null;
+        }
+
+        seal.localPosition = raisedPosition;
+        if (blocker) blocker.enabled = false;
+        ExitIsOpen = true;
+        progress.text = "太阳盘已复原 · 出口已开启";
     }
 }
-
-
-
