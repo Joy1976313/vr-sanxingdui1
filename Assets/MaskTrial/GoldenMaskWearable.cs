@@ -19,13 +19,19 @@ public sealed class GoldenMaskWearable : MonoBehaviour
     // —— 桌面/手柄佩戴流程（对应 VR 手势：抓起 → 举到脸前 → 松手戴上） ——
     // 键盘：Q 按住拿起，R 举到面前 / 戴上；松开 Q 放回祭台（在脸前松开=戴上）
     // 手柄：扳机按住拿起，指向抬高（仰角≈27°）举到面前，松开扳机戴上
+    // 手势（GestureLink，MediaPipe 摄像头）：张开手掌=拿起，握拳=戴上（举起动画后自动佩戴），
+    //       手离开画面超过宽限=放回祭台（等效松开 Q）。三条通道并联，键位语义两步并作两步。
     enum DesktopWearState { Idle, Held, Raising, AtFace }
     DesktopWearState desktopState = DesktopWearState.Idle;
     bool desktopByWand;        // 本次拿起是否来自手柄扳机（"举到面前"可用指向抬高手势）
     bool prevGrabHeld;
     bool prevAimHigh;
+    bool pickedByGesture;      // 本次拿起来自手势（张开手掌）
+    bool gestureWear;          // 已确认握拳，举起动画结束后直接佩戴
+    bool prevPalm, prevFist;   // 手势边沿检测（当前值 vs 上一帧值）
     float raiseT;
     const float GrabDistance = 2.8f;   // 离祭台面具的距离阈值
+    const float GestureHandLostSeconds = 1.5f;   // 手离开画面这么久 = 放回祭台
 
     /// <summary>佩戴成功（One-shot）。RouteRevealZone 等系统监听此事件。</summary>
     public event System.Action OnWorn;
@@ -60,16 +66,33 @@ public sealed class GoldenMaskWearable : MonoBehaviour
         bool rEdge = kb != null && kb.rKey.wasPressedThisFrame;
         bool aimHigh = desktopByWand && WandLink.AimValid && WandLink.AimDirection.y > 0.45f;
 
+        // 手势通道（GestureLink）：Python 宿主已防抖，这里只做边沿；拿起后"手在画面"等效 Q 按住
+        var link = GestureLink.Instance;
+        bool palmEdge = link != null && link.Current == "Open_Palm" && !prevPalm;
+        bool fistEdge = link != null && link.Current == "Closed_Fist" && !prevFist;
+        bool gestureHolding = pickedByGesture && link != null &&
+                              link.SecondsSinceHandSeen < GestureHandLostSeconds;
+
         switch (desktopState)
         {
             case DesktopWearState.Idle:
+                if (DesktopControls.Active && palmEdge)
+                    TryGestureGrab();
                 if (DesktopControls.Active && grabHeld && !prevGrabHeld)
                     TryDesktopGrab();
                 break;
 
             case DesktopWearState.Held:
                 FollowCamera(new Vector3(0f, -0.18f, 0.5f), 8f, 180f);   // 胸前悬浮，面朝玩家
-                if (!grabHeld) { DesktopDrop(false); break; }
+                if (!grabHeld && !gestureHolding) { DesktopDrop(false); break; }
+                if (fistEdge)                                            // 手势第二拍：握拳 = 戴上
+                {
+                    desktopState = DesktopWearState.Raising;
+                    raiseT = 0f;
+                    gestureWear = true;
+                    StartCoroutine(CampaignReturn.Show("握拳确认 —— 正在戴上面具", 2f));
+                    break;
+                }
                 if (rEdge || (aimHigh && !prevAimHigh))
                 {
                     desktopState = DesktopWearState.Raising;
@@ -81,9 +104,15 @@ public sealed class GoldenMaskWearable : MonoBehaviour
             case DesktopWearState.Raising:
                 raiseT += Time.deltaTime / 0.35f;
                 FollowCamera(new Vector3(0f, -0.02f, 0.14f), 12f, 0f);   // 升到眼前，转为佩戴朝向
-                if (!grabHeld) { DesktopDrop(false); break; }
+                if (!grabHeld && !gestureHolding) { DesktopDrop(false); break; }
                 if (raiseT >= 1f)
                 {
+                    if (gestureWear)                                     // 手势流程：举起动画走完直接佩戴
+                    {
+                        DesktopEquip();
+                        desktopState = DesktopWearState.Idle;
+                        break;
+                    }
                     desktopState = DesktopWearState.AtFace;
                     StartCoroutine(CampaignReturn.Show(desktopByWand
                         ? "对准脸位后松开扳机戴上" : "松开 Q 或再按 R 戴上面具", 3f));
@@ -92,7 +121,7 @@ public sealed class GoldenMaskWearable : MonoBehaviour
 
             case DesktopWearState.AtFace:
                 FollowCamera(new Vector3(0f, -0.02f, 0.14f), 12f, 0f);
-                if (rEdge || !grabHeld)
+                if (rEdge || fistEdge || !grabHeld)                      // 握拳在键盘/手柄流程里也等效"戴上"
                 {
                     DesktopEquip();              // 脸前松手/按 R = 戴上（与 VR 手势同构）
                     desktopState = DesktopWearState.Idle;
@@ -102,6 +131,8 @@ public sealed class GoldenMaskWearable : MonoBehaviour
 
         prevGrabHeld = grabHeld;
         prevAimHigh = aimHigh;
+        prevPalm = link != null && link.Current == "Open_Palm";
+        prevFist = link != null && link.Current == "Closed_Fist";
     }
 
     // —— 桌面/手柄佩戴流程的驱动方法 ——
@@ -121,6 +152,25 @@ public sealed class GoldenMaskWearable : MonoBehaviour
 
     private bool kbPressedQ() => Keyboard.current != null && Keyboard.current.qKey.isPressed;
 
+    // 手势第一拍：对摄像头张开手掌 = 拿起（距离规则与 Q 拿起一致）
+    private void TryGestureGrab()
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        if ((cam.transform.position - restPosition).magnitude > GrabDistance)
+        {
+            StartCoroutine(CampaignReturn.Show("走近祭台，再对摄像头张开手掌拿起面具", 2.5f));
+            return;
+        }
+        pickedByGesture = true;
+        gestureWear = false;
+        desktopByWand = false;
+        body.isKinematic = true;
+        SetColliders(false);
+        desktopState = DesktopWearState.Held;
+        StartCoroutine(CampaignReturn.Show("已拿起纵目面具 —— 对摄像头握拳戴上（手移出画面放回）", 3f));
+    }
+
     // 面具跟随视线：held=胸前展示正面（180°），举到面前=佩戴朝向（0°，与 TryWear 一致）
     private void FollowCamera(Vector3 localOffset, float smooth, float yawFlip)
     {
@@ -136,6 +186,8 @@ public sealed class GoldenMaskWearable : MonoBehaviour
     private void DesktopDrop(bool silent)
     {
         desktopState = DesktopWearState.Idle;
+        pickedByGesture = false;
+        gestureWear = false;
         SetColliders(true);
         body.isKinematic = false;
         body.linearVelocity = Vector3.zero;
@@ -200,6 +252,8 @@ public sealed class GoldenMaskWearable : MonoBehaviour
         var camera = Camera.main;
         if (equipped || camera == null) return;
         equipped = true;
+        pickedByGesture = false;
+        gestureWear = false;
         if (instruction != null) instruction.SetActive(false);
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
