@@ -9,8 +9,9 @@ Unity 端接收见 Assets/_Project/Scripts/Core/GestureLink.cs，
 当前玩法映射：Open_Palm=拿起纵目面具，Closed_Fist=戴上面具（两步佩戴）。
 
 运行：
-    python main.py --cam 1 --headless    # 无窗口模式，供 Unity 启动器自动拉起
-    python main.py --cam 1               # 带窗口调试，画面上叠放当前手势名
+    python main.py                        # 弹出摄像头选择界面（与眼动追踪同款）
+    python main.py --cam 1 --headless     # 无窗口模式，供 Unity 启动器自动拉起
+    python main.py --cam 1                # 带窗口调试，画面上叠放当前手势名
 依赖：pip install mediapipe opencv-python
 """
 import argparse
@@ -57,20 +58,60 @@ class GestureDebouncer:
         return False
 
 
-def main():
-    ap = argparse.ArgumentParser(description="手势识别（UDP → Unity:9755）")
-    ap.add_argument("--cam", type=int, default=1, help="摄像头编号（默认 1，避开眼动仪的 0）")
-    ap.add_argument("--headless", action="store_true", help="无窗口模式：只识别并发 UDP，供 Unity 自动拉起")
-    args = ap.parse_args()
+def detect_cameras(max_cams=6):
+    """枚举 0..max_cams-1 里能打开的摄像头编号（与实际采集同用 DSHOW 后端）。"""
+    import cv2
+    available = []
+    for i in range(max_cams):
+        cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
+        if cap.isOpened():
+            available.append(i)
+            cap.release()
+    return available
 
+
+def selection_gui():
+    """无 --cam 时的摄像头选择界面（与眼动追踪同款 tkinter 下拉框）。"""
+    import tkinter as tk
+    from tkinter import ttk
     try:
-        import cv2
-        import mediapipe as mp
-        from mediapipe.tasks import python as mp_python
-        from mediapipe.tasks.python import vision
+        cameras = detect_cameras()
     except ImportError as e:
         print(f"[手势] 缺少依赖 {e.name} —— 先安装：pip install mediapipe opencv-python", flush=True)
         sys.exit(1)
+
+    root = tk.Tk()
+    root.title("选择输入源")
+    root.geometry("360x230")
+    root.minsize(300, 200)
+    tk.Label(root, text="手势识别", font=("Microsoft YaHei", 12, "bold")).pack(pady=10)
+    tk.Label(root, text="选择摄像头:").pack(pady=5)
+
+    selected = tk.StringVar()
+    selected.set(str(cameras[0]) if cameras else "未找到摄像头")
+    ttk.Combobox(root, textvariable=selected,
+                 values=[str(c) for c in cameras]).pack(pady=5)
+
+    def start():
+        try:
+            cam = int(selected.get())
+        except ValueError:
+            print("[手势] 未找到可用摄像头 —— 请检查设备连接", flush=True)
+            root.destroy()
+            return
+        root.destroy()
+        run(cam, headless=False)
+
+    tk.Button(root, text="开始识别", font=("Microsoft YaHei", 10), command=start).pack(pady=8)
+    tk.Button(root, text="退出", font=("Microsoft YaHei", 10), command=root.destroy).pack(pady=2)
+    root.mainloop()
+
+
+def run(cam_index, headless=False):
+    import cv2
+    import mediapipe as mp
+    from mediapipe.tasks import python as mp_python
+    from mediapipe.tasks.python import vision
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     debouncer = GestureDebouncer()
@@ -105,12 +146,12 @@ def main():
     )
     recognizer = vision.GestureRecognizer.create_from_options(options)
 
-    cap = cv2.VideoCapture(args.cam, cv2.CAP_DSHOW)
+    cap = cv2.VideoCapture(cam_index, cv2.CAP_DSHOW)
     if not cap.isOpened():
-        print(f"[手势] 摄像头 {args.cam} 打不开 —— 换 --cam N 试试（0/1/2…）", flush=True)
+        print(f"[手势] 摄像头 {cam_index} 打不开 —— 换 --cam N 试试（0/1/2…）", flush=True)
         return
-    print(f"[手势] 已启动：摄像头 {args.cam}，UDP → {UDP_TARGET[0]}:{UDP_TARGET[1]}，"
-          f"{'无窗口' if args.headless else '调试窗口'}模式。Ctrl+C 退出。", flush=True)
+    print(f"[手势] 已启动：摄像头 {cam_index}，UDP → {UDP_TARGET[0]}:{UDP_TARGET[1]}，"
+          f"{'无窗口' if headless else '调试窗口'}模式。Ctrl+C 退出。", flush=True)
 
     frame_count = 0
     try:
@@ -123,7 +164,7 @@ def main():
             recognizer.recognize_async(mp_image, frame_count)
             frame_count += 1
 
-            if not args.headless:
+            if not headless:
                 label = f"{GESTURE_MAP.get(last_result['g'], last_result['g'])} ({last_result['g']})" \
                         f"  conf={last_result['conf']:.2f}"
                 cv2.putText(frame, label, (12, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 120), 2)
@@ -134,10 +175,25 @@ def main():
         pass
     finally:
         cap.release()
-        if not args.headless:
+        if not headless:
             cv2.destroyAllWindows()
         recognizer.close()
         print(f"[手势] 宿主退出，共处理 {frame_count} 帧", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="手势识别（UDP → Unity:9755）")
+    ap.add_argument("--cam", type=int, help="摄像头编号；提供后跳过选择界面直接开始")
+    ap.add_argument("--headless", action="store_true",
+                    help="无窗口模式：只识别并发 UDP，供 Unity 自动拉起（需配合 --cam）")
+    args = ap.parse_args()
+    if args.cam is not None:
+        run(args.cam, headless=args.headless)
+    elif args.headless:
+        print("[手势] --headless 必须配合 --cam N（Unity 自动拉起模式必须固定摄像头）", flush=True)
+        sys.exit(1)
+    else:
+        selection_gui()
 
 
 if __name__ == "__main__":

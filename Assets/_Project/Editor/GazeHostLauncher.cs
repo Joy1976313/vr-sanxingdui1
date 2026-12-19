@@ -118,6 +118,7 @@ public static class GazeHostLauncher
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("测试启动")) { Save(); Start(); }
             if (GUILayout.Button("测试停止")) Kill();
+            if (GUILayout.Button("扫描可用摄像头")) { Save(); CameraScanUtility.ScanAndShow(py, "眼动追踪"); }
             GUILayout.EndHorizontal();
         }
 

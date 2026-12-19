@@ -196,9 +196,9 @@ public sealed class DesktopControls : MonoBehaviour
     // 序章洞穴：出口青铜门是物理铰链门（刚体 + HingeJoint + XRGrabInteractable），
     // 无需补挂任何组件：普通模式抓着门扇甩开，桌面模式长按 E 渐开 / 点按轻推（见 HandleGrab）。
     // —— 推门手感参数 ——
-    const float DoorPushAcceleration = 7f;    // 长按：加速度模式（与门质量无关），抵着门约 1 秒开满
-    const float DoorTapImpulse = 0.8f;        // 点按：单次轻推（旧版 5，导致门被撞飞）
-    const float DoorMaxAngularSpeed = 1.8f;   // 门角速度上限 rad/s（≈103°/s），超限不再加力
+    const float DoorPushAcceleration = 0.6f;    // 长按：加速度模式（与门质量无关），抵着门约 1 秒开满
+    const float DoorTapImpulse = 0.03f;        // 点按：单次轻推（旧版 5，导致门被撞飞）
+    const float DoorMaxAngularSpeed = 1f;   // 门角速度上限 rad/s（≈103°/s），超限不再加力
 
     void SetActive(bool on)
     {
