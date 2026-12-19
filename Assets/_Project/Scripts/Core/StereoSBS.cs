@@ -134,8 +134,10 @@ public sealed class StereoSBS : MonoBehaviour
         }
     }
 
-    void OnSceneLoaded(Scene _1, LoadSceneMode _2)
+    void OnSceneLoaded(Scene loadedScene, LoadSceneMode mode)
     {
+        // A staged additive load does not change the active view.
+        if (mode == LoadSceneMode.Additive && loadedScene != SceneManager.GetActiveScene()) return;
         caveRigTakesOver = FindFirstObjectByType<CaveStereoRig>() != null;
         // 必须先 Teardown 再允许重建：之前只置 setup=false 会让旧眼睛残留，
         // 重建时把已被置 0 的 cullingMask 当成 originalMask 抄给新眼睛（整屏只剩背景纯蓝）

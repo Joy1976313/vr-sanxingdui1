@@ -27,7 +27,8 @@ public sealed class ValleyGate : MonoBehaviour
         if (CampaignReturn.Offering) return;
         if (committed || !Camera.main) return;
         Vector3 eye = transform.InverseTransformPoint(Camera.main.transform.position);
-        if (preload == null && eye.sqrMagnitude < 196f && eye.z < 1f)
+        // Start preloading along this passage, beyond the main hall's entry bridge.
+        if (preload == null && Mathf.Abs(eye.x) < 4.5f && eye.sqrMagnitude < 196f && eye.z < 1f)
             Preload();
 
         float amount = Mathf.InverseLerp(3f, 26f, gate.OpenAngle);
@@ -131,4 +132,3 @@ public sealed class ValleyGate : MonoBehaviour
         spill.intensity = 0;
     }
 }
-

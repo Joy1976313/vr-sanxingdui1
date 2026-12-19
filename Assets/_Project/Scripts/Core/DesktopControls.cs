@@ -34,6 +34,7 @@ public sealed class DesktopControls : MonoBehaviour
 
     float verticalVelocity;
     float jumpRequestUntil = float.NegativeInfinity;
+    bool spaceWasHeld;
     bool savedSimActive;
     GameObject savedSimRef;
     readonly System.Collections.Generic.List<(GameObject go, bool active)> savedControllerGOs = new();
@@ -61,6 +62,7 @@ public sealed class DesktopControls : MonoBehaviour
         var dc = go.AddComponent<DesktopControls>();
         SceneManager.sceneLoaded += (scene, _) =>
         {
+            if (scene != SceneManager.GetActiveScene()) return;
             FixCaveSpawn(scene);
             if (Active) FindFirstObjectByType<DesktopControls>()?.TakeOver();
         };
@@ -410,10 +412,15 @@ public sealed class DesktopControls : MonoBehaviour
 
     void DriveMovement(Keyboard kb)
     {
+        bool spaceHeld = kb.spaceKey.isPressed;
+        bool desktopJumpPressed = spaceHeld && !spaceWasHeld;
+        spaceWasHeld = spaceHeld;
 
         // ValleyFlight owns the CharacterController while carrying the player.
         var valley = FindFirstObjectByType<ValleyFlight>();
-        if (valley && valley.IsFlying)
+        bool valleyIsActive = valley && valley.isActiveAndEnabled &&
+            valley.gameObject.scene == SceneManager.GetActiveScene();
+        if (valleyIsActive && valley.IsFlying)
         {
             verticalVelocity = 0f;
             return;
@@ -449,10 +456,10 @@ public sealed class DesktopControls : MonoBehaviour
         if (cc != null && cc.enabled)
         {
             // 垂直方向由本组件负责（GravityProvider 已暂停）：落地吸附 + 空格跳跃
-            if (!valley && (kb.spaceKey.wasPressedThisFrame || WandLink.JumpPressed))
+            if (!valleyIsActive && (desktopJumpPressed || WandLink.JumpPressed))
                 jumpRequestUntil = Time.unscaledTime + .16f;
 
-            bool wantsJump = !valley && Time.unscaledTime <= jumpRequestUntil;
+            bool wantsJump = !valleyIsActive && Time.unscaledTime <= jumpRequestUntil;
             bool grounded = cc.isGrounded;
             if (!grounded && wantsJump && verticalVelocity <= 0f)
                 grounded = (cc.Move(Vector3.down * .065f) & CollisionFlags.Below) != 0;
