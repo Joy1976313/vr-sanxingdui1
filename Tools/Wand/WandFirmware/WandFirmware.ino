@@ -16,13 +16,12 @@
 #include <Wire.h>
 #include <math.h>
 
-#if __has_include(<SparkFun_BMI270_Arduino_Library.h>)
-  #define HAS_BMI270_LIB 1
-  #include <SparkFun_BMI270_Arduino_Library.h>
-#else
-  #define HAS_BMI270_LIB 0
-  #warning "未检测到 SparkFun BMI270 库：请在库管理器安装 'SparkFun BMI270 Arduino Library'。当前固件仍会发送摇杆/按键，仅姿态不可用。"
-#endif
+// 依赖库：必须安装 "SparkFun BMI270 Arduino Library"（1.0.3 已验证）。
+// 注意：不能用 __has_include 做可选门控——Arduino 的库发现机制不评估它，
+// 门控写法会让库永远不被链接（现象：编译通过但姿态永远是"无IMU"）。
+// 缺库时编译直接报 "No such file"，装上库即可。
+#include <SparkFun_BMI270_Arduino_Library.h>
+#define HAS_BMI270_LIB 1
 
 // ====== 引脚（沿用旧调试固件的接线） ======
 const int PIN_JOY_X   = 0;   // ADC 摇杆 X
