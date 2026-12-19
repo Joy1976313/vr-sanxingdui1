@@ -294,7 +294,9 @@ public sealed class WandLink : MonoBehaviour
         }
 
         // 模拟量移动（Unity 端再补一层小死区防抖）
-        var mv = new Vector2(p.jx, p.jy);
+        // 固件摇杆轴实测：jx = 前/后（+前），jy = 右/左（+右）；
+        // Unity MoveInput 约定：x = 右(+)，y = 前(+)，所以这里交换两轴
+        var mv = new Vector2(p.jy, p.jx);
         MoveInput = mv.magnitude < 0.08f ? Vector2.zero : mv;
         Sprint = mv.magnitude > 0.95f;
 
@@ -323,7 +325,8 @@ public sealed class WandLink : MonoBehaviour
         AimValid = p.cal != 0;
         if (AimValid)
         {
-            aimQuat = new Quaternion(p.qw, p.qx, p.qy, p.qz);
+            // Unity 的 Quaternion 构造函数顺序是 (x, y, z, w)，固件 JSON 是 qw/qx/qy/qz
+            aimQuat = new Quaternion(p.qx, p.qy, p.qz, p.qw);
             aimHas = true;
             AimDirection = (recenterOffset * aimQuat * AimAxis.normalized).normalized;
         }
@@ -343,14 +346,14 @@ public sealed class WandLink : MonoBehaviour
     void OnGUI()
     {
         if (!DebugMode.Enabled) return;
-        var r = new Rect(12f, Screen.height - 30f, 560f, 24f);
+        var r = new Rect(12f, Screen.height - 30f, 820f, 24f);
         GUI.color = new Color(0f, 0f, 0f, 0.55f);
         GUI.DrawTexture(r, Texture2D.whiteTexture);
         GUI.color = Connected ? new Color(0.4f, 1f, 0.55f) : new Color(0.7f, 0.7f, 0.7f);
         GUI.Label(new Rect(r.x + 8f, r.y + 2f, r.width - 16f, 20f),
             Connected
                 ? (AimValid
-                    ? "手柄: 已连接 · 指向有效（摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃/长按归中）"
+                    ? $"手柄: 已连接 · 指向有效  Aim=({AimDirection.x:+0.00;-0.00},{AimDirection.y:+0.00;-0.00},{AimDirection.z:+0.00;-0.00})（摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃/长按归中）"
                     : "手柄: 已连接 · BMI270 标定中（开机保持握稳 3 秒）")
                 : "手柄: 未连接（USB 串口自动扫描中，插入固件后自动接管，键鼠不受影响）");
         GUI.color = Color.white;

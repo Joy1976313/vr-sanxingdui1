@@ -147,7 +147,7 @@ public sealed class CampaignTool : MonoBehaviour
         if (fragment)
             fragment.transform.position = ray.GetPoint(carryDistance);
 
-        bool use = keyboard?.fKey.isPressed == true || TriggerHeld();
+        bool use = keyboard?.fKey.isPressed == true || WandLink.FHeld || TriggerHeld();
         if (use && !previousUse) Use(ray);
         previousUse = use;
     }

@@ -117,16 +117,18 @@ void loop() {
   }
 #endif
 
-  // —— 静止 3 秒标定陀螺零偏（开机保持握稳） ——
+  // —— 静止 3 秒标定陀螺零偏（开机保持握稳）；BMI270 未初始化成功时不能标定 ——
   if (!calibrated) {
-    gAccum[0] += gx; gAccum[1] += gy; gAccum[2] += gz; calibCount++;
-    if (now - calibStart >= 3000 && calibCount > 100) {
-      gb[0] = gAccum[0] / calibCount;
-      gb[1] = gAccum[1] / calibCount;
-      gb[2] = gAccum[2] / calibCount;
-      roll = pitch = yaw = 0;
-      calibrated = true;
-      Serial.println("[姿态] 零偏标定完成，开始解算");
+    if (bmiOk) {
+      gAccum[0] += gx; gAccum[1] += gy; gAccum[2] += gz; calibCount++;
+      if (now - calibStart >= 3000 && calibCount > 100) {
+        gb[0] = gAccum[0] / calibCount;
+        gb[1] = gAccum[1] / calibCount;
+        gb[2] = gAccum[2] / calibCount;
+        roll = pitch = yaw = 0;
+        calibrated = true;
+        Serial.println("[姿态] 零偏标定完成，开始解算");
+      }
     }
   } else if (bmiOk) {
     // 陀螺积分 + 加速度互补修正（roll/pitch）；yaw 仅积分（缓慢漂移，归中键纠正）
@@ -161,7 +163,7 @@ void loop() {
       digitalRead(PIN_TRIGGER) ? 0 : 1,
       digitalRead(PIN_B1) ? 0 : 1,
       digitalRead(PIN_B2) ? 0 : 1,
-      calibrated ? 1 : 0,
+      (calibrated && bmiOk) ? 1 : 0,
       qw, qx, qy, qz);
     Serial.println(buf);
   }
