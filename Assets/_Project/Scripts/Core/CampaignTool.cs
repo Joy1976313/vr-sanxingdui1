@@ -246,7 +246,7 @@ public sealed class CampaignTool : MonoBehaviour
 
         GameObject sceneStaff = GameObject.Find("Gold staff \u00B7 1.42 m")
                               ?? GameObject.Find("Gold staff \u00B7 1.42 m (备用)");
-        if (sceneStaff != null)
+        if (sceneStaff != null && sceneStaff.GetComponentInChildren<MeshRenderer>() != null)
         {
             var preset = AddTo(sceneStaff, true);
             if (camera) preset.EquipAfterTransfer(camera);
