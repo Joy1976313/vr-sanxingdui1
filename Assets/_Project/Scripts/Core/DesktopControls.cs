@@ -404,6 +404,15 @@ public sealed class DesktopControls : MonoBehaviour
 
     void DriveMovement(Keyboard kb)
     {
+
+        // ValleyFlight owns the CharacterController while carrying the player.
+        var valley = FindFirstObjectByType<ValleyFlight>();
+        if (valley && valley.IsFlying)
+        {
+            verticalVelocity = 0f;
+            return;
+        }
+
         var origin = FindFirstObjectByType<XROrigin>();
         if (origin == null || origin.Camera == null) return;
         var rootT = origin.Origin.transform;
