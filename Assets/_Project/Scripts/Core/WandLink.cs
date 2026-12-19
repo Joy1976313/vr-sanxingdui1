@@ -21,6 +21,7 @@ using UnityEngine.InputSystem;
 ///   侧键2    = 跳跃；长按 0.8 秒 = 指向归中（对准当前视线方向）
 ///   BMI270   = 手柄指向——桌面模式 E 的射线、普通模式金杖光束都跟随这个方向（"枝头指向"）
 /// </summary>
+[DefaultExecutionOrder(-10001)]
 public sealed class WandLink : MonoBehaviour
 {
     [Header("指向（BMI270 装配朝向不同就改这里，配合指向归中使用）")]
@@ -45,9 +46,11 @@ public sealed class WandLink : MonoBehaviour
         public float qw, qx, qy, qz;
     }
 
+    static WandLink instance;
     readonly object gate = new object();
     Packet latest;
     bool hasLatest;
+    bool pendingTriggerPress;
     int lastArriveTick = int.MinValue;
 
     // ---------- 串口 P/Invoke（与 ImuHeadTracking 同款：DTR/RTS 保持禁用，避免打开串口复位板子） ----------
@@ -118,6 +121,7 @@ public sealed class WandLink : MonoBehaviour
         if (WandShaftValid)
             WandShaftAxis = new Vector3(PlayerPrefs.GetFloat("WandShaft.x"),
                 PlayerPrefs.GetFloat("WandShaft.y"), PlayerPrefs.GetFloat("WandShaft.z")).normalized;
+        if (instance) return;
         var go = new GameObject("WandLink");
         DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
@@ -126,6 +130,16 @@ public sealed class WandLink : MonoBehaviour
 
     void OnEnable()
     {
+        if (instance && instance != this)
+        {
+            enabled = false;
+            return;
+        }
+
+        instance = this;
+#if UNITY_EDITOR
+        orientationEnabled = UnityEditor.EditorPrefs.GetBool(OrientationPreference, true);
+#endif
         running = true;
         thread = new Thread(ThreadLoop) { IsBackground = true };
         thread.Start();
@@ -134,6 +148,8 @@ public sealed class WandLink : MonoBehaviour
 
     void OnDisable()
     {
+        if (instance != this) return;
+        instance = null;
         running = false;
         thread?.Join(600);
         thread = null;
@@ -173,9 +189,11 @@ public sealed class WandLink : MonoBehaviour
             finally
             {
                 if (h != IntPtr.Zero) CloseHandle(h);
-                lock (gate) { hasLatest = false; }
-                Connected = AimValid = false;
-                ClearStatics();
+                lock (gate)
+                {
+                    hasLatest = false;
+                    pendingTriggerPress = false;
+                }
             }
             if (running) Thread.Sleep(400);
         }
@@ -317,6 +335,8 @@ public sealed class WandLink : MonoBehaviour
         if (p == null) return;
         lock (gate)
         {
+            if (p.trig != 0 && (!hasLatest || latest.trig == 0))
+                pendingTriggerPress = true;
             latest = p;
             hasLatest = true;
             lastArriveTick = Environment.TickCount;
@@ -334,12 +354,20 @@ public sealed class WandLink : MonoBehaviour
             pendingSavePort = null;
         }
 
-        WandAimUpdate();
+        if (orientationEnabled) WandAimUpdate();
 
         Packet p;
         bool has;
         int arrive;
-        lock (gate) { p = latest; has = hasLatest; arrive = lastArriveTick; }
+        bool triggerPressed;
+        lock (gate)
+        {
+            p = latest;
+            has = hasLatest;
+            arrive = lastArriveTick;
+            triggerPressed = pendingTriggerPress;
+            pendingTriggerPress = false;
+        }
 
         Connected = has && Environment.TickCount - arrive < 500;
         if (Connected && !loggedConnect)
@@ -367,12 +395,12 @@ public sealed class WandLink : MonoBehaviour
 
         bool trig = p.trig != 0;
         EHeld = trig;
-        EPressed = trig && prev.trig == 0;
+        EPressed = triggerPressed;
         FHeld = p.b1 != 0;
         JumpPressed = p.b2 != 0 && prev.b2 == 0;
 
         // 侧键2 长按 0.8s = 指向归中（对准当前视线）
-        if (p.b2 != 0)
+        if (orientationEnabled && p.b2 != 0)
         {
             b2HeldTime += Time.unscaledDeltaTime;
             if (b2HeldTime >= 0.8f && !recenteredThisHold)
@@ -387,7 +415,7 @@ public sealed class WandLink : MonoBehaviour
             recenteredThisHold = false;
         }
 
-        AimValid = p.cal != 0;
+        AimValid = orientationEnabled && p.cal != 0;
         if (AimValid)
         {
             // Unity 的 Quaternion 构造函数顺序是 (x, y, z, w)，固件 JSON 是 qw/qx/qy/qz
@@ -399,6 +427,27 @@ public sealed class WandLink : MonoBehaviour
 
         prev = p;
     }
+
+#if UNITY_EDITOR
+    static string OrientationPreference => "Sanxingdui.WandOrientation." + Application.dataPath;
+    static bool orientationEnabled;
+
+    [UnityEditor.MenuItem("三星堆/手柄朝向传感器")]
+    static void ToggleOrientation()
+    {
+        orientationEnabled = !UnityEditor.EditorPrefs.GetBool(OrientationPreference, true);
+        UnityEditor.EditorPrefs.SetBool(OrientationPreference, orientationEnabled);
+    }
+
+    [UnityEditor.MenuItem("三星堆/手柄朝向传感器", true)]
+    static bool ValidateOrientationMenu()
+    {
+        UnityEditor.Menu.SetChecked("三星堆/手柄朝向传感器", UnityEditor.EditorPrefs.GetBool(OrientationPreference, true));
+        return true;
+    }
+#else
+    const bool orientationEnabled = true;
+#endif
 
     void WandAimUpdate()
     {
@@ -492,7 +541,9 @@ public sealed class WandLink : MonoBehaviour
             Connected
                 ? (AimValid
                     ? $"手柄: 已连接 · 指向有效·杖轴{(WandShaftValid ? "已标定" : "未标定(Ctrl+F7)")}  Aim=({AimDirection.x:+0.00;-0.00},{AimDirection.y:+0.00;-0.00},{AimDirection.z:+0.00;-0.00})（摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃/长按归中）"
-                    : "手柄: 已连接 · BMI270 标定中（开机保持握稳 3 秒）")
+                    : orientationEnabled
+                        ? "手柄: 已连接 · BMI270 标定中（开机保持握稳 3 秒）"
+                        : "手柄: 已连接 · 朝向传感器已关闭 · 使用相机视线瞄准")
                 : "手柄: 未连接（USB 串口自动扫描中，插入固件后自动接管，键鼠不受影响）");
         GUI.color = Color.white;
     }

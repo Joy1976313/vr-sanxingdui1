@@ -9,6 +9,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 public sealed class CampaignTool : MonoBehaviour
 {
     private const float StaffReach = 12f;
+    private const float FragmentAimRadius = .18f;
 
     private XRGrabInteractable grab;
     private Collider pickupCollider;
@@ -46,9 +47,9 @@ public sealed class CampaignTool : MonoBehaviour
         bool first = true;
         foreach (var visual in GetComponentsInChildren<MeshRenderer>())
         {
-            foreach (var corner in BoundsCorners(visual.bounds))
+            foreach (var corner in BoundsCorners(visual.localBounds))
             {
-                var local = transform.InverseTransformPoint(corner);
+                var local = transform.InverseTransformPoint(visual.transform.TransformPoint(corner));
                 if (first) { bounds = new Bounds(local, Vector3.zero); first = false; }
                 else bounds.Encapsulate(local);
             }
@@ -56,7 +57,12 @@ public sealed class CampaignTool : MonoBehaviour
 
         var box = gameObject.AddComponent<BoxCollider>();
         box.center = bounds.center;
-        box.size = Vector3.Max(bounds.size, new Vector3(.19f,.16f,.19f));
+        // Imported model roots can have large scales. Specify the minimum pickup size in world metres.
+        Vector3 scale = transform.lossyScale;
+        var minimum = new Vector3(.19f / Mathf.Max(.001f, Mathf.Abs(scale.x)),
+            .16f / Mathf.Max(.001f, Mathf.Abs(scale.y)),
+            .19f / Mathf.Max(.001f, Mathf.Abs(scale.z)));
+        box.size = Vector3.Max(bounds.size, minimum);
         pickupCollider = box;
         var body = gameObject.AddComponent<Rigidbody>();
         body.isKinematic = true;
@@ -99,13 +105,13 @@ public sealed class CampaignTool : MonoBehaviour
     {
         var camera = Camera.main;
         var keyboard = Keyboard.current;
-        bool pickupHeld = keyboard?.eKey.isPressed == true || WandLink.EHeld;   // 手柄扳机 = E 等效
+        bool pickupHeld = keyboard?.eKey.isPressed == true;
         if (!pickupHeld) pickupArmed = true;
         if (pickupHeld && pickupArmed)
         {
             pickupArmed = false;
-            if (camera && !InHand && Vector3.Distance(camera.transform.position,pickupCollider.bounds.center) < 2.8f)
-                CarryWithCamera(camera);
+            if (camera && Vector3.Distance(camera.transform.position, pickupCollider.bounds.center) < 2.8f)
+                TryPickUp(camera);
         }
 
         if (!InHand)
@@ -145,7 +151,10 @@ public sealed class CampaignTool : MonoBehaviour
             Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
         beam.SetPosition(1,hitSurface ? surface.point : ray.GetPoint(StaffReach));
         if (fragment)
+        {
             fragment.transform.position = ray.GetPoint(carryDistance);
+            fragment.ShowPlacementHint(fragment.CanPlaceWithStaff(ray, StaffReach));
+        }
 
         bool use = keyboard?.fKey.isPressed == true || WandLink.FHeld || TriggerHeld();
         if (use && !previousUse) Use(ray);
@@ -165,11 +174,13 @@ public sealed class CampaignTool : MonoBehaviour
         if (!isStaff || !InHand) return false;
         if (fragment)
         {
-            var held = fragment;
+            if (!fragment.TryPlaceWithStaff(ray, StaffReach))
+            {
+                fragment.ShowPlacementHint();
+                return false;
+            }
             fragment = null;
-            if (held.TryPlaceWithStaff(ray,StaffReach)) return true;
-            held.ReturnToRest();
-            return false;
+            return true;
         }
 
         // 太阳井：F=选中/取消滑镜（球形判定，不依赖碰撞体），选中后 Q/R 或扳机+摇杆拉动
@@ -179,14 +190,9 @@ public sealed class CampaignTool : MonoBehaviour
             return true;
         }
 
+        if (TryTakeFragment(ray)) return true;
         if (!Physics.Raycast(ray,out var hit,StaffReach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
             return false;
-        if (hit.collider.GetComponentInParent<SolarDialPiece>() is SolarDialPiece piece && piece.TryTakeWithStaff())
-        {
-            fragment = piece;
-            carryDistance = Mathf.Clamp(hit.distance,1.4f,4f);
-            return true;
-        }
         if (hit.collider.GetComponentInParent<SolarWellExit>() is SolarWellExit door)
         {
             door.OpenAfterDrawing();
@@ -195,10 +201,70 @@ public sealed class CampaignTool : MonoBehaviour
         return false;
     }
 
+    internal static bool TryUsePuzzleTrigger(Camera view)
+    {
+        var staff = System.Array.Find(FindObjectsByType<CampaignTool>(FindObjectsSortMode.None),
+            tool => tool.isStaff && tool.carriedBy == view);
+        if (!staff) return false;
+
+        var eye = view.transform;
+        var direction = WandLink.AimValid ? WandLink.AimDirection : eye.forward;
+        var ray = new Ray(eye.position + direction * .15f, direction);
+        if (WellSlideInteraction.Instance is { } slideInteraction)
+        {
+            var viewRay = new Ray(eye.position + eye.forward * .15f, eye.forward);
+            return slideInteraction.BeginWandAdjustment(ray, viewRay);
+        }
+        if (staff.fragment)
+        {
+            staff.Use(ray);
+            return true;
+        }
+        return staff.TryTakeFragment(ray);
+    }
+
+    private bool TryTakeFragment(Ray ray)
+    {
+        if (Physics.Raycast(ray, out var exact, StaffReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+            TryTakeFragment(exact.collider.GetComponentInParent<SolarDialPiece>(), exact.distance)) return true;
+
+        SolarDialPiece nearest = null;
+        float nearestDistance = StaffReach;
+        foreach (var hit in Physics.SphereCastAll(ray, FragmentAimRadius, StaffReach,
+                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.distance >= nearestDistance) continue;
+            var piece = hit.collider.GetComponentInParent<SolarDialPiece>();
+            if (!piece || piece.Installed) continue;
+            if (Physics.Linecast(ray.origin, hit.point, out var surface, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore) && surface.collider.GetComponentInParent<SolarDialPiece>() != piece)
+                continue;
+            nearest = piece;
+            nearestDistance = hit.distance;
+        }
+        return TryTakeFragment(nearest, nearestDistance);
+    }
+
+    private bool TryTakeFragment(SolarDialPiece piece, float distance)
+    {
+        if (!piece || !piece.TryTakeWithStaff()) return false;
+        fragment = piece;
+        carryDistance = Mathf.Clamp(distance, 1.4f, 4f);
+        piece.ShowPlacementHint();
+        return true;
+    }
+
     private void ReturnFragment()
     {
         fragment.ReturnToRest();
         fragment = null;
+    }
+
+    internal bool TryPickUp(Camera view)
+    {
+        if (!isActiveAndEnabled || InHand || !view) return false;
+        CarryWithCamera(view);
+        return true;
     }
 
     private void CarryWithCamera(Camera view)
@@ -279,6 +345,3 @@ public sealed class CampaignTool : MonoBehaviour
         return staff;
     }
 }
-
-
-

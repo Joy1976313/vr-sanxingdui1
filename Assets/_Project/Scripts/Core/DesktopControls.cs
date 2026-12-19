@@ -134,13 +134,15 @@ public sealed class DesktopControls : MonoBehaviour
         }
 
         var kb = Keyboard.current;
-        if (kb == null) return;
-        if (kb.f4Key.wasPressedThisFrame) SetActive(!Active);
+        if (kb?.f4Key.wasPressedThisFrame == true) SetActive(!Active);
         if (!Active) return;
-        HandleCursor(kb);
-        ApplyLook();
-        DriveMovement(kb);
+        if (kb != null)
+        {
+            HandleCursor(kb);
+            ApplyLook();
+        }
         HandleGrab(kb);
+        if (kb != null) DriveMovement(kb);
     }
 
     static void PruneDuplicateEventSystems()
@@ -435,13 +437,11 @@ public sealed class DesktopControls : MonoBehaviour
         if (kb.sKey.isPressed) wasd.y -= 1f;
         if (kb.aKey.isPressed) wasd.x -= 1f;
         if (kb.dKey.isPressed) wasd.x += 1f;
-        var wandMove = WandLink.MoveInput;                // 自制手柄摇杆（模拟量，与 WASD 叠加）
-        if (WellSlideInteraction.SuppressWandMoveX)
-            wandMove.x = 0f;                              // 扳机+选中滑镜：摇杆 X 让给调镜，不驱动行走
-        wasd += wandMove;
+        bool adjustingMirror = WellSlideInteraction.SuppressWandMovement;
+        if (!adjustingMirror) wasd += WandLink.MoveInput;
         if (wasd != Vector2.zero) lastPlayerMove = Time.unscaledTime;   // 玩家在主动走动
 
-        float speed = WalkSpeed * ((kb.leftShiftKey.isPressed || WandLink.Sprint) ? SprintMultiplier : 1f);
+        float speed = WalkSpeed * ((kb.leftShiftKey.isPressed || (!adjustingMirror && WandLink.Sprint)) ? SprintMultiplier : 1f);
         var cam = origin.Camera.transform;
         Vector3 fwd = cam.forward; fwd.y = 0f;
         if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
@@ -481,18 +481,52 @@ public sealed class DesktopControls : MonoBehaviour
         }
     }
 
+    static bool CastInteractionRay(Vector3 origin, Vector3 direction, out RaycastHit hit) =>
+        Physics.Raycast(origin, direction, out hit, GrabRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+    static bool IsInteractionTarget(Collider target) =>
+        target.GetComponentInParent<CampaignTool>() ||
+        target.GetComponentInParent<PushGate>() ||
+        target.GetComponentInParent<SolarWellExit>() ||
+        target.GetComponentInParent<GoldenMaskWearable>() ||
+        target.GetComponentInParent<HingeJoint>();
+
     void HandleGrab(Keyboard kb)
     {
-        bool eHeld = kb.eKey.isPressed || WandLink.EHeld;                // 手柄扳机按住 = E 按住
-        bool eEdge = kb.eKey.wasPressedThisFrame || WandLink.EPressed;   // 手柄扳机按下沿 = E 点按
+        bool keyHeld = kb?.eKey.isPressed == true;
+        bool keyPressed = kb?.eKey.wasPressedThisFrame == true;
+        bool triggerHeld = WandLink.EHeld;
+        bool triggerPressed = WandLink.EPressed;
+        if (!keyHeld && !keyPressed && !triggerHeld && !triggerPressed) return;
+
+        bool useTrigger = triggerPressed || (triggerHeld && !keyPressed && !keyHeld);
+        bool interactHeld = useTrigger ? triggerHeld : keyHeld;
+        bool interactPressed = useTrigger ? triggerPressed : keyPressed;
         var origin = FindFirstObjectByType<XROrigin>();
         if (origin == null || origin.Camera == null) return;
+        if (useTrigger && interactPressed && CampaignTool.TryUsePuzzleTrigger(origin.Camera)) return;
+
         var cam = origin.Camera.transform;
-        // 手柄在线时射线走 BMI270 指向（"枝头指向"），否则沿视线
-        var aimDir = WandLink.AimValid ? WandLink.AimDirection : cam.forward;
-        if (!Physics.Raycast(cam.position, aimDir, out var hit, GrabRange,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        var aimDir = useTrigger && WandLink.AimValid ? WandLink.AimDirection : cam.forward;
+        bool hitSomething = CastInteractionRay(cam.position, aimDir, out var hit);
+        if (useTrigger && WandLink.AimValid && (!hitSomething || !IsInteractionTarget(hit.collider)) &&
+            CastInteractionRay(cam.position, cam.forward, out var viewHit) && IsInteractionTarget(viewHit.collider))
+        {
+            aimDir = cam.forward;
+            hit = viewHit;
+            hitSomething = true;
+        }
+
+        if (useTrigger && interactPressed && DebugMode.Enabled)
+            Debug.Log("[手柄] 收到扳机按下：" + (hitSomething ? hit.collider.name : "三米内未命中物体"));
+        if (!hitSomething) return;
+
+        if (useTrigger && interactPressed && hit.collider.GetComponentInParent<CampaignTool>() is { } tool)
+        {
+            if (tool.TryPickUp(origin.Camera))
+                Debug.Log("[手柄] 扳机：已拾取 " + tool.name);
             return;
+        }
 
         // 物理铰链门（序章出口）优先处理：长按 E/扳机持续推门（渐开），点按轻推一下。
         // 每帧射线仍需命中门体（看向别处即停手）；角速度超上限不再加力，杜绝旧版"一按撞飞"
@@ -504,12 +538,12 @@ public sealed class DesktopControls : MonoBehaviour
             push.Normalize();
             if (leafRb.angularVelocity.magnitude < DoorMaxAngularSpeed)
             {
-                if (eHeld)
+                if (interactHeld)
                 {
                     // Acceleration 模式与门质量无关：抵着门匀加速，约 1 秒开满
                     leafRb.AddForceAtPosition(push * DoorPushAcceleration, hit.point, ForceMode.Acceleration);
                 }
-                else if (eEdge)
+                else if (interactPressed)
                 {
                     leafRb.AddForceAtPosition(push * DoorTapImpulse, hit.point, ForceMode.VelocityChange);
                     StartCoroutine(CampaignReturn.Show("长按 E（手柄：按住扳机）持续推门", 2f));
@@ -518,7 +552,7 @@ public sealed class DesktopControls : MonoBehaviour
             return;
         }
 
-        if (!eEdge) return;   // 以下交互只响应按下沿
+        if (!interactPressed) return;   // 以下交互只响应按下沿
         var maskHint = hit.collider.GetComponentInParent<GoldenMaskWearable>();
         if (maskHint != null && !maskHint.IsEquipped)
         {
@@ -538,10 +572,9 @@ public sealed class DesktopControls : MonoBehaviour
         if (gate != null)
         {
             gate.OpenAutomatically(gate.OpenTarget);   // 按门自身配置的开幅自动推开
-            Debug.Log("[桌面控制] E：已推开门 " + hit.collider.name);
+            Debug.Log((useTrigger ? "[手柄] 扳机" : "[桌面控制] E") + "：已推开门 " + hit.collider.name);
             return;
         }
-        Debug.Log("[桌面控制] E：注视目标 " + hit.collider.name +
-                  "（金杖/神鸟/日晷碎片等道具请用 CampaignTool 的 E 拾取、F 使用）");
+
     }
 }

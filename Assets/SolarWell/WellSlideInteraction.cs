@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 /// 太阳井滑轨镜的"选中-拉动"交互（金杖光束指向触发，桌面键鼠与手柄同构）：
 /// - F 选中/取消：球形判定（镜心距光束 <0.65m 即命中，不依赖碰撞体，杜绝"按 F 没反应"）；
 /// - 键盘：Q 按住向左拉、R 按住向右拉（displacement 减/增，滑轨全称 ±0.49m）；
-/// - 手柄：按住扳机（WandLink.EHeld）推摇杆左右；选中+扳机期间摇杆 X 不驱动行走；
+/// - 手柄：对准镜子扣扳机选中，按住扳机左右推摇杆调整滑轨；松开恢复行走。
 /// - 选中反馈：镜子套金色脉冲光环（LineRenderer，跟随滑块移动）。
 /// 由 WellOptics.Start 创建并注入 mirrors；光路接通判定仍在 WellOptics。
 /// </summary>
@@ -18,8 +18,8 @@ public sealed class WellSlideInteraction : MonoBehaviour
 
     public static WellSlideInteraction Instance { get; private set; }
 
-    /// <summary>选中镜且扳机按住：DesktopControls 据此屏蔽手柄摇杆 X 的行走分量（X 让给调镜）。</summary>
-    public static bool SuppressWandMoveX => Instance != null && Instance.selected != null && WandLink.EHeld;
+    /// <summary>选中镜且扳机按住时，手柄摇杆专用于调镜。</summary>
+    public static bool SuppressWandMovement => Instance != null && Instance.selected != null && WandLink.EHeld;
 
     private WellSlide[] slides;
     private WellSlide selected;
@@ -52,6 +52,16 @@ public sealed class WellSlideInteraction : MonoBehaviour
             return;
         }
         SetSelected(hit);
+    }
+
+    internal bool BeginWandAdjustment(Ray staffRay, Ray viewRay)
+    {
+        var hit = ClosestSlide(staffRay) ?? ClosestSlide(viewRay);
+        if (hit != null && hit != selected)
+            SetSelected(hit);
+
+        // Holding the same trigger again resumes adjustment of the selected mirror.
+        return selected != null;
     }
 
     private void Update()
@@ -119,7 +129,7 @@ public sealed class WellSlideInteraction : MonoBehaviour
         EnsureRing();
         ring.enabled = true;
         if (!silent)
-            StartCoroutine(CampaignReturn.Show("已选中滑镜 —— 按住 Q 左移 / R 右移（手柄：按住扳机推摇杆）；瞄准它再按 F 取消", 4f));
+            StartCoroutine(CampaignReturn.Show("已选中滑镜\n按住扳机，左右推摇杆调镜。键盘可用 Q / R，F 取消选中。", 4f));
     }
 
     private void EnsureRing()

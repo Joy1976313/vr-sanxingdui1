@@ -11,7 +11,9 @@ public sealed class SolarDialPiece : MonoBehaviour
     [SerializeField] private XRGrabInteractable grab;
     [SerializeField] private GameObject outline;
 
+    private const float SlotAimRadius = .60f;
     private Pose pickup;
+    private Renderer slotVisual;
     private int colliderRequest;
     public bool Installed { get; private set; }
 
@@ -21,11 +23,13 @@ public sealed class SolarDialPiece : MonoBehaviour
         slot = target;
         grab = interaction;
         outline = guide;
+        slotVisual = guide ? guide.GetComponentInChildren<Renderer>() : null;
     }
 
     private void Awake()
     {
         pickup = new Pose(transform.position, transform.rotation);
+        if (outline) slotVisual = outline.GetComponentInChildren<Renderer>();
         // Keep the collider available to the staff ray, but remove bare-hand selection.
         grab.enabled = false;
         FitCollidersToVisual();
@@ -75,16 +79,25 @@ public sealed class SolarDialPiece : MonoBehaviour
         return true;
     }
 
+    internal bool CanPlaceWithStaff(Ray ray, float reach)
+    {
+        Vector3 target = slotVisual ? slotVisual.bounds.center : slot.position;
+        Vector3 offset = target - ray.origin;
+        float distance = Vector3.Dot(offset, ray.direction);
+        if (distance <= 0f || offset.sqrMagnitude > reach * reach ||
+            (ray.GetPoint(distance) - target).sqrMagnitude > SlotAimRadius * SlotAimRadius)
+            return false;
+
+        // The guide sits in the wall relief. Allow the relief's shallow front face.
+        if (Physics.Raycast(ray.origin, offset.normalized, Mathf.Max(0f, offset.magnitude - .65f),
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            return false;
+        return true;
+    }
+
     internal bool TryPlaceWithStaff(Ray ray, float reach)
     {
-        Vector3 offset = slot.position - ray.origin;
-        float distance = Vector3.Dot(offset,ray.direction);
-        if (distance <= 0 || distance > reach ||
-            (ray.GetPoint(distance) - slot.position).sqrMagnitude > .40f*.40f)
-            return false;
-        if (Physics.Raycast(ray,out var blocker,Mathf.Max(0,distance-.32f),
-                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
-            return false;
+        if (!CanPlaceWithStaff(ray, reach)) return false;
         transform.SetPositionAndRotation(slot.position,slot.rotation);
         Installed = true;
         outline.SetActive(false);
@@ -92,10 +105,13 @@ public sealed class SolarDialPiece : MonoBehaviour
         return true;
     }
 
+    internal void ShowPlacementHint(bool ready = false) => puzzle.ShowPlacementHint(ready);
+
     internal void ReturnToRest()
     {
         if (Installed) return;
         transform.SetPositionAndRotation(pickup.position,pickup.rotation);
+        puzzle.UpdateProgress();
         colliderRequest++;
         StartCoroutine(EnableCollidersWhenPlayerClear(colliderRequest));
     }

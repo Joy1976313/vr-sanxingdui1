@@ -56,6 +56,13 @@ public sealed class SolarDialPuzzle : MonoBehaviour
         StartCoroutine(RaiseSeal());
     }
 
+    internal void ShowPlacementHint(bool ready)
+    {
+        if (IsComplete) return;
+        string text = ready ? "可以归位\n扣扳机或按 F 吸附碎片" : "已拿起碎片\n把金杖光束对准对应的凹槽";
+        if (progress.text != text) progress.text = text;
+    }
+
     private IEnumerator RaiseSeal()
     {
         Transform seal = barrier.transform;

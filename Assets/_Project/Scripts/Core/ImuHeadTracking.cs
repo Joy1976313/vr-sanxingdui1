@@ -513,6 +513,9 @@ public sealed class ImuHeadTracking : MonoBehaviour
 
         while (running)
         {
+            double now = MonoNow();
+            if (!accepted && now > acceptDeadline) break;
+            if (accepted && now - lastValid > 15) break;
             if (resetRequested)
             {
                 fusion.Reset();
@@ -525,9 +528,6 @@ public sealed class ImuHeadTracking : MonoBehaviour
             }
             if (got == 0)
             {
-                double now = MonoNow();
-                if (!accepted && now > acceptDeadline) break;      // 这个口上不是 IMU 固件 → 试下一个
-                if (now - lastValid > 15) break;                   // 数据流断了 → 重连
                 if (now - lastValid > 5 && !stallWarned)
                 {
                     stallWarned = true;
@@ -544,6 +544,9 @@ public sealed class ImuHeadTracking : MonoBehaviour
                     if (lineBuf.Count == 0) continue;
                     var text = System.Text.Encoding.ASCII.GetString(lineBuf.ToArray()).Trim('\r');
                     lineBuf.Clear();
+                    if (!accepted && text.StartsWith("{", StringComparison.Ordinal) &&
+                        text.Contains("\"jx\"") && text.Contains("\"trig\""))
+                        return;  // 手柄固件，让 WandLink 接管此串口。
                     var s = ParseSample(text);
                     if (s == null) continue;
                     if (!accepted)
