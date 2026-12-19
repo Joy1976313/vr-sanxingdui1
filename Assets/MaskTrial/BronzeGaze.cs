@@ -13,11 +13,17 @@ public sealed class BronzeGaze : MonoBehaviour
     bool intro;
     float nextHint;
     Light lamp;
-    GameObject[] rings;      // 纵目符环：悬浮在铜像印记上方（当前目标脉动）
-    GameObject[] fills;      // 符环内的凝视进度盘（0→满）
+    GameObject[] pillars;    // 引光柱：细光柱标记当前目标铜像（转场/远看可见）
     GameObject[] glyphs;     // 地面符印：必须站进符印才计数（加入走位要素）
     Vector3[] spots;
     LineRenderer beam;       // 纵目连线：凝视中从铜像"眼睛"连到玩家面具的光束
+
+    // —— 铜像发光（与下一关石像守卫"定身金光"同款：菲涅尔边缘光叠层） ——
+    static Shader fresnelShader;
+    const float RimPower = 3f;
+    static readonly Color GlowColor = new Color(1f, 0.78f, 0.25f);
+    Renderer[][] statueRenderers;
+    bool[] statueGlowing;
 
     void Start()
     {
@@ -26,22 +32,23 @@ public sealed class BronzeGaze : MonoBehaviour
         var statues=FindObjectsByType<Transform>(FindObjectsSortMode.None)
             .Where(t=>t.name=="Offering | kneeling bronze").OrderByDescending(t=>t.position.z).ToArray();
         if(statues.Length!=3){Debug.LogError("Missing gallery bronzes");return;}
-        rings=new GameObject[3];fills=new GameObject[3];glyphs=new GameObject[3];spots=new Vector3[3];
+        statueRenderers=new Renderer[3][];statueGlowing=new bool[3];
+        pillars=new GameObject[3];glyphs=new GameObject[3];spots=new Vector3[3];
         for(int i=0;i<3;i++){
-            var rs=statues[i].GetComponentsInChildren<Renderer>();
+            statueRenderers[i]=statues[i].GetComponentsInChildren<Renderer>();
+            var rs=statueRenderers[i];
             var bounds=rs[0].bounds;
             foreach(var r in rs)bounds.Encapsulate(r.bounds);
             marks[i]=new GameObject("纵目印记 "+(i+1)).transform;
             marks[i].SetParent(statues[i],true);
             marks[i].position=bounds.center+Vector3.up*.28f;
-            // 纵目符环 + 进度盘：悬浮在印记上方，远看可见（暗厅里的实体提示，替代纯点光）
-            rings[i]=Disc(bounds.center+Vector3.up*.62f,.42f,new Color(1f,.62f,.16f));
-            rings[i].name="纵目符环 "+(i+1);
-            fills[i]=Disc(bounds.center+Vector3.up*.62f,.30f,new Color(1f,.85f,.4f));
-            fills[i].transform.SetParent(rings[i].transform,false);
-            fills[i].transform.localScale=new Vector3(.02f,.02f,.02f);
-            // 地面符印：拉向大厅中轴保证落在可行走石面上
-            var spot=new Vector3(statues[i].position.x,.08f,
+            // 引光柱：细光柱从印记向上，只标记当前目标铜像
+            pillars[i]=Column(marks[i].position+Vector3.up*.55f,.06f,1.1f,new Color(1f,.62f,.16f));
+            pillars[i].name="纵目引光柱 "+(i+1);
+            pillars[i].SetActive(false);
+            // 地面符印：贴着铜像脚下的台面（沿大厅中轴方向拉出 2.4m）
+            var spot=new Vector3(statues[i].position.x,
+                statues[i].position.y+.04f,
                 statues[i].position.z+(statues[i].position.z>=0?-2.4f:2.4f));
             spots[i]=spot;
             glyphs[i]=Disc(spot,.5f,new Color(1f,.62f,.16f));
@@ -62,11 +69,22 @@ public sealed class BronzeGaze : MonoBehaviour
         beam.enabled=false;
     }
 
-    // 发光圆盘（基本几何体，无新模型）：纵目符环/进度盘/地面符印共用
+    // 发光圆盘/光柱（基本几何体，无新模型）：符印、引光柱共用
     GameObject Disc(Vector3 pos,float radius,Color color){
         var g=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         g.transform.position=pos;
         g.transform.localScale=new Vector3(radius*2f,.015f,radius*2f);
+        g.GetComponent<Collider>().enabled=false;
+        var r=g.GetComponent<Renderer>();
+        r.sharedMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        r.sharedMaterial.color=color;
+        return g;
+    }
+
+    GameObject Column(Vector3 pos,float radius,float height,Color color){
+        var g=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        g.transform.position=pos;
+        g.transform.localScale=new Vector3(radius*2f,height,radius*2f);
         g.GetComponent<Collider>().enabled=false;
         var r=g.GetComponent<Renderer>();
         r.sharedMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
@@ -83,6 +101,38 @@ public sealed class BronzeGaze : MonoBehaviour
         g.GetComponent<Renderer>().sharedMaterial=material;
     }
 
+    // 铜像定身金光（与 GuardianCtrl 同款：叠加菲涅尔边缘光材质槽，只亮轮廓不亮整体）
+    void SetStatueGlow(int i,bool on){
+        if(statueGlowing[i]==on)return;
+        statueGlowing[i]=on;
+        if(fresnelShader==null)fresnelShader=Shader.Find("Shader Graphs/Unlit_Fresnel");
+        foreach(var r in statueRenderers[i]){
+            var mats=r.sharedMaterials;
+            if(on){
+                var fres=new Material(fresnelShader);
+                fres.SetColor("_BaseColor",Color.clear);
+                fres.SetColor("_RimColor",GlowColor);
+                fres.SetFloat("_RimPower",RimPower);
+                var withRim=new Material[mats.Length+1];
+                for(int k=0;k<mats.Length;k++)withRim[k]=mats[k];
+                withRim[mats.Length]=fres;
+                r.sharedMaterials=withRim;
+            }else{
+                var trimmed=new System.Collections.Generic.List<Material>();
+                foreach(var m in r.sharedMaterials)
+                    if(!m.HasProperty("_RimColor"))trimmed.Add(m);
+                r.sharedMaterials=trimmed.ToArray();
+            }
+        }
+    }
+
+    // 凝视射线：眼动追踪在线时用校准后的真实视线，否则回退视野中心（两者共用同一判定）
+    Ray GazeRayFrom(Camera eye){
+        var gt=GazeTracker.Instance;
+        if(gt!=null&&gt.HasDirection)return gt.GazeRay;
+        return new Ray(eye.transform.position,eye.transform.forward);
+    }
+
     void Update(){
         var eye=Camera.main;
         if(!eye||!seal||Solved)return;
@@ -91,48 +141,53 @@ public sealed class BronzeGaze : MonoBehaviour
         lamp.enabled=ready&&p.x>20&&p.x<46;
         if(!lamp.enabled){focus=0;return;}
         if(!intro){intro=true;Hint("纵目 · 三印共鸣\n站上地面符印，凝视铜像一秒，逐一唤醒。",4);}
-        // 当前目标符环脉动，已完成/未轮到的暗淡
-        for(int i=0;i<3;i++){
-            bool active=i==count;
-            if(rings[i]==null)continue;
-            if(i<count)rings[i].SetActive(false);
-            else{
-                rings[i].SetActive(true);
-                float pulse=1f+.08f*Mathf.Sin(Time.time*4f);
-                if(i==count)rings[i].transform.localScale=new Vector3(.84f*pulse,.015f,.84f*pulse);
-            }
-        }
+        // 引光柱只标记当前目标
+        for(int i=0;i<3;i++)
+            if(pillars[i]!=null)pillars[i].SetActive(i==count);
+        var ray=GazeRayFrom(eye);
         var mark=marks[count].position;
-        var delta=mark-p;
+        var delta=mark-ray.origin;
         var flat=new Vector3(p.x-spots[count].x,0,p.z-spots[count].z);
         bool onSpot=flat.sqrMagnitude<1.3f*1.3f;
         if(p.x>42&&Time.time>nextHint)Hint($"铜门尚未开启 · {count}/3\n回身看向展台，站上发光的符印。",3);
-        if(!onSpot||delta.magnitude>6.5f||Vector3.Angle(eye.transform.forward,delta)>14){
+        if(!onSpot||delta.magnitude>6.5f||Vector3.Angle(ray.direction,delta)>14){
             focus=0;beam.enabled=false;lamp.intensity=6;
-            if(fills[count]!=null)fills[count].transform.localScale=new Vector3(.02f,.02f,.02f);
             return;
         }
         focus+=Time.deltaTime;lamp.intensity=6+focus*7;
-        // 凝视反馈：纵目连线（铜像"眼睛"→玩家面具）+ 符环进度盘充能
+        // 凝视反馈：纵目连线（铜像"眼睛"→玩家面具/手柄指向）
         beam.enabled=true;
         beam.SetPosition(0,mark);
-        beam.SetPosition(1,p+eye.transform.forward*.12f);
-        float k=Mathf.Clamp01(focus/1.05f);
-        if(fills[count]!=null)fills[count].transform.localScale=new Vector3(.02f+.62f*k,.02f,.02f+.62f*k);
+        beam.SetPosition(1,ray.origin+ray.direction*.12f);
         if(focus<1.05f)return;
         focus=-.55f;count++;
         beam.enabled=false;
+        SetStatueGlow(count-1,true);   // 唤醒的铜像定身金光（与下一关石像守卫同款）
         Debug.Log("BRONZE GAZE "+count);
         if(Solved){
             lamp.enabled=false;seal.SetActive(false);
-            for(int i=0;i<3;i++){
-                if(rings[i]!=null)rings[i].SetActive(false);
-                if(fills[i]!=null)fills[i].SetActive(false);
+            for(int i=0;i<3;i++)
                 if(glyphs[i]!=null)glyphs[i].SetActive(false);
-            }
             CampaignReturn.PrepareMaskReturn();Hint("三像共鸣 · 铜门已开\n穿过前方石廊，避开守卫。",3);
         }
         else Hint($"铜像已唤醒 · {count}/3\n寻找下一束金光。",1.4f);
+    }
+
+    // 调试模式：凝视落点十字（眼动追踪在线时会跟着真实视线走，不再固定屏幕中心）
+    void OnGUI(){
+        if(!DebugMode.Enabled||Solved)return;
+        var eye=Camera.main;
+        if(eye==null||seal==null)return;
+        if(!(mask&&mask.IsEquipped&&route&&route.Completed))return;
+        if(eye.transform.position.x<20||eye.transform.position.x>46)return;
+        var gt=GazeTracker.Instance;
+        var vp=gt!=null?gt.GazeViewport:new Vector2(.5f,.5f);
+        var sp=eye.ViewportToScreenPoint(new Vector3(vp.x,vp.y,1f));
+        float cx=sp.x,cy=Screen.height-sp.y;
+        GUI.color=new Color(1f,.62f,.16f,.9f);
+        GUI.DrawTexture(new Rect(cx-9f,cy-.75f,18f,1.5f),Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(cx-.75f,cy-9f,1.5f,18f),Texture2D.whiteTexture);
+        GUI.color=Color.white;
     }
 
     void Hint(string s,float seconds){
@@ -148,8 +203,7 @@ public sealed class BronzeGaze : MonoBehaviour
         if(lamp!=null)lamp.enabled=false;
         if(beam!=null)beam.enabled=false;
         for(int i=0;i<3;i++){
-            if(rings!=null&&rings[i]!=null)rings[i].SetActive(false);
-            if(fills!=null&&fills[i]!=null)fills[i].SetActive(false);
+            SetStatueGlow(i,true);      // 三座铜像全部定身金光，与真实通关观感一致
             if(glyphs!=null&&glyphs[i]!=null)glyphs[i].SetActive(false);
         }
     }
