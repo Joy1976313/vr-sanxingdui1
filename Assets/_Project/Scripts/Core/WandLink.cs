@@ -183,6 +183,7 @@ public sealed class WandLink : MonoBehaviour
 
     // 扫描 COM1~64：串口被 IMU 头追/其他程序占用时会打开失败(error 5)，直接跳过
     static string lastGoodPort;   // 上次成功的手柄串口（PlayerPrefs 持久化，重开 Play 时免全段扫描）
+    static volatile string pendingSavePort;   // 串口线程记账，主线程落盘
     static double lastScanDiag;
 
     string OpenCandidate(out IntPtr h)
@@ -206,7 +207,7 @@ public sealed class WandLink : MonoBehaviour
         {
             lastScanDiag = MonoNow();
             if (busy > 0)
-                Debug.LogWarning($"[手柄] 扫描 COM1-64：{busy} 个口被占用(错误5，首个 COM{firstBusy}——Unity Play/串口监视器等持有)；无手柄数据");
+                Debug.LogWarning($"[手柄] 扫描 COM1-64：{busy} 个口被占用(错误5，首个 COM{firstBusy})；最常见的占用者是 Arduino IDE 的串口监视器/其他串口工具没关——关掉后自动连上");
             else
                 Debug.Log("[手柄] 扫描 COM1-64：未发现可打开的串口（手柄未插入？）");
         }
@@ -282,8 +283,7 @@ public sealed class WandLink : MonoBehaviour
                             accepted = true;
                             lastValid = now;
                             lastGoodPort = port;
-                            PlayerPrefs.SetString("WandLink.lastPort", port);
-                            PlayerPrefs.Save();
+                            pendingSavePort = port;   // 主线程统一落盘（PlayerPrefs 不能在串口线程调）
                             Debug.Log("[手柄] 已在 " + port + " 识别到手柄数据流，接管输入（断流自动回键鼠）");
                         }
                         continue;
@@ -318,6 +318,13 @@ public sealed class WandLink : MonoBehaviour
 
     void Update()
     {
+        if (pendingSavePort != null)
+        {
+            PlayerPrefs.SetString("WandLink.lastPort", pendingSavePort);
+            PlayerPrefs.Save();
+            pendingSavePort = null;
+        }
+
         WandAimUpdate();
 
         Packet p;
