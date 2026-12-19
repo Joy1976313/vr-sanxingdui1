@@ -1,0 +1,138 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// 太阳井滑轨镜的"选中-拉动"交互（金杖光束指向触发，桌面键鼠与手柄同构）：
+/// - F 选中/取消：球形判定（镜心距光束 <0.65m 即命中，不依赖碰撞体，杜绝"按 F 没反应"）；
+/// - 键盘：Q 按住向左拉、R 按住向右拉（displacement 减/增，滑轨全称 ±0.49m）；
+/// - 手柄：按住扳机（WandLink.EHeld）推摇杆左右；选中+扳机期间摇杆 X 不驱动行走；
+/// - 选中反馈：镜子套金色脉冲光环（URP/Unlit LineRenderer，跟随滑块移动）。
+/// 由 WellOptics.Start 创建并注入 mirrors；光路接通判定仍在 WellOptics。
+/// </summary>
+public sealed class WellSlideInteraction : MonoBehaviour
+{
+    public const float SelectRadius = .65f;   // 镜心到光束的命中距离
+    public const float SelectRange = 12f;     // 与金杖射程一致
+    public const float AdjustSpeed = .35f;    // 米/秒：从尽头拉到中位约 1.3s
+    const float RingRadius = .55f;
+
+    public static WellSlideInteraction Instance { get; private set; }
+
+    /// <summary>选中镜且扳机按住：DesktopControls 据此屏蔽手柄摇杆 X 的行走分量（X 让给调镜）。</summary>
+    public static bool SuppressWandMoveX => Instance != null && Instance.selected != null && WandLink.EHeld;
+
+    private WellSlide[] slides;
+    private WellSlide selected;
+    private LineRenderer ring;
+    private Material ringMaterial;
+
+    public void Setup(WellSlide[] slides)
+    {
+        this.slides = slides;
+        Instance = this;
+    }
+
+    private void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+        SetSelected(null, silent: true);
+        if (ringMaterial != null) Destroy(ringMaterial);
+    }
+
+    /// <summary>光路接通（WellOptics 完成判定）后调用：静默取消选中。</summary>
+    public static void ClearSelection() => Instance?.SetSelected(null, silent: true);
+
+    /// <summary>金杖按 F：光束命中某镜则切换选中，未命中保持现状（防误取消）。</summary>
+    public void HandleUse(Ray ray)
+    {
+        var hit = ClosestSlide(ray);
+        if (hit == null) return;
+        if (hit == selected)
+        {
+            SetSelected(null);
+            return;
+        }
+        SetSelected(hit);
+    }
+
+    private void Update()
+    {
+        if (selected != null)
+        {
+            float delta = 0f;
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.qKey.isPressed) delta -= 1f;   // Q 向左
+                if (kb.rKey.isPressed) delta += 1f;   // R 向右
+            }
+            if (WandLink.EHeld)
+                delta += Mathf.Clamp(WandLink.MoveInput.x, -1f, 1f);   // 扳机+摇杆
+            if (delta != 0f)
+                selected.Adjust(delta * AdjustSpeed * Time.deltaTime);
+        }
+        UpdateRing();
+    }
+
+    private WellSlide ClosestSlide(Ray ray)
+    {
+        if (slides == null) return null;
+        WellSlide best = null;
+        float bestOffset = SelectRadius;
+        foreach (var slide in slides)
+        {
+            if (slide == null || slide.Mirror == null) continue;
+            Vector3 toMirror = slide.Mirror.position - ray.origin;
+            float along = Vector3.Dot(toMirror, ray.direction);
+            if (along < .5f || along > SelectRange) continue;
+            float offset = Vector3.Cross(ray.direction, toMirror).magnitude;
+            if (offset < bestOffset)
+            {
+                bestOffset = offset;
+                best = slide;
+            }
+        }
+        return best;
+    }
+
+    private void SetSelected(WellSlide slide, bool silent = false)
+    {
+        selected = slide;
+        if (slide == null)
+        {
+            if (ring != null) ring.enabled = false;
+            if (!silent) StartCoroutine(CampaignReturn.Show("已取消选中滑镜", 1.5f));
+            return;
+        }
+        EnsureRing();
+        ring.enabled = true;
+        if (!silent)
+            StartCoroutine(CampaignReturn.Show("已选中滑镜 —— 按住 Q 左移 / R 右移（手柄：按住扳机推摇杆）；瞄准它再按 F 取消", 4f));
+    }
+
+    private void EnsureRing()
+    {
+        if (ring != null) return;
+        ring = new GameObject("Selected mirror ring").AddComponent<LineRenderer>();
+        ring.loop = true;
+        ring.positionCount = 49;
+        ring.startWidth = .035f;
+        ring.endWidth = .035f;
+        ringMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        ringMaterial.SetColor("_BaseColor", new Color(1.6f, 1f, .3f));
+        ring.sharedMaterial = ringMaterial;
+    }
+
+    private void UpdateRing()
+    {
+        if (selected == null || selected.Mirror == null || ring == null || !ring.enabled) return;
+        Vector3 center = selected.Mirror.position;
+        float pulse = .8f + .3f * Mathf.Sin(Time.time * 4f);
+        ringMaterial.SetColor("_BaseColor", new Color(1.6f, 1f, .3f) * pulse);
+        for (int i = 0; i < ring.positionCount; i++)
+        {
+            float angle = i / (float)(ring.positionCount - 1) * Mathf.PI * 2f;
+            ring.SetPosition(i, center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * RingRadius);
+        }
+    }
+}

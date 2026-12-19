@@ -413,7 +413,10 @@ public sealed class DesktopControls : MonoBehaviour
         if (kb.sKey.isPressed) wasd.y -= 1f;
         if (kb.aKey.isPressed) wasd.x -= 1f;
         if (kb.dKey.isPressed) wasd.x += 1f;
-        wasd += WandLink.MoveInput;                       // 自制手柄摇杆（模拟量，与 WASD 叠加）
+        var wandMove = WandLink.MoveInput;                // 自制手柄摇杆（模拟量，与 WASD 叠加）
+        if (WellSlideInteraction.SuppressWandMoveX)
+            wandMove.x = 0f;                              // 扳机+选中滑镜：摇杆 X 让给调镜，不驱动行走
+        wasd += wandMove;
         if (wasd != Vector2.zero) lastPlayerMove = Time.unscaledTime;   // 玩家在主动走动
 
         float speed = WalkSpeed * ((kb.leftShiftKey.isPressed || WandLink.Sprint) ? SprintMultiplier : 1f);

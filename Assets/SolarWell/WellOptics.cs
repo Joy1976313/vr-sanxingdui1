@@ -22,10 +22,20 @@ public sealed class WellOptics : MonoBehaviour
             rest[i] = mirrors[i].Mirror.position;
         if (mirrors.Length > 0)
         {
-            mirrors[0].displacement = .42f;
+            // 每面镜开局都停在滑轨尽头（左右交替），由玩家选中后拉回接通位置
+            for (int i = 0; i < mirrors.Length; i++)
+                mirrors[i].displacement = (i % 2 == 0 ? 1f : -1f) * .45f;
             adjustedAtStart = true;
-            StartCoroutine(CampaignReturn.Show("黄金权杖试炼\n用金杖瞄准滑轨，扣扳机或按 F，把光线接到接收台。", 4f));
+            StartCoroutine(CampaignReturn.Show("黄金权杖试炼\n金杖瞄准滑轨按 F 选中，Q 左移 / R 右移（手柄：按住扳机推摇杆），把光线接到接收台。", 5f));
         }
+        // 场景内配置的 beam 材质用的是内置管线 shader（URP 下渲染成粉紫），运行时统一换成 URP/Unlit
+        if (beamMaterial == null || beamMaterial.shader == null ||
+            beamMaterial.shader.name != "Universal Render Pipeline/Unlit")
+            beamMaterial = MakeBeamMaterial(new Color(1.4f, 1.05f, .55f));
+        foreach (var beam in solvedBeams)
+            if (beam != null && (beam.sharedMaterial == null ||
+                beam.sharedMaterial.shader == null || beam.sharedMaterial.shader.name != "Universal Render Pipeline/Unlit"))
+                beam.sharedMaterial = MakeBeamMaterial(new Color(1.6f, 1.1f, .4f));
         for (int i = 0; i < paths.Length; i++)
         {
             var line = new GameObject($"Adjustable beam {i + 1}").AddComponent<LineRenderer>();
@@ -37,6 +47,17 @@ public sealed class WellOptics : MonoBehaviour
             line.enabled = false;
             paths[i] = line;
         }
+        if (GetComponent<WellSlideInteraction>() == null)
+            gameObject.AddComponent<WellSlideInteraction>().Setup(mirrors);
+    }
+
+    private static Material MakeBeamMaterial(Color color)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null) return null;
+        var material = new Material(shader);
+        material.SetColor("_BaseColor", color);
+        return material;
     }
 
     private void LateUpdate()
@@ -89,6 +110,7 @@ public sealed class WellOptics : MonoBehaviour
         if (alignedSeconds >= 1.0f && centered)
         {
             adjustedAtStart = false;
+            WellSlideInteraction.ClearSelection();
             CampaignReturn.Begin(CampaignReturn.Artifact.Staff);
         }
     }

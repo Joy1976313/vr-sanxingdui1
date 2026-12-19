@@ -173,17 +173,19 @@ public sealed class CampaignTool : MonoBehaviour
             return false;
         }
 
+        // 太阳井：F=选中/取消滑镜（球形判定，不依赖碰撞体），选中后 Q/R 或扳机+摇杆拉动
+        if (WellSlideInteraction.Instance != null)
+        {
+            WellSlideInteraction.Instance.HandleUse(ray);
+            return true;
+        }
+
         if (!Physics.Raycast(ray,out var hit,StaffReach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
             return false;
         if (hit.collider.GetComponentInParent<SolarDialPiece>() is SolarDialPiece piece && piece.TryTakeWithStaff())
         {
             fragment = piece;
             carryDistance = Mathf.Clamp(hit.distance,1.4f,4f);
-            return true;
-        }
-        if (hit.collider.GetComponentInParent<WellSlide>() is WellSlide slide)
-        {
-            slide.Adjust(Mathf.MoveTowards(slide.displacement,0,.10f)-slide.displacement);
             return true;
         }
         if (hit.collider.GetComponentInParent<SolarWellExit>() is SolarWellExit door)
