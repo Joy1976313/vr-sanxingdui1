@@ -82,6 +82,17 @@ public sealed class GuardianManager : MonoBehaviour
         Debug.Log("[石像关] 调试重置：机会与石像已复位，玩家已传回走廊");
     }
 
+    /// <summary>调试跳关面板用：把面具/石路/三印共鸣全部置为完成，走进东侧出口凹室即可触发传送。</summary>
+    public void DebugForceReady()
+    {
+        mask = mask != null ? mask : FindFirstObjectByType<GoldenMaskWearable>();
+        if (mask != null && !mask.IsEquipped) mask.DesktopEquip();
+        route = route != null ? route : FindFirstObjectByType<MaskRouteManager>();
+        if (route != null) route.DebugForceComplete();
+        if (gallery != null) gallery.DebugSolve();
+        Debug.Log("[石像关] 调试：面具/石路/三印已置为完成——走进东侧出口凹室触发传送");
+    }
+
     /// <summary>GuardianCtrl 撞到玩家时调用。</summary>
     public void OnGuardianHit()
     {

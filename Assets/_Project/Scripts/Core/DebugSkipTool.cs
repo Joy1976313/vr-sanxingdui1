@@ -109,7 +109,7 @@ public sealed class DebugSkipTool : MonoBehaviour
     private void OnGUI()
     {
         if (!showPanel || !DebugMode.Enabled) return;
-        var rect = new Rect(12f, 96f, 330f, 430f);
+        var rect = new Rect(12f, 96f, 330f, 500f);
         GUI.Box(rect, "调试跳关 (F10)");
         GUILayout.BeginArea(new Rect(rect.x + 8f, rect.y + 22f, rect.width - 16f, rect.height - 30f));
 
@@ -140,9 +140,17 @@ public sealed class DebugSkipTool : MonoBehaviour
         if (GUILayout.Button("传送 → 石像关重生点", GUILayout.Height(22f))) WarpGuardianRespawn();
 
         GUILayout.Space(8f);
-        GUILayout.Label("④ 状态重置");
+        GUILayout.Label("④ 状态重置 / 测试辅助");
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("石像关重置", GUILayout.Height(22f))) ResetGuardians();
+        if (GUILayout.Button("设置已通关", GUILayout.Height(22f)))
+        {
+            var mgr = GuardianManager.Instance;
+            if (mgr == null) Debug.LogWarning("[跳关] 本场景没有 GuardianManager（先进入面具试炼场景）");
+            else mgr.DebugForceReady();
+        }
+        GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal();
         if (GUILayout.Button("进度清零", GUILayout.Height(22f))) { GameProgress.Reset(); Debug.Log("[跳关] GameProgress 已清零"); }
         if (GUILayout.Button("打印坐标", GUILayout.Height(22f))) LogPlayerPosition();
         GUILayout.EndHorizontal();

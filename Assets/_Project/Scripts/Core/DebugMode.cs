@@ -56,7 +56,7 @@ public sealed class DebugModeController : MonoBehaviour
     void OnGUI()
     {
         if (!DebugMode.Enabled) return;
-        var area = new Rect(Screen.width - 392f, Screen.height - 298f, 380f, 284f);
+        var area = new Rect(Screen.width - 392f, Screen.height - 330f, 380f, 316f);
         GUI.color = new Color(0f, 0f, 0f, 0.65f);
         GUI.DrawTexture(area, Texture2D.whiteTexture);
         GUI.color = Color.white;
@@ -77,7 +77,7 @@ public sealed class DebugModeController : MonoBehaviour
         };
         for (int i = 0; i < lines.Length; i++)
             GUI.Label(new Rect(area.x + 12f, area.y + 34f + i * 21f, area.width - 24f, 21f), lines[i]);
-        GUI.Label(new Rect(area.x + 12f, area.y + area.height - 30f, area.width - 24f, 26f),
-                  "<i>调试关闭 = 正式游玩画面；F4/F4键鼠、手柄不受此限</i>");
+        GUI.Label(new Rect(area.x + 12f, area.y + area.height - 32f, area.width - 24f, 30f),
+                  "<i>调试关闭=正式游玩画面；F4桌面键鼠、手柄模式不受此限</i>");
     }
 }

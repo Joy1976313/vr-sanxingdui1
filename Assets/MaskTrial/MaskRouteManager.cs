@@ -45,6 +45,9 @@ public sealed class MaskRouteManager : MonoBehaviour
     private bool completed;
     public bool Completed => completed;
 
+    /// <summary>调试跳关：直接标记石路完成（配合"设置已通关"测试传送链）。</summary>
+    public void DebugForceComplete() => completed = true;
+
     private void Start()
     {
         ScanSlabs();
