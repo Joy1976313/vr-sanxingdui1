@@ -465,7 +465,8 @@ public sealed class DesktopControls : MonoBehaviour
                 grounded = (cc.Move(Vector3.down * .065f) & CollisionFlags.Below) != 0;
 
             if (grounded && verticalVelocity < 0f) verticalVelocity = -1.5f;
-            verticalVelocity += GravityAcceleration * Time.deltaTime;
+            float gravityScale = valleyIsActive ? valley.GravityScale : 1f;
+            verticalVelocity += GravityAcceleration * gravityScale * Time.deltaTime;
             if (wantsJump && grounded)
             {
                 jumpRequestUntil = float.NegativeInfinity;

@@ -16,19 +16,25 @@ public sealed class ValleyFlight : MonoBehaviour
     [SerializeField] Vector3[] landings;
     [SerializeField] Collider arrivalFloor;
     [SerializeField] Text instructions;
-    private const float HorizontalSpeed = 6f;
-    private const float TakeoffSpeed = 4.2f;
-    private const float AscentSpeed = 4f;
-    private const float FallSpeed = 5.4f;
-    private const float GlideSinkSpeed = 1.8f;
-    private const float DiveSpeed = 7f;
-    private const float LiftAcceleration = 13f;
+    [Header("神鸟 · 跳跃")]
+    [SerializeField, Min(.1f), Tooltip("普通跳跃的起跳速度（米/秒）")]
+    float normalJumpSpeed = DesktopControls.JumpSpeed;
+    [SerializeField, Min(.1f), Tooltip("神鸟激活时的起跳速度（米/秒）")]
+    float birdJumpSpeed = 9.5f;
+    [SerializeField, Range(.1f, 1f), Tooltip("神鸟激活时的重力倍率")]
+    float birdGravityScale = .32f;
+    [SerializeField, Min(0f), Tooltip("停止张手后，神鸟能力保留的秒数")]
+    float openPalmGraceSeconds = 2f;
+    [SerializeField, Min(.1f), Tooltip("神鸟激活时的空中移动速度（米/秒）")]
+    float birdAirSpeed = 7.3f;
+
     private const float PlatformReach = 4f;
 
-    bool flyWasHeld;
+    bool jumpWasHeld;
+    bool birdPowerActive;
+    double lastOpenPalmTime = double.NegativeInfinity;
     bool[] locomotionState;
     float verticalSpeed;
-    float flightCeiling;
     float recoveryHeight;
     Vector3 groundedCheckpoint;
     LocomotionProvider[] locomotion;
@@ -49,6 +55,7 @@ public sealed class ValleyFlight : MonoBehaviour
         UpdateInstructions();
     }
     public bool IsFlying => airborne;
+    internal float GravityScale => birdPowerActive ? birdGravityScale : 1f;
     public Vector3 Landing(int index) => landings[index];
 
     public void Configure(Transform rig, CharacterController collider, Vector3[] route, Text hint)
@@ -93,14 +100,9 @@ public sealed class ValleyFlight : MonoBehaviour
         bird = CampaignTool.AddTo(GameObject.Find("神鸟 · 底部石台"),false);
         PlaceAtEntrance();
         groundedCheckpoint = player.position;
-        flightCeiling = landings[0].y;
         recoveryHeight = landings[0].y;
         foreach (var landing in landings)
-        {
-            flightCeiling = Mathf.Max(flightCeiling, landing.y);
             recoveryHeight = Mathf.Min(recoveryHeight, landing.y);
-        }
-        flightCeiling += 12f;
         recoveryHeight -= 6f;
         if (bird)
         {
@@ -109,7 +111,7 @@ public sealed class ValleyFlight : MonoBehaviour
                 Physics.IgnoreCollision(body, pickup);
         }
         UpdateInstructions();
-        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n抓起神鸟后按侧键2 / 空格起飞。松开升力会下沉，向前可滑翔。降到终点石台后再按起飞键归还。", 4.4f));
+        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n拾取神鸟后保持五指张开，按空格 / 侧键2 强化跳跃。用 WASD / 摇杆跳向下一座石台。", 4.4f));
     }
 
     private void PlaceAtEntrance()
@@ -140,11 +142,12 @@ public sealed class ValleyFlight : MonoBehaviour
         var keyboard = Keyboard.current;
         var gamepad = Gamepad.current;
         var right = GetRightController();
-        bool flyHeld = keyboard?.spaceKey.isPressed == true ||
+        bool jumpHeld = keyboard?.spaceKey.isPressed == true ||
             right?.TryGetChildControl<ButtonControl>("primaryButton")?.isPressed == true ||
             gamepad?.buttonSouth.isPressed == true;
-        bool flyPressed = (flyHeld && !flyWasHeld) || WandLink.JumpPressed;
-        flyWasHeld = flyHeld;
+        bool jumpPressed = (jumpHeld && !jumpWasHeld) || WandLink.JumpPressed;
+        jumpWasHeld = jumpHeld;
+        UpdateBirdPower();
 
         if (player.position.y < recoveryHeight)
         {
@@ -156,28 +159,40 @@ public sealed class ValleyFlight : MonoBehaviour
 
         if (airborne)
         {
-            if (!bird || !bird.InHand)
-            {
-                StopFlying();
-                MoveSafely(groundedCheckpoint);
-                UpdateInstructions();
-                return;
-            }
             MoveInAir(keyboard, gamepad, right);
+            UpdateInstructions();
             return;
         }
 
         if (body.isGrounded)
             RememberLanding();
 
-        if (flyPressed && bird && bird.InHand)
+        if (jumpPressed && body.isGrounded)
         {
-            if (body.isGrounded && IsNearPlatform(landings.Length - 1))
+            if (bird && bird.InHand && IsNearPlatform(landings.Length - 1))
                 CampaignReturn.Begin(CampaignReturn.Artifact.Bird);
             else
                 TryFly();
         }
         UpdateInstructions();
+    }
+
+    private void UpdateBirdPower()
+    {
+        if (!bird || !bird.InHand)
+        {
+            lastOpenPalmTime = double.NegativeInfinity;
+            birdPowerActive = false;
+            return;
+        }
+
+        var gesture = GestureLink.Instance;
+        double now = Time.realtimeSinceStartupAsDouble;
+        bool openPalm = gesture && gesture.Connected && gesture.Current == "Open_Palm";
+        // Measure grace from the last open-palm packet, including when the host stops sending.
+        if (openPalm)
+            lastOpenPalmTime = now - gesture.SecondsSinceHandSeen;
+        birdPowerActive = openPalm || now - lastOpenPalmTime < openPalmGraceSeconds;
     }
 
     private static XRController GetRightController()
@@ -191,17 +206,16 @@ public sealed class ValleyFlight : MonoBehaviour
 
     public bool TryFly()
     {
-        if (!bird || !bird.InHand || airborne || !body.isGrounded) return false;
-        groundedCheckpoint = player.position;
+        if (airborne || !body.isGrounded) return false;
+
         airborne = true;
-        verticalSpeed = TakeoffSpeed;
+        verticalSpeed = birdPowerActive ? birdJumpSpeed : normalJumpSpeed;
         locomotionState = new bool[locomotion.Length];
         for (int i = 0; i < locomotion.Length; i++)
         {
             locomotionState[i] = locomotion[i].enabled;
             locomotion[i].enabled = false;
         }
-        UpdateInstructions();
         return true;
     }
 
@@ -218,44 +232,19 @@ public sealed class ValleyFlight : MonoBehaviour
         }
         move = Vector2.ClampMagnitude(move, 1f);
 
-        bool ascend = WandLink.EHeld || keyboard?.qKey.isPressed == true ||
-            gamepad?.rightTrigger.isPressed == true ||
-            right?.TryGetChildControl<ButtonControl>("triggerPressed")?.isPressed == true;
-        bool descend = WandLink.FHeld || keyboard?.fKey.isPressed == true ||
-            gamepad?.leftTrigger.isPressed == true ||
-            right?.TryGetChildControl<ButtonControl>("gripPressed")?.isPressed == true;
-
         var eye = Camera.main;
         Vector3 forward = Vector3.ProjectOnPlane(eye ? eye.transform.forward : player.forward, Vector3.up);
         if (forward.sqrMagnitude < .001f) forward = Vector3.ProjectOnPlane(player.forward, Vector3.up);
         forward.Normalize();
         Vector3 side = Vector3.Cross(Vector3.up, forward);
-        Vector3 velocity = (side * move.x + forward * move.y) * HorizontalSpeed;
-        // CharacterController.Move handles contacts, so flight integrates its own vertical velocity.
-        float gravity = Mathf.Max(.1f, -Physics.gravity.y);
+        float airSpeed = birdPowerActive ? birdAirSpeed : DesktopControls.WalkSpeed;
+        Vector3 velocity = (side * move.x + forward * move.y) * airSpeed;
+
         float dt = Time.deltaTime;
-        if (descend)
-        {
-            verticalSpeed = Mathf.MoveTowards(verticalSpeed, -DiveSpeed, 1.4f * gravity * dt);
-        }
-        else if (ascend)
-        {
-            verticalSpeed = Mathf.MoveTowards(verticalSpeed, AscentSpeed, LiftAcceleration * dt);
-        }
-        else
-        {
-            float terminalSink = Mathf.Lerp(FallSpeed, GlideSinkSpeed, Mathf.Max(0f, move.y));
-            verticalSpeed = Mathf.MoveTowards(verticalSpeed, -terminalSink, gravity * dt);
-        }
+        verticalSpeed += DesktopControls.GravityAcceleration * GravityScale * dt;
         velocity.y = verticalSpeed;
 
         Vector3 displacement = velocity * dt;
-        if (displacement.y > 0f)
-        {
-            float headroom = Mathf.Max(0f, flightCeiling - player.position.y);
-            if (displacement.y >= headroom) verticalSpeed = 0f;
-            displacement.y = Mathf.Min(displacement.y, headroom);
-        }
         var collision = body.Move(displacement);
         if ((collision & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
             verticalSpeed = 0f;
@@ -263,7 +252,6 @@ public sealed class ValleyFlight : MonoBehaviour
         {
             StopFlying();
             RememberLanding();
-            UpdateInstructions();
         }
     }
 
@@ -302,11 +290,13 @@ public sealed class ValleyFlight : MonoBehaviour
 
     void UpdateInstructions()
     {
-        instructions.text = airborne ?
-            "摇杆 / WASD 转向 · 扳机 / Q 上升 · 侧键1 / F 加速下降" :
-            !bird || !bird.InHand ? "先抓起神鸟（扳机 / E）" :
-            body.isGrounded && IsNearPlatform(landings.Length - 1) ?
+        string hint = !bird || !bird.InHand ? "拾取神鸟（扳机 / E）" :
+            !airborne && body.isGrounded && IsNearPlatform(landings.Length - 1) ?
             "侧键2 / 空格 / A：带神鸟返回大厅" :
-            "侧键2 / 空格 / A：起飞 · 飞向终点石台";
+            airborne ?
+                (birdPowerActive ? "神鸟已激活" : "普通重力") + " · 摇杆 / WASD 调整落点" :
+                birdPowerActive ? "神鸟已激活 · 空格 / 侧键2 强化跳跃" :
+                "保持五指张开，激活神鸟 · 空格 / 侧键2 跳跃";
+        if (instructions.text != hint) instructions.text = hint;
     }
 }
