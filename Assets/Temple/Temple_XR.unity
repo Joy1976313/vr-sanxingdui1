@@ -152797,6 +152797,7 @@ GameObject:
   - component: {fileID: 1055302209}
   - component: {fileID: 1055302211}
   - component: {fileID: 1055302210}
+  - component: {fileID: 2096418501}
   m_Layer: 0
   m_Name: BRONZE_SacredTreeTrunk
   m_TagString: Untagged
@@ -152875,6 +152876,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1055302208}
+  m_Mesh: {fileID: -3553401115525931967, guid: a09e9f8fa47ba0d46a0516b435ab721b, type: 3}
+--- !u!64 &2096418501
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1055302208}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: -3553401115525931967, guid: a09e9f8fa47ba0d46a0516b435ab721b, type: 3}
 --- !u!1 &1055997650
 GameObject:

@@ -59,9 +59,9 @@ Shader "Sanxingdui/Solar Gold"
                 half3 normal = normalize(input.normalWS);
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 const half3 key = half3(0.36, 0.88, -0.31);
-                half diffuse = 0.52h + 0.48h * saturate(dot(normal, key));
-                half highlight = pow(saturate(dot(normal, SafeNormalize(key + view))), 18.0h);
-                half3 gold = _BaseColor.rgb * (diffuse + 0.44h * highlight);
+                half diffuse = 0.28h + 0.72h * saturate(dot(normal, key));
+                half highlight = pow(saturate(dot(normal, SafeNormalize(key + view))), 32.0h);
+                half3 gold = _BaseColor.rgb * diffuse + half3(0.38h, 0.24h, 0.11h) * highlight;
                 return half4(lerp(_BaseColor.rgb, gold, _ShadeWeight), _BaseColor.a);
             }
             ENDHLSL
@@ -116,9 +116,10 @@ Shader "Sanxingdui/Solar Gold"
                 const half3 key = half3(0.36, 0.88, -0.31);
                 half3 view = normalize(UnityWorldSpaceViewDir(input.worldPosition));
                 half3 normal = normalize(input.normal);
-                half diffuse = 0.52h + 0.48h * saturate(dot(normal, key));
-                half highlight = pow(saturate(dot(normal, normalize(key + view))), 18.0h);
-                return half4(_BaseColor.rgb * lerp(1.0h, diffuse + 0.44h * highlight, _ShadeWeight), _BaseColor.a);
+                half diffuse = 0.28h + 0.72h * saturate(dot(normal, key));
+                half highlight = pow(saturate(dot(normal, normalize(key + view))), 32.0h);
+                half3 gold = _BaseColor.rgb * diffuse + half3(0.38h, 0.24h, 0.11h) * highlight;
+                return half4(lerp(_BaseColor.rgb, gold, _ShadeWeight), _BaseColor.a);
             }
             ENDCG
         }

@@ -33,6 +33,7 @@ public sealed class DesktopControls : MonoBehaviour
     public static bool Active { get; private set; }
 
     float verticalVelocity;
+    float jumpRequestUntil = float.NegativeInfinity;
     bool savedSimActive;
     GameObject savedSimRef;
     readonly System.Collections.Generic.List<(GameObject go, bool active)> savedControllerGOs = new();
@@ -300,6 +301,7 @@ public sealed class DesktopControls : MonoBehaviour
         cursorFree = false;
         InitLook();
         verticalVelocity = 0f;
+        jumpRequestUntil = float.NegativeInfinity;
         // 2 秒内每 0.5 秒重跑一次 TakeOver：新场景里可能有延迟激活的物体需要补处理
         takeOverRetryUntil = Time.realtimeSinceStartup + 2f;
     }
@@ -447,11 +449,19 @@ public sealed class DesktopControls : MonoBehaviour
         if (cc != null && cc.enabled)
         {
             // 垂直方向由本组件负责（GravityProvider 已暂停）：落地吸附 + 空格跳跃
-            if (cc.isGrounded && verticalVelocity < 0f) verticalVelocity = -1.5f;
+            if (!valley && (kb.spaceKey.wasPressedThisFrame || WandLink.JumpPressed))
+                jumpRequestUntil = Time.unscaledTime + .16f;
+
+            bool wantsJump = !valley && Time.unscaledTime <= jumpRequestUntil;
+            bool grounded = cc.isGrounded;
+            if (!grounded && wantsJump && verticalVelocity <= 0f)
+                grounded = (cc.Move(Vector3.down * .065f) & CollisionFlags.Below) != 0;
+
+            if (grounded && verticalVelocity < 0f) verticalVelocity = -1.5f;
             verticalVelocity += GravityAcceleration * Time.deltaTime;
-            if ((kb.spaceKey.wasPressedThisFrame || WandLink.JumpPressed) && cc.isGrounded &&
-                FindFirstObjectByType<ValleyFlight>() == null)   // 第三山谷：跳跃键留给神鸟飞行
+            if (wantsJump && grounded)
             {
+                jumpRequestUntil = float.NegativeInfinity;
                 verticalVelocity = JumpSpeed;
                 Debug.Log("[桌面控制] 空格：跳跃");
             }
