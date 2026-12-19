@@ -43,13 +43,16 @@ def compute_gaze(x, y, eyeball_model = Config.EYEBALL_MODEL):
 
     # 假定球心在原点
     sphere_center = np.array([0.0, 0.0, 0.0])
-    camera_z_pixels = Config.CAMERA_OFFSET * Config.PIXEL_WORLD_RATIO
+    R = eyeball_model[1]
+    # 相机到眼球距离（像素）由 R 推算，与分辨率无关：
+    # R = R_proj * pixel_ratio 且 camera_z = offset * pixel_ratio
+    # => camera_z / R = offset / R_proj（常量），320x240 下自动缩放。
+    camera_z_pixels = R * (Config.CAMERA_OFFSET / Config.EYEBALL_RADIUS_PROJ)
     camera_position = np.array([0.0, 0.0, camera_z_pixels])  # 这个坐标可以微调
     pupil_proj = np.array([x, y, 0.0])
 
     ray_dir = pupil_proj - camera_position
     ray_dir /= np.linalg.norm(ray_dir)
-    R = eyeball_model[1]
     a = 1.0
     b = 2.0 * np.dot(ray_dir, camera_position)
     c = np.dot(camera_position, camera_position) - R**2

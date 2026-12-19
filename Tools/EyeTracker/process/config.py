@@ -9,6 +9,21 @@ def radius_projected(radius, offset):
 
 # 以下各种参数的配置选手可以自行调整
 class Config:
+    # 算法基准分辨率：所有像素参数（ROI、R 等）都按这个分辨率写，
+    # 实际处理时按实际帧高/480 自动缩放，因此 320x240@120fps 与 640x480 都适用。
+    BASE_H = 480
+    BASE_W = 640
+
+    # 相机采集参数（GC0308 黑白红外 320x240@120fps 需 MJPG；640x480 只有 30fps）
+    CAM_WIDTH = 320
+    CAM_HEIGHT = 240
+    CAM_FPS = 120
+    CAM_FOURCC = "MJPG"
+    CAM_MANUAL_EXPOSURE = False   # True 时用 CAM_EXPOSURE/CAM_GAIN 固定曝光（需按环境调）
+    CAM_AUTO_EXPOSURE = 0.25      # MSMF: 0.25 = 手动曝光
+    CAM_EXPOSURE = -5.0           # 约 1/32s 以下，按环境微调
+    CAM_GAIN = 0.0
+
     # 相机所拍摄图像的尺寸（单位：像素）
     # 该图像在OpenGL的世界坐标系下对应一块“屏幕”
     H = 480
