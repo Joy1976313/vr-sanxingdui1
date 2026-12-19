@@ -75,8 +75,7 @@ public sealed class CampaignTool : MonoBehaviour
         {
             beam = new GameObject("杖尖引导光").AddComponent<LineRenderer>();
             beam.transform.SetParent(transform,false);
-            beamMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            beamMaterial.SetColor("_BaseColor",new Color(1.8f,.95f,.20f));
+            beamMaterial = RuntimeMaterialAssets.BeamGold;   // 导入资产（运行时现建 URP 材质会粉紫）
             beam.sharedMaterial = beamMaterial;
             beam.startWidth = .013f;
             beam.endWidth = .002f;
@@ -212,7 +211,9 @@ public sealed class CampaignTool : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (beamMaterial) Destroy(beamMaterial);
+        // 光束材质可能是 Resources 导入资产（不能销毁），只有 fallback 现建实例才回收
+        if (beamMaterial && (beamMaterial.hideFlags & HideFlags.HideAndDontSave) != 0)
+            Destroy(beamMaterial);
     }
 
     internal void TransferTo(Scene destination)
@@ -251,10 +252,7 @@ public sealed class CampaignTool : MonoBehaviour
 
     private static GameObject BuildDebugStaff()
     {
-        var gold = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-        gold.SetColor("_BaseColor", new Color(.85f, .66f, .22f));
-        gold.SetFloat("_Metallic", .8f);
-        gold.SetFloat("_Smoothness", .55f);
+        var gold = RuntimeMaterialAssets.DebugStaffGold;   // 导入资产（运行时现建 URP 材质会粉紫）
         var staff = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         staff.name = "Gold staff · 1.42 m (调试)";
         Object.Destroy(staff.GetComponent<Collider>());   // 只留 CampaignTool 自建的拾取盒

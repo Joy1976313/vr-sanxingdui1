@@ -24,7 +24,7 @@ public sealed class WellSlideInteraction : MonoBehaviour
     private WellSlide[] slides;
     private WellSlide selected;
     private LineRenderer ring;
-    private Material ringMaterial;
+    private MaterialPropertyBlock ringBlock;
 
     public void Setup(WellSlide[] slides)
     {
@@ -36,7 +36,6 @@ public sealed class WellSlideInteraction : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         SetSelected(null, silent: true);
-        if (ringMaterial != null) Destroy(ringMaterial);
     }
 
     /// <summary>光路接通（WellOptics 完成判定）后调用：静默取消选中。</summary>
@@ -69,9 +68,22 @@ public sealed class WellSlideInteraction : MonoBehaviour
             if (WandLink.EHeld)
                 delta += Mathf.Clamp(WandLink.MoveInput.x, -1f, 1f);   // 扳机+摇杆
             if (delta != 0f)
-                selected.Adjust(delta * AdjustSpeed * Time.deltaTime);
+                selected.Adjust(delta * PlayerRelativeSign() * AdjustSpeed * Time.deltaTime);
         }
         UpdateRing();
+    }
+
+    // "左右"以玩家为准：滑块位移沿滑轨局部 +right，把它投影到玩家水平右方向定正负
+    private float PlayerRelativeSign()
+    {
+        var parent = selected.transform.parent;
+        Vector3 axis = parent ? parent.TransformDirection(Vector3.right) : selected.transform.right;
+        axis.y = 0f;
+        var cam = Camera.main;
+        Vector3 playerRight = cam ? cam.transform.right : Vector3.right;
+        playerRight.y = 0f;
+        if (axis.sqrMagnitude < 1e-4f || playerRight.sqrMagnitude < 1e-4f) return 1f;
+        return Vector3.Dot(axis.normalized, playerRight.normalized) >= 0f ? 1f : -1f;
     }
 
     private WellSlide ClosestSlide(Ray ray)
@@ -118,9 +130,7 @@ public sealed class WellSlideInteraction : MonoBehaviour
         ring.positionCount = 49;
         ring.startWidth = .035f;
         ring.endWidth = .035f;
-        ringMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        ringMaterial.SetColor("_BaseColor", new Color(1.6f, 1f, .3f));
-        ring.sharedMaterial = ringMaterial;
+        ring.sharedMaterial = RuntimeMaterialAssets.MirrorSelectRing;   // 导入资产（运行时现建 URP 材质会粉紫）
     }
 
     private void UpdateRing()
@@ -128,7 +138,9 @@ public sealed class WellSlideInteraction : MonoBehaviour
         if (selected == null || selected.Mirror == null || ring == null || !ring.enabled) return;
         Vector3 center = selected.Mirror.position;
         float pulse = .8f + .3f * Mathf.Sin(Time.time * 4f);
-        ringMaterial.SetColor("_BaseColor", new Color(1.6f, 1f, .3f) * pulse);
+        if (ringBlock == null) ringBlock = new MaterialPropertyBlock();
+        ringBlock.SetColor("_BaseColor", new Color(1.6f, 1f, .3f) * pulse);
+        ring.SetPropertyBlock(ringBlock);
         for (int i = 0; i < ring.positionCount; i++)
         {
             float angle = i / (float)(ring.positionCount - 1) * Mathf.PI * 2f;

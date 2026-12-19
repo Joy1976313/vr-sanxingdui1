@@ -28,14 +28,14 @@ public sealed class WellOptics : MonoBehaviour
             adjustedAtStart = true;
             StartCoroutine(CampaignReturn.Show("黄金权杖试炼\n金杖瞄准滑轨按 F 选中，Q 左移 / R 右移（手柄：按住扳机推摇杆），把光线接到接收台。", 5f));
         }
-        // 场景内配置的 beam 材质用的是内置管线 shader（URP 下渲染成粉紫），运行时统一换成 URP/Unlit
+        // 场景内配置的 beam 材质用的是内置管线 shader（URP 下渲染成粉紫），统一换成导入的 URP 资产
         if (beamMaterial == null || beamMaterial.shader == null ||
             beamMaterial.shader.name != "Universal Render Pipeline/Unlit")
-            beamMaterial = MakeBeamMaterial(new Color(1.4f, 1.05f, .55f));
+            beamMaterial = RuntimeMaterialAssets.BeamGold;
         foreach (var beam in solvedBeams)
             if (beam != null && (beam.sharedMaterial == null ||
                 beam.sharedMaterial.shader == null || beam.sharedMaterial.shader.name != "Universal Render Pipeline/Unlit"))
-                beam.sharedMaterial = MakeBeamMaterial(new Color(1.6f, 1.1f, .4f));
+                beam.sharedMaterial = RuntimeMaterialAssets.BeamGold;
         for (int i = 0; i < paths.Length; i++)
         {
             var line = new GameObject($"Adjustable beam {i + 1}").AddComponent<LineRenderer>();
@@ -49,15 +49,6 @@ public sealed class WellOptics : MonoBehaviour
         }
         if (GetComponent<WellSlideInteraction>() == null)
             gameObject.AddComponent<WellSlideInteraction>().Setup(mirrors);
-    }
-
-    private static Material MakeBeamMaterial(Color color)
-    {
-        var shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) return null;
-        var material = new Material(shader);
-        material.SetColor("_BaseColor", color);
-        return material;
     }
 
     private void LateUpdate()
