@@ -49,7 +49,7 @@ public sealed class BronzeGaze : MonoBehaviour
             pillars[i].SetActive(false);
             // 地面符印：放在环绕台座的步行道上（玩家到不了台座顶，符印必须落在步行道）
             spots[i]=FindWalkwaySpot(statues[i]);
-            glyphs[i]=Disc(spot,.5f,new Color(1f,.62f,.16f));
+            glyphs[i]=Disc(spots[i],.5f,new Color(1f,.62f,.16f));
             glyphs[i].name="纵目符印 "+(i+1);
         }
         lamp=new GameObject("纵目引光").AddComponent<Light>();
