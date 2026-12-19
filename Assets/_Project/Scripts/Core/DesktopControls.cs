@@ -191,7 +191,11 @@ public sealed class DesktopControls : MonoBehaviour
     }
 
     // 序章洞穴：出口青铜门是物理铰链门（刚体 + HingeJoint + XRGrabInteractable），
-    // 无需补挂任何组件：普通模式抓着门扇甩开，桌面模式 E 施加冲量推开（见 HandleGrab）。
+    // 无需补挂任何组件：普通模式抓着门扇甩开，桌面模式长按 E 渐开 / 点按轻推（见 HandleGrab）。
+    // —— 推门手感参数 ——
+    const float DoorPushAcceleration = 7f;    // 长按：加速度模式（与门质量无关），抵着门约 1 秒开满
+    const float DoorTapImpulse = 0.8f;        // 点按：单次轻推（旧版 5，导致门被撞飞）
+    const float DoorMaxAngularSpeed = 1.8f;   // 门角速度上限 rad/s（≈103°/s），超限不再加力
 
     void SetActive(bool on)
     {
@@ -461,7 +465,8 @@ public sealed class DesktopControls : MonoBehaviour
 
     void HandleGrab(Keyboard kb)
     {
-        if (!kb.eKey.wasPressedThisFrame && !WandLink.EPressed) return;   // 键盘 E 或手柄扳机
+        bool eHeld = kb.eKey.isPressed || WandLink.EHeld;                // 手柄扳机按住 = E 按住
+        bool eEdge = kb.eKey.wasPressedThisFrame || WandLink.EPressed;   // 手柄扳机按下沿 = E 点按
         var origin = FindFirstObjectByType<XROrigin>();
         if (origin == null || origin.Camera == null) return;
         var cam = origin.Camera.transform;
@@ -471,6 +476,31 @@ public sealed class DesktopControls : MonoBehaviour
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             return;
 
+        // 物理铰链门（序章出口）优先处理：长按 E/扳机持续推门（渐开），点按轻推一下。
+        // 每帧射线仍需命中门体（看向别处即停手）；角速度超上限不再加力，杜绝旧版"一按撞飞"
+        var leafRb = hit.collider.GetComponentInParent<Rigidbody>();
+        if (leafRb != null && hit.collider.GetComponentInParent<HingeJoint>() != null)
+        {
+            var push = new Vector3(aimDir.x, 0f, aimDir.z);
+            if (push.sqrMagnitude < 1e-4f) push = Vector3.forward;
+            push.Normalize();
+            if (leafRb.angularVelocity.magnitude < DoorMaxAngularSpeed)
+            {
+                if (eHeld)
+                {
+                    // Acceleration 模式与门质量无关：抵着门匀加速，约 1 秒开满
+                    leafRb.AddForceAtPosition(push * DoorPushAcceleration, hit.point, ForceMode.Acceleration);
+                }
+                else if (eEdge)
+                {
+                    leafRb.AddForceAtPosition(push * DoorTapImpulse, hit.point, ForceMode.VelocityChange);
+                    StartCoroutine(CampaignReturn.Show("长按 E（手柄：按住扳机）持续推门", 2f));
+                }
+            }
+            return;
+        }
+
+        if (!eEdge) return;   // 以下交互只响应按下沿
         var maskHint = hit.collider.GetComponentInParent<GoldenMaskWearable>();
         if (maskHint != null && !maskHint.IsEquipped)
         {
@@ -484,17 +514,6 @@ public sealed class DesktopControls : MonoBehaviour
             // 太阳井尽端门自带 PushGate，但传送/预加载全由 SolarWellExit.OpenAfterDrawing 驱动——
             // 直接推门只会开门扇、永远不换场景。走正规开门流程（要求日晷拼完 + 金杖在手）。
             wellExit.OpenAfterDrawing();
-            return;
-        }
-        // 物理铰链门（序章出口：刚体 + HingeJoint + 可抓取门扇）——E 顺着手势施加冲量推门，
-        // 与门体自身的物理/抓取系统配合；PushGate 的运动学转角会和刚体打架，不适用于这类门
-        var leafRb = hit.collider.GetComponentInParent<Rigidbody>();
-        if (leafRb != null && hit.collider.GetComponentInParent<HingeJoint>() != null)
-        {
-            var push = new Vector3(aimDir.x, 0f, aimDir.z);
-            if (push.sqrMagnitude < 1e-4f) push = Vector3.forward;
-            leafRb.AddForceAtPosition(push.normalized * 5f, hit.point, ForceMode.VelocityChange);
-            Debug.Log("[桌面控制] E：推开门 " + hit.collider.name);
             return;
         }
         var gate = hit.collider.GetComponentInParent<PushGate>();
