@@ -83,8 +83,8 @@ public sealed class DesktopControls : MonoBehaviour
             PruneDuplicateEventSystems();
         }
 
-        // 序章出生点保护窗（5 秒）：期间若 rig 被其他系统拉离出生点则纠正；
-        // 玩家自己走动（F4 模式下 0.3 秒内有输入）时不干预
+        // 序章出生点保护窗（5 秒）：只纠正"明显低于出生点"（深度超 40cm，即真的在地板下）
+        // 的情况——物理落地的高度微调（±几厘米）属正常站立，不干预，避免和重力对拉抖动
         if (caveFixWindowEnd > 0f)
         {
             if (Time.realtimeSinceStartup >= caveFixWindowEnd)
@@ -98,13 +98,22 @@ public sealed class DesktopControls : MonoBehaviour
                 if (originCaveFix != null)
                 {
                     var rootCaveFix = originCaveFix.Origin.transform;
-                    if ((rootCaveFix.position - CaveSpawnPoint).sqrMagnitude > 0.0009f)
+                    if (rootCaveFix.position.y < CaveSpawnPoint.y - 0.4f)
                     {
-                        Debug.LogWarning($"[桌面控制] 序章出生点被移动到 {rootCaveFix.position:F2}，已拉回 {CaveSpawnPoint:F2}（若反复出现请把此日志发我）");
+                        Debug.LogWarning($"[桌面控制] 序章出生点陷入地面（{rootCaveFix.position:F2}），已拉回 {CaveSpawnPoint:F2}");
                         rootCaveFix.position = CaveSpawnPoint;
                     }
                 }
             }
+        }
+
+        // 转场后 TakeOver 补跑：多播订阅链里若有组件抛异常，排在后面的订阅者会被跳过，
+        // 导致新场景的模拟器/气泡漏禁用——限时重试兜底（现场演示时转场必须干净）
+        if (Active && Time.realtimeSinceStartup < takeOverRetryUntil &&
+            Time.unscaledTime - lastRetryAt > 0.5f)
+        {
+            lastRetryAt = Time.unscaledTime;
+            FindFirstObjectByType<DesktopControls>()?.TakeOver();
         }
 
         var kb = Keyboard.current;
@@ -147,6 +156,8 @@ public sealed class DesktopControls : MonoBehaviour
     static readonly Vector3 CaveSpawnPoint = new Vector3(0f, 0f, 1.6f);   // 入口地板顶面 Y=0，站立时重力正好落在这里
     static float caveFixWindowEnd;
     static float lastPlayerMove;
+    static float takeOverRetryUntil;
+    static float lastRetryAt;
 
     static void FixCaveSpawn(Scene scene)
     {
@@ -261,8 +272,7 @@ public sealed class DesktopControls : MonoBehaviour
         savedMtm = FindFirstObjectByType<MaskTrialDesktopMovement>(FindObjectsInactive.Include);
         if (savedMtm != null) { savedMtmEnabled = savedMtm.enabled; savedMtm.enabled = false; }
 
-        // 6) 光标锁定 + 视角基准
-        // 6a) 序章出生点再校正一次（曾有系统把 rig 挪回低处）
+        // 6) 光标锁定 + 视角基准；序章出生点再校正一次（曾有系统把 rig 挪回低处）
         if (SceneManager.GetActiveScene().name == "Prologue_Cave")
             ApplyCaveSpawnFix(true);
         savedCursorLock = Cursor.lockState;
@@ -272,6 +282,8 @@ public sealed class DesktopControls : MonoBehaviour
         cursorFree = false;
         InitLook();
         verticalVelocity = 0f;
+        // 2 秒内每 0.5 秒重跑一次 TakeOver：新场景里可能有延迟激活的物体需要补处理
+        takeOverRetryUntil = Time.realtimeSinceStartup + 2f;
     }
 
     void Restore()
