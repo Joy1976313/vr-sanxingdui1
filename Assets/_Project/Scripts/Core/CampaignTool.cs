@@ -233,6 +233,7 @@ public sealed class CampaignTool : MonoBehaviour
 
     // 跳关直入太阳井等场景时调用：场景里没有金杖（正常流程金杖只存在于 Temple_XR，
     // 由 SolarWellExit.TransferTo 带过去），补发一支并立即装到手上；已有金杖则直接装手。
+    // 优先级：场景预置金杖（场景序列化物体，渲染路径与房间一致）> 调试占位杖。
     public static CampaignTool DebugEnsureEquippedStaff()
     {
         var camera = Camera.main;
@@ -241,6 +242,16 @@ public sealed class CampaignTool : MonoBehaviour
             if (!tool.IsStaff) continue;
             if (camera) tool.EquipAfterTransfer(camera);
             return tool;
+        }
+
+        GameObject sceneStaff = GameObject.Find("Gold staff \u00B7 1.42 m")
+                              ?? GameObject.Find("Gold staff \u00B7 1.42 m (备用)");
+        if (sceneStaff != null)
+        {
+            var preset = AddTo(sceneStaff, true);
+            if (camera) preset.EquipAfterTransfer(camera);
+            Debug.Log("[金杖] 已装手场景预置金杖（SolarWell 场景内容）");
+            return preset;
         }
 
         var staff = AddTo(BuildDebugStaff(), true);

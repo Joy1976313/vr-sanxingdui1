@@ -106,6 +106,11 @@ public sealed class DebugSkipTool : MonoBehaviour
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         Attach();
+        // 粉紫排查：打印实际生效的管线资产（档位覆盖优先于全局默认）
+        var level = QualitySettings.renderPipeline;
+        var global = GraphicsSettings.defaultRenderPipeline;
+        Debug.Log($"[管线] 已加载 {scene.name} —— 档位覆盖={(level != null ? level.name : "(无，用全局)")} " +
+                  $"全局默认={(global != null ? global.name : "(无)")}");
         if (pendingStaffEquip && scene.name == "SolarWell")
         {
             pendingStaffEquip = false;
