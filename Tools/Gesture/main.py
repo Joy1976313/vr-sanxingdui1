@@ -148,8 +148,17 @@ def run(cam_index, headless=False):
 
     cap = cv2.VideoCapture(cam_index, cv2.CAP_DSHOW)
     if not cap.isOpened():
-        print(f"[手势] 摄像头 {cam_index} 打不开 —— 换 --cam N 试试（0/1/2…）", flush=True)
-        return
+        print(f"[手势] 摄像头 {cam_index} 打不开 —— 尝试自动枚举可用摄像头…", flush=True)
+        available = detect_cameras()
+        if not available:
+            print("[手势] 未找到任何可用摄像头 —— 请检查设备连接", flush=True)
+            return
+        cam_index = available[0]
+        cap = cv2.VideoCapture(cam_index, cv2.CAP_DSHOW)
+        if not cap.isOpened():
+            print("[手势] 自动枚举的摄像头仍打不开", flush=True)
+            return
+        print(f"[手势] 已自动改用摄像头 {cam_index}", flush=True)
     print(f"[手势] 已启动：摄像头 {cam_index}，UDP → {UDP_TARGET[0]}:{UDP_TARGET[1]}，"
           f"{'无窗口' if headless else '调试窗口'}模式。Ctrl+C 退出。", flush=True)
 

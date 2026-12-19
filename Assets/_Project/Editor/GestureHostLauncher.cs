@@ -10,6 +10,7 @@ using Debug = UnityEngine.Debug; // 与 System.Diagnostics.Debug 区分
 /// 与 GazeHostLauncher（眼动）同构。设置：Tools > 手势识别 > 启动器设置。
 /// 首次使用需在 Python 环境里安装 mediapipe：见 Tools/Gesture/README.md。
 /// </summary>
+[InitializeOnLoad]
 public static class GestureHostLauncher
 {
     const string PyKey = "GestureHost.PythonExe";

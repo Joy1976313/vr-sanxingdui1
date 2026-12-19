@@ -10,6 +10,7 @@ using Debug = UnityEngine.Debug; // 与 System.Diagnostics.Debug 区分
 /// 设置：Tools > 眼动追踪 > 启动器设置（Python 路径 / 程序目录 / 摄像头编号 / 自动启动开关）。
 /// 手动调试仍可在终端运行 main.py（带窗口）。
 /// </summary>
+[InitializeOnLoad]
 public static class GazeHostLauncher
 {
     const string PyKey = "GazeHost.PythonExe";
