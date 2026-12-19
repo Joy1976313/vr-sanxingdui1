@@ -459,11 +459,11 @@ public sealed class DesktopControls : MonoBehaviour
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             return;
 
-        var mask = hit.collider.GetComponentInParent<GoldenMaskWearable>();
-        if (mask != null && !mask.IsEquipped)
+        var maskHint = hit.collider.GetComponentInParent<GoldenMaskWearable>();
+        if (maskHint != null && !maskHint.IsEquipped)
         {
-            mask.DesktopEquip();
-            Debug.Log("[桌面控制] E：已佩戴纵目面具");
+            // 面具有专属佩戴流程：Q(扳机)按住拿起 → R 举到面前 → R/松手戴上，不走 E
+            StartCoroutine(CampaignReturn.Show("纵目面具 —— 按住 Q 拿起（手柄：按住扳机）", 2.5f));
             return;
         }
         var wellExit = hit.collider.GetComponentInParent<SolarWellExit>();

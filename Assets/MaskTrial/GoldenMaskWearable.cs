@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -14,6 +15,17 @@ public sealed class GoldenMaskWearable : MonoBehaviour
     private Vector3 restPosition;
     private Quaternion restRotation;
     private bool equipped;
+
+    // —— 桌面/手柄佩戴流程（对应 VR 手势：抓起 → 举到脸前 → 松手戴上） ——
+    // 键盘：Q 按住拿起，R 举到面前 / 戴上；松开 Q 放回祭台（在脸前松开=戴上）
+    // 手柄：扳机按住拿起，指向抬高（仰角≈27°）举到面前，松开扳机戴上
+    enum DesktopWearState { Idle, Held, Raising, AtFace }
+    DesktopWearState desktopState = DesktopWearState.Idle;
+    bool desktopByWand;        // 本次拿起是否来自手柄扳机（"举到面前"可用指向抬高手势）
+    bool prevGrabHeld;
+    bool prevAimHigh;
+    float raiseT;
+    const float GrabDistance = 2.8f;   // 离祭台面具的距离阈值
 
     /// <summary>佩戴成功（One-shot）。RouteRevealZone 等系统监听此事件。</summary>
     public event System.Action OnWorn;
@@ -38,6 +50,103 @@ public sealed class GoldenMaskWearable : MonoBehaviour
             body.position = restPosition;
             body.rotation = restRotation;
         }
+
+        if (equipped) return;
+        if (desktopState != DesktopWearState.Idle && !DesktopControls.Active)
+            DesktopDrop(true);                     // F4 切走：面具放回祭台
+
+        var kb = Keyboard.current;
+        bool grabHeld = (kb != null && kb.qKey.isPressed) || WandLink.EHeld;
+        bool rEdge = kb != null && kb.rKey.wasPressedThisFrame;
+        bool aimHigh = desktopByWand && WandLink.AimValid && WandLink.AimDirection.y > 0.45f;
+
+        switch (desktopState)
+        {
+            case DesktopWearState.Idle:
+                if (DesktopControls.Active && grabHeld && !prevGrabHeld)
+                    TryDesktopGrab();
+                break;
+
+            case DesktopWearState.Held:
+                FollowCamera(new Vector3(0f, -0.18f, 0.5f), 8f, 180f);   // 胸前悬浮，面朝玩家
+                if (!grabHeld) { DesktopDrop(false); break; }
+                if (rEdge || (aimHigh && !prevAimHigh))
+                {
+                    desktopState = DesktopWearState.Raising;
+                    raiseT = 0f;
+                    StartCoroutine(CampaignReturn.Show("再按 R 戴上面具（松开 Q 放回祭台）", 3f));
+                }
+                break;
+
+            case DesktopWearState.Raising:
+                raiseT += Time.deltaTime / 0.35f;
+                FollowCamera(new Vector3(0f, -0.02f, 0.14f), 12f, 0f);   // 升到眼前，转为佩戴朝向
+                if (!grabHeld) { DesktopDrop(false); break; }
+                if (raiseT >= 1f)
+                {
+                    desktopState = DesktopWearState.AtFace;
+                    StartCoroutine(CampaignReturn.Show(desktopByWand
+                        ? "对准脸位后松开扳机戴上" : "松开 Q 或再按 R 戴上面具", 3f));
+                }
+                break;
+
+            case DesktopWearState.AtFace:
+                FollowCamera(new Vector3(0f, -0.02f, 0.14f), 12f, 0f);
+                if (rEdge || !grabHeld)
+                {
+                    DesktopEquip();              // 脸前松手/按 R = 戴上（与 VR 手势同构）
+                    desktopState = DesktopWearState.Idle;
+                }
+                break;
+        }
+
+        prevGrabHeld = grabHeld;
+        prevAimHigh = aimHigh;
+    }
+
+    // —— 桌面/手柄佩戴流程的驱动方法 ——
+
+    private void TryDesktopGrab()
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        if ((cam.transform.position - restPosition).magnitude > GrabDistance) return;
+        bool byKeyboard = kbPressedQ();
+        desktopByWand = !byKeyboard && WandLink.EHeld;
+        body.isKinematic = true;
+        SetColliders(false);
+        desktopState = DesktopWearState.Held;
+        StartCoroutine(CampaignReturn.Show("已拿起纵目面具 —— 按 R 举到面前（手柄：抬高指向）", 3f));
+    }
+
+    private bool kbPressedQ() => Keyboard.current != null && Keyboard.current.qKey.isPressed;
+
+    // 面具跟随视线：held=胸前展示正面（180°），举到面前=佩戴朝向（0°，与 TryWear 一致）
+    private void FollowCamera(Vector3 localOffset, float smooth, float yawFlip)
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        var target = cam.transform.TransformPoint(localOffset);
+        float k = Mathf.Clamp01(smooth * Time.deltaTime);
+        transform.position = Vector3.Lerp(transform.position, target, k);
+        transform.rotation = Quaternion.Slerp(transform.rotation,
+            cam.transform.rotation * Quaternion.Euler(0f, yawFlip, 0f), k);
+    }
+
+    private void DesktopDrop(bool silent)
+    {
+        desktopState = DesktopWearState.Idle;
+        SetColliders(true);
+        body.isKinematic = false;
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        transform.SetPositionAndRotation(restPosition, restRotation);
+        if (!silent) StartCoroutine(CampaignReturn.Show("面具已放回祭台", 2f));
+    }
+
+    private void SetColliders(bool enabled)
+    {
+        foreach (var collider in GetComponentsInChildren<Collider>()) collider.enabled = enabled;
     }
 
     private void TryWear(SelectExitEventArgs args)
