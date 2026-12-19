@@ -12,7 +12,10 @@ public sealed class BronzeGaze : MonoBehaviour
     float focus;
     bool intro;
     float nextHint;
-    LineRenderer beam;       // 纵目连线：凝视中从铜像"眼睛"连到玩家面具的光束（随凝视变粗）
+
+    // —— 可调参数（改这里） ——
+    const float MaxDistance = 2.5f;    // 触发凝视的最大距离（米）：走近到铜像跟前的栏杆处
+    const float FocusSeconds = 2f;     // 凝视时长（秒）
 
     // —— 铜像唤醒金光（与下一关石像守卫"定身金光"同款：菲涅尔边缘光叠层） ——
     static Shader fresnelShader;
@@ -44,11 +47,6 @@ public sealed class BronzeGaze : MonoBehaviour
         var bronze=statues[0].GetComponentInChildren<Renderer>().sharedMaterial;
         for(int i=-6;i<=6;i++)Bar(i*.23f,0,.095f,3.35f,bronze);
         foreach(float y in new[]{-1.4f,-.24f,.24f,1.4f})Bar(0,y,3.1f,.12f,bronze);
-        beam=new GameObject("纵目连线").AddComponent<LineRenderer>();
-        beam.positionCount=2;beam.startWidth=.02f;beam.endWidth=.004f;
-        beam.material=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        beam.material.color=new Color(1f,.62f,.16f);
-        beam.enabled=false;
     }
 
     void Bar(float z,float y,float width,float height,Material material){
@@ -99,7 +97,6 @@ public sealed class BronzeGaze : MonoBehaviour
         bool ready=mask&&mask.IsEquipped&&route&&route.Completed;
         bool inZone=p.x>18&&p.x<50;
         if(!ready||!inZone){
-            beam.enabled=false;
             // 跳关/直达会跳过石路标记——在展廊区间给一条未就绪提示，避免"看着没反应"的静默
             if(inZone&&!ready&&Time.time>nextHint)
                 Hint(!mask||!mask.IsEquipped
@@ -107,23 +104,17 @@ public sealed class BronzeGaze : MonoBehaviour
                     :"先走完石板路——三印才会苏醒",3);
             return;
         }
-        if(!intro){intro=true;Hint("纵目 · 三印共鸣\n靠近铜像，注视它一秒——新的道路将会开启。",4);}
+        if(!intro){intro=true;Hint("纵目 · 三印共鸣\n靠近铜像，注视它两秒——新的道路将会开启。",4);}
         var ray=GazeRayFrom(eye);
         var mark=marks[count].position;
         var delta=mark-ray.origin;
-        if(delta.magnitude>10f||Vector3.Angle(ray.direction,delta)>16){
-            focus=0;beam.enabled=false;
+        if(delta.magnitude>MaxDistance||Vector3.Angle(ray.direction,delta)>16){
+            focus=0;
             return;
         }
         focus+=Time.deltaTime;
-        // 凝视反馈：纵目连线随凝视变粗
-        beam.enabled=true;
-        beam.SetPosition(0,mark);
-        beam.SetPosition(1,ray.origin+ray.direction*.12f);
-        beam.startWidth=.02f+Mathf.Clamp01(focus/1.05f)*.03f;
-        if(focus<1.05f)return;
+        if(focus<FocusSeconds)return;
         focus=-.55f;count++;
-        beam.enabled=false;
         SetStatueGlow(count-1,true);   // 唤醒的铜像定身金光（与下一关石像守卫同款）
         Debug.Log("BRONZE GAZE "+count);
         if(Solved){
@@ -160,7 +151,6 @@ public sealed class BronzeGaze : MonoBehaviour
     {
         count=3;
         if(seal!=null)seal.SetActive(false);
-        if(beam!=null)beam.enabled=false;
         for(int i=0;i<3;i++)SetStatueGlow(i,true);
     }
 }
