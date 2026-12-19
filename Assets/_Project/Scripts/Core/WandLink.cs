@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// 自制手柄（ESP32-C3 SuperMini + BMI270 + 双轴摇杆 + 2×轻触 + 微动扳机）的 USB 串口链路。
@@ -96,12 +97,25 @@ public sealed class WandLink : MonoBehaviour
     float b2HeldTime;
     bool recenteredThisHold;
     Quaternion recenterOffset = Quaternion.identity;
+
+    // —— 指向两点标定（Ctrl+F7）：第一步杖身竖直举（借重力解出杖轴），第二步对准前方。
+    // 传感器在杖内的安装角是任意的，两点标定可完整吸收，无需再调 INVERT/轴向开关。
+    // 杖轴是"安装常量"，存 PlayerPrefs 跨会话有效；对准偏移随固件 yaw 基准每次开机重算。 ——
+    public static Vector3 WandShaftAxis = Vector3.forward;   // 杖轴（传感器坐标系）
+    public static bool WandShaftValid;                       // 已完成两点标定
+    static int wandCalibStage;                               // 0=未标定 1=竖直采样中 2=等对准前方
+    static Vector3 shaftAccum;
+    static float shaftAccumT;
     Quaternion aimQuat = Quaternion.identity;
     bool aimHas;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
     {
+        WandShaftValid = PlayerPrefs.GetInt("WandShaft.valid", 0) == 1;
+        if (WandShaftValid)
+            WandShaftAxis = new Vector3(PlayerPrefs.GetFloat("WandShaft.x"),
+                PlayerPrefs.GetFloat("WandShaft.y"), PlayerPrefs.GetFloat("WandShaft.z")).normalized;
         var go = new GameObject("WandLink");
         DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
@@ -271,6 +285,8 @@ public sealed class WandLink : MonoBehaviour
 
     void Update()
     {
+        WandAimUpdate();
+
         Packet p;
         bool has;
         int arrive;
@@ -328,17 +344,81 @@ public sealed class WandLink : MonoBehaviour
             // Unity 的 Quaternion 构造函数顺序是 (x, y, z, w)，固件 JSON 是 qw/qx/qy/qz
             aimQuat = new Quaternion(p.qx, p.qy, p.qz, p.qw);
             aimHas = true;
-            AimDirection = (recenterOffset * aimQuat * AimAxis.normalized).normalized;
+            var axis = WandShaftValid ? WandShaftAxis : AimAxis.normalized;
+            AimDirection = (recenterOffset * aimQuat * axis).normalized;
         }
 
         prev = p;
+    }
+
+    void WandAimUpdate()
+    {
+        // —— 手柄指向快捷键（与头显 IMU 的 F6/F7 区分：Ctrl 组合）——
+        var kb = Keyboard.current;
+        if (kb == null || !Connected) return;
+        bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+        if (ctrl && kb.f6Key.wasPressedThisFrame && AimValid)
+            RecenterAim();                                  // Ctrl+F6 指向归中（键盘版侧键2长按）
+        if (ctrl && kb.f7Key.wasPressedThisFrame)
+            WandAimCalibrate();                             // Ctrl+F7 指向两点标定
+
+        // 第二步前的竖直采样：固件世界系 roll/pitch 已对准重力，q⁻¹·up 即杖轴在传感器系的方向
+        if (wandCalibStage == 1 && aimHas && AimValid)
+        {
+            shaftAccum += Quaternion.Inverse(aimQuat) * Vector3.up;
+            shaftAccumT += Time.unscaledDeltaTime;
+            if (shaftAccumT >= 1.2f)
+            {
+                WandShaftAxis = shaftAccum.normalized;
+                WandShaftValid = true;
+                wandCalibStage = 2;
+                PlayerPrefs.SetFloat("WandShaft.x", WandShaftAxis.x);
+                PlayerPrefs.SetFloat("WandShaft.y", WandShaftAxis.y);
+                PlayerPrefs.SetFloat("WandShaft.z", WandShaftAxis.z);
+                PlayerPrefs.SetInt("WandShaft.valid", 1);
+                PlayerPrefs.Save();
+                StartCoroutine(CampaignReturn.Show("杖轴已标定并保存——现在自然持杖指向屏幕中心，再按一次 Ctrl+F7 完成对准", 5f));
+                Debug.Log($"[手柄] 杖轴标定完成（传感器系）=({WandShaftAxis.x:F3},{WandShaftAxis.y:F3},{WandShaftAxis.z:F3})");
+            }
+        }
+    }
+
+    // 两步标定入口：stage0→1 开始竖直采样；stage2→0 对准前方完成
+    void WandAimCalibrate()
+    {
+        if (!AimValid)
+        {
+            Debug.LogWarning("[手柄] 指向标定需要 BMI270 标定完成（开机保持握稳 3 秒）");
+            return;
+        }
+        var cam = Camera.main;
+        if (cam == null) return;
+
+        if (wandCalibStage == 0)
+        {
+            shaftAccum = Vector3.zero;
+            shaftAccumT = 0f;
+            wandCalibStage = 1;
+            StartCoroutine(CampaignReturn.Show("指向标定 1/2：把杖身竖直举起（杖头朝正上方，像举旗杆）保持不动", 4f));
+            Debug.Log("[手柄] 指向标定开始：竖直举杖采样杖轴…");
+        }
+        else if (wandCalibStage == 2)
+        {
+            // 对准前方：杖轴当前世界方向 → 相机前方的最小旋转
+            recenterOffset = Quaternion.FromToRotation(aimQuat * WandShaftAxis, cam.transform.forward);
+            wandCalibStage = 0;
+            StartCoroutine(CampaignReturn.Show("指向标定完成——日常归中用侧键2长按（或 Ctrl+F6）", 3f));
+            Debug.Log("[手柄] 指向已对准相机前方（两点标定完成）");
+        }
     }
 
     void RecenterAim()
     {
         var cam = Camera.main;
         if (cam == null || !aimHas) return;
-        recenterOffset = Quaternion.Inverse(aimQuat) * Quaternion.LookRotation(cam.transform.forward);
+        var axis = WandShaftValid ? WandShaftAxis : AimAxis.normalized;
+        // FromToRotation：把"杖轴当前的世界方向"最小旋转到视线方向（乘序正确，滚转不残留偏差）
+        recenterOffset = Quaternion.FromToRotation(aimQuat * axis, cam.transform.forward);
         Debug.Log("[手柄] 指向已归中（对准当前视线方向）");
     }
 
@@ -353,7 +433,7 @@ public sealed class WandLink : MonoBehaviour
         GUI.Label(new Rect(r.x + 8f, r.y + 2f, r.width - 16f, 20f),
             Connected
                 ? (AimValid
-                    ? $"手柄: 已连接 · 指向有效  Aim=({AimDirection.x:+0.00;-0.00},{AimDirection.y:+0.00;-0.00},{AimDirection.z:+0.00;-0.00})（摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃/长按归中）"
+                    ? $"手柄: 已连接 · 指向有效·杖轴{(WandShaftValid ? "已标定" : "未标定(Ctrl+F7)")}  Aim=({AimDirection.x:+0.00;-0.00},{AimDirection.y:+0.00;-0.00},{AimDirection.z:+0.00;-0.00})（摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃/长按归中）"
                     : "手柄: 已连接 · BMI270 标定中（开机保持握稳 3 秒）")
                 : "手柄: 未连接（USB 串口自动扫描中，插入固件后自动接管，键鼠不受影响）");
         GUI.color = Color.white;
