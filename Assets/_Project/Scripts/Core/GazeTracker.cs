@@ -126,6 +126,9 @@ public sealed class GazeTracker : MonoBehaviour
     /// <summary>相机系视线方向（平滑后，单位向量）。</summary>
     public Vector3 LocalDirection => localDir;
 
+    public bool IsCalibrating => calibrating;
+    public bool IsCalibrated => calibrated && hasFeature && featureMode == calibFeatureMode;
+
     /// <summary>世界系视线射线：已标定时由屏幕落点反推，未标定时用相机系方向。</summary>
     public Ray GazeRay => cam != null ? cam.ViewportPointToRay(GazeViewport) : new Ray(Vector3.zero, Vector3.forward);
 
@@ -152,6 +155,8 @@ public sealed class GazeTracker : MonoBehaviour
     void OnEnable()
     {
         Instance = this;
+        if (!TryGetComponent<GazeRecordingOverlay>(out var overlay)) overlay = gameObject.AddComponent<GazeRecordingOverlay>();
+        overlay.enabled = true;
         running = true;
         LoadCalib();
         reader = new Thread(ReadLoop) { IsBackground = true, Name = "GazeTracker.Udp" };
@@ -160,7 +165,8 @@ public sealed class GazeTracker : MonoBehaviour
 
     void OnDisable()
     {
-        Instance = null;
+        if (Instance == this) Instance = null;
+        if (TryGetComponent<GazeRecordingOverlay>(out var overlay)) overlay.enabled = false;
         running = false;
         try { client?.Close(); } catch { /* 已关闭 */ }
         if (reader != null) reader.Join(500);
@@ -198,10 +204,11 @@ public sealed class GazeTracker : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current;
-        if (kb != null && DebugMode.Enabled && kb.f11Key.wasPressedThisFrame)
+        if (kb != null && DebugMode.Enabled && kb.f11Key.wasPressedThisFrame &&
+            (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed))
         {
             showMarker = !showMarker;
-            Debug.Log("[眼动] 落点标记 " + (showMarker ? "显示" : "隐藏") + "（F11 切换）");
+            Debug.Log("[眼动] 落点标记 " + (showMarker ? "显示" : "隐藏") + "（Shift+F11 切换）");
         }
         if (kb != null && kb.f3Key.wasPressedThisFrame) StartCalibration();
         if (calibrating) TickCalibration();
@@ -328,7 +335,7 @@ public sealed class GazeTracker : MonoBehaviour
     void UpdateMarker()
     {
         // 落点球是调试显示：正式游玩（DebugMode 关闭）不出现
-        bool show = DebugMode.Enabled && showMarker && HasDirection && hasDir && cam != null && !calibrating;
+        bool show = !GazeRecordingOverlay.Visible && DebugMode.Enabled && showMarker && HasDirection && hasDir && cam != null && !calibrating;
         if (show && marker == null) BuildMarker();
         if (marker != null && marker.activeSelf != show) marker.SetActive(show);
         if (!show || cam == null) return;
@@ -627,15 +634,9 @@ public sealed class GazeTracker : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showMarker) return;
-        if (!DebugMode.Enabled)
-        {
-            // 正式游玩只保留标定 UI（给佩戴者标定属于设备配置，不算调试信息）
-            if (calibrating) DrawCalibrationUI();
-            return;
-        }
-        DrawStatus();
         if (calibrating) { DrawCalibrationUI(); return; }
+        if (GazeRecordingOverlay.Visible || !showMarker || !DebugMode.Enabled) return;
+        DrawStatus();
         if (cam == null || !HasDirection || !hasDir) return;
         var sp = cam.ViewportToScreenPoint(new Vector3(GazeViewport.x, GazeViewport.y, 5f));
         var gui = GUIUtility.ScreenToGUIPoint(new Vector2(sp.x, Screen.height - sp.y));
@@ -732,7 +733,9 @@ public sealed class GazeTracker : MonoBehaviour
         if (existing != null)
         {
             if (existing.transform == target.transform) return;
-            Destroy(existing); // 残留在旧场景相机上，主动转移
+            existing.enabled = false; // Release the gaze port before binding the next camera.
+            if (existing.TryGetComponent<GazeRecordingOverlay>(out var overlay)) Destroy(overlay);
+            Destroy(existing);
         }
         target.gameObject.AddComponent<GazeTracker>();
         Debug.Log("[眼动] GazeTracker 已挂载 " + target.name + "：等待 UDP 数据；F11 显隐落点标记");

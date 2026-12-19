@@ -4,6 +4,8 @@ using UnityEngine;
 public sealed class BronzeGaze : MonoBehaviour
 {
     public bool Solved => count == 3;
+    public int CompletedMarks => count;
+    public float FocusProgress => Mathf.Clamp01(focus / FocusDuration);
     public Transform[] marks = new Transform[3];
     GameObject seal;
     GoldenMaskWearable mask;
@@ -15,7 +17,7 @@ public sealed class BronzeGaze : MonoBehaviour
 
     // —— 可调参数（改这里） ——
     const float MaxDistance = 2.5f;    // 触发凝视的最大距离（米）：走近到铜像跟前的栏杆处
-    const float FocusSeconds = 2f;     // 凝视时长（秒）
+    public const float FocusDuration = 2f;     // 凝视时长（秒）
 
     // —— 铜像唤醒金光（与下一关石像守卫"定身金光"同款：菲涅尔边缘光叠层） ——
     static Shader fresnelShader;
@@ -105,6 +107,11 @@ public sealed class BronzeGaze : MonoBehaviour
             return;
         }
         if(!intro){intro=true;Hint("纵目 · 三印共鸣\n靠近铜像，注视它两秒——新的道路将会开启。",4);}
+        if (GazeRecordingOverlay.Visible && (GazeTracker.Instance == null || !GazeTracker.Instance.HasDirection))
+        {
+            focus = 0f;
+            return;
+        }
         var ray=GazeRayFrom(eye);
         var mark=marks[count].position;
         var delta=mark-ray.origin;
@@ -113,7 +120,7 @@ public sealed class BronzeGaze : MonoBehaviour
             return;
         }
         focus+=Time.deltaTime;
-        if(focus<FocusSeconds)return;
+        if(focus<FocusDuration)return;
         focus=-.55f;count++;
         SetStatueGlow(count-1,true);   // 唤醒的铜像定身金光（与下一关石像守卫同款）
         Debug.Log("BRONZE GAZE "+count);
@@ -126,7 +133,7 @@ public sealed class BronzeGaze : MonoBehaviour
 
     // 凝视落点十字：三印期间的瞄准辅助（眼动在线时跟随真实视线落点，离线=视野中心）
     void OnGUI(){
-        if(Solved)return;
+        if(Solved || GazeRecordingOverlay.Visible)return;
         var eye=Camera.main;
         if(eye==null||seal==null)return;
         if(!(mask&&mask.IsEquipped&&route&&route.Completed))return;

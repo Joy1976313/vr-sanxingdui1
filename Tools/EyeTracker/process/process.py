@@ -181,7 +181,7 @@ def send_lost_udp():
     _udp_send({"gx": 0.0, "gy": 0.0, "gz": 1.0, "fx": 0.0, "fy": 0.0,
                "gm": 0, "f": 0, "seq": _GAZE_SEQ, "ts": now})
 
-def process(frame, debug_mode):
+def process(frame, debug_mode, draw_preview=False):
     #用于过滤的变量
     global LAST_PUPIL_CENTER, LAST_ELLIPSE, LAST_ROI_MISS, LAST_EYE_CENTER
     if frame is None:
@@ -291,7 +291,7 @@ def process(frame, debug_mode):
         send_gaze_udp(gaze[1], feature, glint_mode)
         if debug_mode >= 2:
             test_landing_point(gaze[1])
-        if debug_mode <= 0:
+        if debug_mode <= 0 and not draw_preview:
             return frame
     elif debug_mode <= 0:
         send_lost_udp()
@@ -300,4 +300,13 @@ def process(frame, debug_mode):
     # 蓝圈以 glint 为眼球中心基准（红线 = 瞳孔远离 glint 的方向, 与 glint 特征一致）；
     # 无 glint 时退回画面中心假设
     circle = ((glint[0], glint[1]), r_eye) if glint is not None else (model_center, r_eye)
+    if draw_preview and debug_mode == 0:
+        # Use the actual fitted pupil and reflection point from this frame.
+        preview = frame.copy()
+        cv2.ellipse(preview, ellipse, (95, 235, 115), 2, cv2.LINE_AA)
+        pupil = tuple(int(round(v)) for v in ellipse[0])
+        cv2.circle(preview, pupil, 3, (65, 65, 255), -1, cv2.LINE_AA)
+        if glint is not None:
+            cv2.circle(preview, tuple(int(round(v)) for v in glint[:2]), 4, (30, 225, 255), 1, cv2.LINE_AA)
+        return preview
     return to_bgr(frame, ellipse=ellipse, circle=circle) if debug_mode >= 1 else frame

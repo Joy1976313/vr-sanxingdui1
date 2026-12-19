@@ -1,4 +1,5 @@
 import cv2
+from eye_preview import EyePreview
 import time
 import numpy as np
 import ctypes
@@ -106,44 +107,51 @@ def run_camera(cam_index, headless=False):
           f"| headless={headless} | debug_mode={debug}")
     last_t = time.perf_counter()
     n_frames = 0
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            print("无法读取帧，可能摄像头已断开")
-            break
-        if len(frame.shape) == 2:
-            frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
-        frame = apply_orientation(frame)  # 摄像头安装方向校正（Config.FRAME_TRANSFORMS）
-        frame_final = process(frame.copy(), debug)
-        n_frames += 1
-        if n_frames % 300 == 0:
-            now = time.perf_counter()
-            if now - last_t > 0.5:
-                print(f"[相机] 运行中实测 {n_frames / (now - last_t):.1f} fps "
-                      f"| 帧 {frame.shape[1]}x{frame.shape[0]}")
-            last_t, n_frames = now, 0
-        if headless:
-            continue
-        cv2.imshow("Eye Tracker", frame_final)
-        if DEBUG_MODE >= 1:
-            gl_image = get_gl_image()
-            if gl_image.shape[:2] != frame_final.shape[:2]:  # 窗口尺寸与画面不一致时对齐
-                gl_image = cv2.resize(gl_image, (frame_final.shape[1], frame_final.shape[0]))
-            if pp.LAST_PUPIL_CENTER is not None:  # 把 GL 球平移到实际瞳孔位置（两球对齐）
-                h_, w_ = frame_final.shape[:2]
-                dx = int(pp.LAST_PUPIL_CENTER[0] - w_ / 2)
-                dy = int(pp.LAST_PUPIL_CENTER[1] - h_ / 2)
-                gl_image = cv2.warpAffine(gl_image, np.float32([[1, 0, dx], [0, 1, dy]]), (w_, h_))
-            blended = cv2.addWeighted(frame_final, 0.6, gl_image, 0.4, 0)
-            cv2.imshow("Eye Tracker + GL Sphere", blended)
-        key = cv2.waitKey(1) & 0xFF
-        if key == ord('q'):
-            break
-        elif key == ord(' '):
-            cv2.waitKey(0)
-        elif key == 13:
-            cv2.imwrite("capture.jpg", frame)
-    cap.release()
+    preview = EyePreview()
+    try:
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                print("无法读取帧，可能摄像头已断开")
+                break
+            if len(frame.shape) == 2:
+                frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
+            frame = apply_orientation(frame)  # 摄像头安装方向校正（Config.FRAME_TRANSFORMS）
+            preview_due = preview.frame_due()
+            frame_final = process(frame.copy(), debug, draw_preview=preview_due)
+            if preview_due:
+                preview.publish(frame_final)
+            n_frames += 1
+            if n_frames % 300 == 0:
+                now = time.perf_counter()
+                if now - last_t > 0.5:
+                    print(f"[相机] 运行中实测 {n_frames / (now - last_t):.1f} fps "
+                          f"| 帧 {frame.shape[1]}x{frame.shape[0]}")
+                last_t, n_frames = now, 0
+            if headless:
+                continue
+            cv2.imshow("Eye Tracker", frame_final)
+            if DEBUG_MODE >= 1:
+                gl_image = get_gl_image()
+                if gl_image.shape[:2] != frame_final.shape[:2]:  # 窗口尺寸与画面不一致时对齐
+                    gl_image = cv2.resize(gl_image, (frame_final.shape[1], frame_final.shape[0]))
+                if pp.LAST_PUPIL_CENTER is not None:  # 把 GL 球平移到实际瞳孔位置（两球对齐）
+                    h_, w_ = frame_final.shape[:2]
+                    dx = int(pp.LAST_PUPIL_CENTER[0] - w_ / 2)
+                    dy = int(pp.LAST_PUPIL_CENTER[1] - h_ / 2)
+                    gl_image = cv2.warpAffine(gl_image, np.float32([[1, 0, dx], [0, 1, dy]]), (w_, h_))
+                blended = cv2.addWeighted(frame_final, 0.6, gl_image, 0.4, 0)
+                cv2.imshow("Eye Tracker + GL Sphere", blended)
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord('q'):
+                break
+            elif key == ord(' '):
+                cv2.waitKey(0)
+            elif key == 13:
+                cv2.imwrite("capture.jpg", frame)
+    finally:
+        preview.close()
+        cap.release()
     cv2.destroyAllWindows()
 
 
