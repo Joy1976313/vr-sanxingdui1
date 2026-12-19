@@ -185,6 +185,7 @@ public sealed class WandLink : MonoBehaviour
     static string lastGoodPort;   // 上次成功的手柄串口（PlayerPrefs 持久化，重开 Play 时免全段扫描）
     static volatile string pendingSavePort;   // 串口线程记账，主线程落盘
     static double lastScanDiag;
+    static bool noPortLogged;    // "未发现串口"只提示一次；扫到可开端口时复位
 
     string OpenCandidate(out IntPtr h)
     {
@@ -200,16 +201,24 @@ public sealed class WandLink : MonoBehaviour
         for (int i = 1; i <= 64 && running; i++)
         {
             h = TryOpen("\\\\.\\COM" + i, out int err);
-            if (h != IntPtr.Zero) return "COM" + i;
+            if (h != IntPtr.Zero) { noPortLogged = false; return "COM" + i; }
             if (err == 5) { busy++; if (firstBusy == 0) firstBusy = i; }
         }
-        if (running && MonoNow() - lastScanDiag > 3.0)
+        if (running)
         {
-            lastScanDiag = MonoNow();
             if (busy > 0)
-                Debug.LogWarning($"[手柄] 扫描 COM1-64：{busy} 个口被占用(错误5，首个 COM{firstBusy})；最常见的占用者是 Arduino IDE 的串口监视器/其他串口工具没关——关掉后自动连上");
-            else
-                Debug.Log("[手柄] 扫描 COM1-64：未发现可打开的串口（手柄未插入？）");
+            {
+                if (MonoNow() - lastScanDiag > 10.0)
+                {
+                    lastScanDiag = MonoNow();
+                    Debug.LogWarning($"[手柄] 扫描 COM1-64：{busy} 个口被占用(错误5，首个 COM{firstBusy})；最常见的占用者是 Arduino IDE 的串口监视器/其他串口工具没关——关掉后自动连上");
+                }
+            }
+            else if (!noPortLogged)
+            {
+                noPortLogged = true;   // 手柄未插入是常态（演示/分机调试），只提示一次不刷屏
+                Debug.Log("[手柄] 扫描 COM1-64：未发现串口——手柄未插入，插入后自动接管（本提示不再重复）");
+            }
         }
         return null;
     }

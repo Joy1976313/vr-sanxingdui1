@@ -22,7 +22,7 @@ public sealed class GestureLink : MonoBehaviour
     public static GestureLink Instance { get; private set; }
 
     [Serializable]
-    struct Packet { public string g; public double conf, ts, arriveMono; }
+    struct Packet { public string g; public int h; public double conf, ts, arriveMono; }
 
     static double MonoNow() => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
 
@@ -37,6 +37,9 @@ public sealed class GestureLink : MonoBehaviour
 
     double lastArriveMono = double.NegativeInfinity;
     double lastHandSeenMono = double.NegativeInfinity;
+    string lastRealGesture = "None";            // 最近一次非 None 的确认手势（状态条保持显示用）
+    double lastRealTime = double.NegativeInfinity;
+    bool lastHasHand;                            // 最近一包：手是否在画面（分类抖空时仍算有手）
 
     /// <summary>最近确认的手势（英文类别，宿主离线时保留最后值；用 Connected 判断新鲜度）。</summary>
     public string Current { get; private set; } = "None";
@@ -44,10 +47,21 @@ public sealed class GestureLink : MonoBehaviour
     public double Confidence { get; private set; }
     /// <summary>UDP 数据是否新鲜（Python 宿主在线）。</summary>
     public bool Connected => MonoNow() - lastArriveMono < StaleSeconds;
-    /// <summary>画面里此刻是否有手（数据新鲜且手势不是 None）。</summary>
-    public bool HandVisible => Connected && Current != "None";
+    /// <summary>画面里此刻是否有手（数据新鲜，且手在画面或手势非 None——分类抖空仍算有手）。</summary>
+    public bool HandVisible => Connected && (Current != "None" || lastHasHand);
     /// <summary>距最后一次看到手过了多少秒（玩法做"手离开画面"宽限判定用）。</summary>
     public float SecondsSinceHandSeen => MonoNow() - lastHandSeenMono < 0 ? float.MaxValue : (float)(MonoNow() - lastHandSeenMono);
+    /// <summary>状态条显示用手势：手势丢失 0.8s 内保持显示上一个（抗识别抖动闪烁）。</summary>
+    public string DisplayGesture
+    {
+        get
+        {
+            if (Current != "None") return Current;
+            return MonoNow() - lastRealTime < HoldSeconds ? lastRealGesture : "None";
+        }
+    }
+    const double HoldSeconds = 0.8;
+
     /// <summary>累计收到的合法包数（状态栏显示）。</summary>
     public long PacketsTotal => packetsTotal;
 
@@ -119,7 +133,13 @@ public sealed class GestureLink : MonoBehaviour
         lastArriveMono = p.arriveMono;
         Current = p.g;
         Confidence = p.conf;
-        if (p.g != "None") lastHandSeenMono = p.arriveMono;
+        lastHasHand = p.h != 0;
+        if (p.g != "None")
+        {
+            lastHandSeenMono = p.arriveMono;
+            lastRealGesture = p.g;
+            lastRealTime = p.arriveMono;
+        }
     }
 
     void OnGUI()
@@ -133,8 +153,10 @@ public sealed class GestureLink : MonoBehaviour
             msg = "手势: 未收到数据 — 启动 Python 宿主（Tools/Gesture/main.py，UDP→" + DefaultPort + "）";
         else if (!HandVisible)
             msg = "手势: 已连接 · 画面里没有手（None）";
+        else if (Current == "None")
+            msg = "手势: 已连接 · 手在画面但手势未识别——保持 " + GestureName(DisplayGesture) + "（抗抖）";
         else
-            msg = "手势: 已连接 · 当前=" + GestureName(Current) + " (" + Current + ") · 置信度 " +
+            msg = "手势: 已连接 · 当前=" + GestureName(DisplayGesture) + " (" + Current + ") · 置信度 " +
                   Confidence.ToString("F2") + " · 共 " + packetsTotal + " 包";
         GUI.color = Connected ? (HandVisible ? new Color(.42f, .85f, .45f) : new Color(1f, .78f, .25f)) : new Color(.6f, .6f, .6f);
         GUI.Label(new Rect(r.x + 8f, r.y + 2f, r.width - 16f, 20f), msg);

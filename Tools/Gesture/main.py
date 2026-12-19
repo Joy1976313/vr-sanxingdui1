@@ -116,18 +116,21 @@ def run(cam_index, headless=False):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     debouncer = GestureDebouncer()
 
-    def send_packet(gesture_en, conf):
-        packet = {"g": gesture_en, "conf": round(float(conf), 3), "ts": time.time()}
+    def send_packet(gesture_en, conf, has_hand):
+        packet = {"g": gesture_en, "h": 1 if has_hand else 0,
+                  "conf": round(float(conf), 3), "ts": time.time()}
         try:
             sock.sendto(json.dumps(packet).encode("ascii"), UDP_TARGET)
         except OSError:
             pass
         return packet
 
-    last_result = {"g": "None", "conf": 0.0}
+    last_result = {"g": "None", "conf": 0.0, "h": 0}
+    last_gesture = "None"
 
     def on_result(result, output_image, timestamp_ms):
         current, conf = "None", 0.0
+        has_hand = bool(result is not None and result.hand_landmarks)
         if result is not None and result.gestures and result.gestures[0]:
             current = result.gestures[0][0].category_name
             conf = result.gestures[0][0].score
@@ -135,9 +138,16 @@ def run(cam_index, headless=False):
         if changed:
             print(f"[手势] 确认：{GESTURE_MAP.get(debouncer.confirmed, debouncer.confirmed)}"
                   f"（{debouncer.confirmed}）", flush=True)
-        last_result["g"] = debouncer.confirmed
+        confirmed = debouncer.confirmed
+        # 手还在画面但手势分类抖成 None（握拳/手型极端时常见）：保持上一个手势，
+        # 避免状态与玩法在"有手/没手"之间高频跳变；手真正离开画面才发 None。
+        if confirmed == "None" and has_hand and last_gesture != "None":
+            confirmed = last_gesture
+        last_gesture = confirmed
+        last_result["g"] = confirmed
         last_result["conf"] = conf
-        send_packet(debouncer.confirmed, conf)
+        last_result["h"] = 1 if has_hand else 0
+        send_packet(confirmed, conf, has_hand)
 
     options = vision.GestureRecognizerOptions(
         base_options=mp_python.BaseOptions(model_asset_path="gesture_recognizer.task"),
