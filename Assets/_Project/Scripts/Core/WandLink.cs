@@ -112,6 +112,8 @@ public sealed class WandLink : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
     {
+        lastGoodPort = PlayerPrefs.GetString("WandLink.lastPort", "");
+        if (lastGoodPort == "") lastGoodPort = null;
         WandShaftValid = PlayerPrefs.GetInt("WandShaft.valid", 0) == 1;
         if (WandShaftValid)
             WandShaftAxis = new Vector3(PlayerPrefs.GetFloat("WandShaft.x"),
@@ -180,16 +182,37 @@ public sealed class WandLink : MonoBehaviour
     }
 
     // 扫描 COM1~64：串口被 IMU 头追/其他程序占用时会打开失败(error 5)，直接跳过
+    static string lastGoodPort;   // 上次成功的手柄串口（PlayerPrefs 持久化，重开 Play 时免全段扫描）
+    static double lastScanDiag;
+
     string OpenCandidate(out IntPtr h)
     {
         h = IntPtr.Zero;
+        // 上次成功的口优先试（重烧/重插后 COM 号不变，首连从全段扫描缩到 1.2s 识别窗口）
+        if (!string.IsNullOrEmpty(lastGoodPort))
+        {
+            h = TryOpen("\\\\.\\" + lastGoodPort, out _);
+            if (h != IntPtr.Zero) return lastGoodPort;
+            lastGoodPort = null;   // 上次的口已失效（换口/拔出/被占用），回退全段扫描
+        }
+        int busy = 0, firstBusy = 0;
         for (int i = 1; i <= 64 && running; i++)
         {
-            h = TryOpen("\\\\.\\COM" + i, out _);
+            h = TryOpen("\\\\.\\COM" + i, out int err);
             if (h != IntPtr.Zero) return "COM" + i;
+            if (err == 5) { busy++; if (firstBusy == 0) firstBusy = i; }
+        }
+        if (running && MonoNow() - lastScanDiag > 3.0)
+        {
+            lastScanDiag = MonoNow();
+            if (busy > 0)
+                Debug.LogWarning($"[手柄] 扫描 COM1-64：{busy} 个口被占用(错误5，首个 COM{firstBusy}——Unity Play/串口监视器等持有)；无手柄数据");
+            else
+                Debug.Log("[手柄] 扫描 COM1-64：未发现可打开的串口（手柄未插入？）");
         }
         return null;
     }
+
 
     IntPtr TryOpen(string path, out int lastErr)
     {
@@ -222,6 +245,7 @@ public sealed class WandLink : MonoBehaviour
         bool accepted = false;
         double lastValid = MonoNow();
         double acceptDeadline = MonoNow() + 1.2;
+        long bytesSeen = 0;
 
         while (running)
         {
@@ -231,9 +255,15 @@ public sealed class WandLink : MonoBehaviour
                 return false;
             }
             double now = MonoNow();
+            bytesSeen += got;
             if (got == 0)
             {
-                if (!accepted && now > acceptDeadline) return false;   // 这个口上不是手柄固件 → 试下一个
+                if (!accepted && now > acceptDeadline)
+                {
+                    if (running) Debug.Log($"[手柄] {port} 识别失败：1.2s 窗口内收到 {bytesSeen} 字节" +
+                        (bytesSeen == 0 ? "（无数据流——占用方未发包或板子刚复位）" : "（有数据但不是手柄 JSON，通常是别的设备/固件旧版）"));
+                    return false;   // 这个口上不是手柄固件 → 试下一个
+                }
                 if (accepted && now - lastValid > 2.0) return true;    // 数据流断了 → 重连
                 continue;
             }
@@ -251,6 +281,9 @@ public sealed class WandLink : MonoBehaviour
                         {
                             accepted = true;
                             lastValid = now;
+                            lastGoodPort = port;
+                            PlayerPrefs.SetString("WandLink.lastPort", port);
+                            PlayerPrefs.Save();
                             Debug.Log("[手柄] 已在 " + port + " 识别到手柄数据流，接管输入（断流自动回键鼠）");
                         }
                         continue;
