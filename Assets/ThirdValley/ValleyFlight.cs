@@ -23,7 +23,7 @@ public sealed class ValleyFlight : MonoBehaviour
     float birdJumpSpeed = 9.5f;
     [SerializeField, Range(.1f, 1f), Tooltip("神鸟激活时的重力倍率")]
     float birdGravityScale = .32f;
-    [SerializeField, Min(0f), Tooltip("停止张手后，神鸟能力保留的秒数")]
+    [SerializeField, Min(0f), Tooltip("停止张手或松开 Q 后，神鸟能力保留的秒数")]
     float openPalmGraceSeconds = 2f;
     [SerializeField, Min(.1f), Tooltip("神鸟激活时的空中移动速度（米/秒）")]
     float birdAirSpeed = 7.3f;
@@ -32,7 +32,7 @@ public sealed class ValleyFlight : MonoBehaviour
 
     bool jumpWasHeld;
     bool birdPowerActive;
-    double lastOpenPalmTime = double.NegativeInfinity;
+    double lastBirdActivationTime = double.NegativeInfinity;
     bool[] locomotionState;
     float verticalSpeed;
     float recoveryHeight;
@@ -111,7 +111,7 @@ public sealed class ValleyFlight : MonoBehaviour
                 Physics.IgnoreCollision(body, pickup);
         }
         UpdateInstructions();
-        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n拾取神鸟后保持五指张开，按空格 / 侧键2 强化跳跃。用 WASD / 摇杆跳向下一座石台。", 4.4f));
+        StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n拾取神鸟后，保持五指张开或按住 Q 激活。按空格 / 侧键2 跳跃，用 WASD / 摇杆调整落点。", 4.4f));
     }
 
     private void PlaceAtEntrance()
@@ -147,7 +147,7 @@ public sealed class ValleyFlight : MonoBehaviour
             gamepad?.buttonSouth.isPressed == true;
         bool jumpPressed = (jumpHeld && !jumpWasHeld) || WandLink.JumpPressed;
         jumpWasHeld = jumpHeld;
-        UpdateBirdPower();
+        UpdateBirdPower(keyboard?.qKey.isPressed == true);
 
         if (player.position.y < recoveryHeight)
         {
@@ -177,11 +177,11 @@ public sealed class ValleyFlight : MonoBehaviour
         UpdateInstructions();
     }
 
-    private void UpdateBirdPower()
+    private void UpdateBirdPower(bool activationKeyHeld)
     {
         if (!bird || !bird.InHand)
         {
-            lastOpenPalmTime = double.NegativeInfinity;
+            lastBirdActivationTime = double.NegativeInfinity;
             birdPowerActive = false;
             return;
         }
@@ -190,9 +190,13 @@ public sealed class ValleyFlight : MonoBehaviour
         double now = Time.realtimeSinceStartupAsDouble;
         bool openPalm = gesture && gesture.Connected && gesture.Current == "Open_Palm";
         // Measure grace from the last open-palm packet, including when the host stops sending.
-        if (openPalm)
-            lastOpenPalmTime = now - gesture.SecondsSinceHandSeen;
-        birdPowerActive = openPalm || now - lastOpenPalmTime < openPalmGraceSeconds;
+        if (activationKeyHeld)
+            lastBirdActivationTime = now;
+        else if (openPalm)
+            lastBirdActivationTime = System.Math.Max(lastBirdActivationTime, now - gesture.SecondsSinceHandSeen);
+
+        birdPowerActive = activationKeyHeld || openPalm ||
+            now - lastBirdActivationTime < openPalmGraceSeconds;
     }
 
     private static XRController GetRightController()
@@ -296,7 +300,7 @@ public sealed class ValleyFlight : MonoBehaviour
             airborne ?
                 (birdPowerActive ? "神鸟已激活" : "普通重力") + " · 摇杆 / WASD 调整落点" :
                 birdPowerActive ? "神鸟已激活 · 空格 / 侧键2 强化跳跃" :
-                "保持五指张开，激活神鸟 · 空格 / 侧键2 跳跃";
+                "五指张开 / 按住 Q 激活神鸟 · 空格 / 侧键2 跳跃";
         if (instructions.text != hint) instructions.text = hint;
     }
 }
