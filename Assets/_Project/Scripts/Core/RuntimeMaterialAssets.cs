@@ -18,7 +18,7 @@ public static class RuntimeMaterialAssets
 
     public static Material DebugStaffGold => Loaded(ref debugStaffGold, DebugStaffGoldPath, material =>
     {
-        material.SetColor("_BaseColor", new Color(.85f, .66f, .22f));
+        material.SetColor("_BaseColor", new Color(.53f, .32f, .115f));
         material.SetFloat("_ShadeWeight", 1f);
     });
 
