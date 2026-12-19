@@ -14,6 +14,8 @@ using UnityEngine.SceneManagement;
 ///   基准点（出生平台/面具祭台/石路起止/重生点/出口凹室/飞行圆台等），WarpTo 会把"相机"
 ///   对齐到目标点（补偿头部跟踪偏移），传送后落在地面上方约 0.1m 由重力自然落底
 /// - 特殊传送：左/右青铜门内侧（动态取门位置）、石像关重生点
+/// - 跳关直入太阳井时自动补发金杖并装手（正常流程金杖在 Temple_XR 取得后带过来，
+///   场景直载会丢失；也可在"状态重置"区手动补发）
 /// - 状态重置：石像关复位、全局任务进度清零、打印玩家当前坐标（便于补充传送点）
 /// 与既有快捷键的分工：F2 立体/单相机切换(StereoSBS/CaveStereoRig)、F5/F9 出生点工具(SpawnPointTool)、
 /// F6-F8/F12 IMU、F11 眼动落点。
@@ -60,6 +62,7 @@ public sealed class DebugSkipTool : MonoBehaviour
     };
 
     private static bool showPanel;   // static：跨场景保留面板开关状态
+    private static bool pendingStaffEquip;   // 跳关直入太阳井时，加载完成后补发金杖
     private Vector2 sceneScroll;
 
     private static readonly (string label, string scene)[] Scenes =
@@ -95,9 +98,19 @@ public sealed class DebugSkipTool : MonoBehaviour
     static void Bootstrap()
     {
         Attach();
-        SceneManager.sceneLoaded += (_, _) => Attach();
+        SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.activeSceneChanged += (_, _) => Attach();
         Debug.Log("[跳关] 调试面板就绪：F10 显隐（仅编辑器）");
+    }
+
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Attach();
+        if (pendingStaffEquip && scene.name == "SolarWell")
+        {
+            pendingStaffEquip = false;
+            CampaignTool.DebugEnsureEquippedStaff();
+        }
     }
 
     void Update()
@@ -153,6 +166,7 @@ public sealed class DebugSkipTool : MonoBehaviour
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("进度清零", GUILayout.Height(22f))) { GameProgress.Reset(); Debug.Log("[跳关] GameProgress 已清零"); }
         if (GUILayout.Button("打印坐标", GUILayout.Height(22f))) LogPlayerPosition();
+        if (GUILayout.Button("补发金杖", GUILayout.Height(22f))) CampaignTool.DebugEnsureEquippedStaff();
         GUILayout.EndHorizontal();
 
         GUILayout.Space(6f);
@@ -166,6 +180,7 @@ public sealed class DebugSkipTool : MonoBehaviour
     static void LoadScene(string scene)
     {
         Debug.Log("[跳关] 加载场景 " + scene);
+        if (scene == "SolarWell") pendingStaffEquip = true;
         SceneManager.LoadScene(scene);
     }
 
@@ -192,6 +207,9 @@ public sealed class DebugSkipTool : MonoBehaviour
             var flight = FindFirstObjectByType<ValleyFlight>();
             if (flight != null) flight.DebugSetPlatform(platformIndex);
         }
+        // 在太阳井内任意传送都顺手补杖：已持有则无操作，没有则生成并装手
+        if (SceneManager.GetActiveScene().name == "SolarWell")
+            CampaignTool.DebugEnsureEquippedStaff();
         Debug.Log("[跳关] 已传送到 " + pos + " 朝向 " + yaw + "°");
     }
 

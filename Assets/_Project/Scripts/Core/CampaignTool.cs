@@ -227,6 +227,46 @@ public sealed class CampaignTool : MonoBehaviour
     {
         if (view) CarryWithCamera(view);
     }
+
+    // 跳关直入太阳井等场景时调用：场景里没有金杖（正常流程金杖只存在于 Temple_XR，
+    // 由 SolarWellExit.TransferTo 带过去），补发一支并立即装到手上；已有金杖则直接装手。
+    public static CampaignTool DebugEnsureEquippedStaff()
+    {
+        var camera = Camera.main;
+        foreach (var tool in FindObjectsByType<CampaignTool>(FindObjectsSortMode.None))
+        {
+            if (!tool.IsStaff) continue;
+            if (camera) tool.EquipAfterTransfer(camera);
+            return tool;
+        }
+
+        var staff = AddTo(BuildDebugStaff(), true);
+        if (camera) staff.EquipAfterTransfer(camera);
+        else Debug.LogWarning("[金杖] 场景中没有主相机，金杖已生成但未装手（靠近后按 E 拾取）");
+        Debug.Log("[金杖] 跳关补发调试金杖");
+        return staff;
+    }
+
+    private static GameObject BuildDebugStaff()
+    {
+        var gold = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        gold.SetColor("_BaseColor", new Color(.85f, .66f, .22f));
+        gold.SetFloat("_Metallic", .8f);
+        gold.SetFloat("_Smoothness", .55f);
+        var staff = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        staff.name = "Gold staff · 1.42 m (调试)";
+        Object.Destroy(staff.GetComponent<Collider>());   // 只留 CampaignTool 自建的拾取盒
+        staff.transform.localScale = new Vector3(.05f, .71f, .05f);   // 杖身高 1.42m
+        var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        wheel.name = "Sun wheel (调试)";
+        Object.Destroy(wheel.GetComponent<Collider>());
+        wheel.transform.SetParent(staff.transform, false);
+        wheel.transform.localPosition = new Vector3(0f, 1f, 0f);   // 杖顶太阳轮盘
+        wheel.transform.localScale = new Vector3(4.4f, .02f, 4.4f);
+        foreach (var renderer in staff.GetComponentsInChildren<MeshRenderer>())
+            renderer.sharedMaterial = gold;
+        return staff;
+    }
 }
 
 
