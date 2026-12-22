@@ -422,6 +422,10 @@ public sealed class ImuHeadTracking : MonoBehaviour
         }
     }
 
+    // 识别失败口的冷却表：手柄扫描器会反复开我们正在识别的口（抢锁），识别失败后
+    // 双方各冷却 10s 再碰这个口（两个组件固件特征不同，同一口只会属于一方）
+    static readonly System.Collections.Generic.Dictionary<string, double> rejectedUntil = new();
+
     string OpenCandidate(out IntPtr h)
     {
         h = IntPtr.Zero;
@@ -435,6 +439,7 @@ public sealed class ImuHeadTracking : MonoBehaviour
         for (int i = 1; i <= 64 && running; i++)
         {
             string name = "COM" + i;
+            if (rejectedUntil.TryGetValue(name, out var until) && MonoNow() < until) continue;   // 冷却期：让给手柄扫描器
             h = TryOpen("\\\\.\\COM" + i, out int lastErr);
             if (h == IntPtr.Zero)
             {
@@ -528,6 +533,22 @@ public sealed class ImuHeadTracking : MonoBehaviour
             }
             if (got == 0)
             {
+            if (got == 0)
+            {
+                double now = MonoNow();
+                if (!accepted && now > acceptDeadline)
+                {
+                    rejectedUntil[port] = MonoNow() + 10.0;        // 冷却 10s：把口让给手柄扫描器
+                    break;                                          // 这个口上不是 IMU 固件 → 试下一个
+                }
+                if (accepted && now - lastValid > 15) break;       // 数据流断了 → 重连
+                if (now - lastValid > 5 && !stallWarned)
+                {
+                    stallWarned = true;
+                    Debug.LogWarning("[IMU头部追踪] 5 秒没有新数据（检查 USB 线/供电）");
+                }
+                continue;
+            }
                 if (now - lastValid > 5 && !stallWarned)
                 {
                     stallWarned = true;

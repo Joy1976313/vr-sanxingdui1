@@ -204,6 +204,9 @@ public sealed class WandLink : MonoBehaviour
     static volatile string pendingSavePort;   // 串口线程记账，主线程落盘
     static double lastScanDiag;
     static bool noPortLogged;    // "未发现串口"只提示一次；扫到可开端口时复位
+    // 识别失败口的冷却表：头追扫描器会反复开我们正在识别的口（抢锁），识别失败后
+    // 双方各冷却 10s 再碰这个口，错开使用权（两个组件找的固件特征不同，同一口只会属于一方）
+    static readonly System.Collections.Generic.Dictionary<string, double> rejectedUntil = new();
 
     string OpenCandidate(out IntPtr h)
     {
@@ -218,6 +221,8 @@ public sealed class WandLink : MonoBehaviour
         int busy = 0, firstBusy = 0;
         for (int i = 1; i <= 64 && running; i++)
         {
+            string portName = "COM" + i;
+            if (rejectedUntil.TryGetValue(portName, out var until) && MonoNow() < until) continue;   // 冷却期：让给对方扫描器
             h = TryOpen("\\\\.\\COM" + i, out int err);
             if (h != IntPtr.Zero) { noPortLogged = false; return "COM" + i; }
             if (err == 5) { busy++; if (firstBusy == 0) firstBusy = i; }
@@ -272,7 +277,8 @@ public sealed class WandLink : MonoBehaviour
         var buf = new byte[4096];
         bool accepted = false;
         double lastValid = MonoNow();
-        double acceptDeadline = MonoNow() + 1.2;
+        // 识别窗 3.0s：覆盖手柄被占用方打开时复位后的 2.5s 启动期（JSON 在复位后 2.5s 才出现）
+        double acceptDeadline = MonoNow() + 3.0;
         long bytesSeen = 0;
 
         while (running)
@@ -288,8 +294,12 @@ public sealed class WandLink : MonoBehaviour
             {
                 if (!accepted && now > acceptDeadline)
                 {
-                    if (running) Debug.Log($"[手柄] {port} 识别失败：1.2s 窗口内收到 {bytesSeen} 字节" +
-                        (bytesSeen == 0 ? "（无数据流——占用方未发包或板子刚复位）" : "（有数据但不是手柄 JSON，通常是别的设备/固件旧版）"));
+                    if (running)
+                    {
+                        Debug.Log($"[手柄] {port} 识别失败：3.0s 窗口内收到 {bytesSeen} 字节" +
+                            (bytesSeen == 0 ? "（无数据流——占用方未发包或板子刚复位）" : "（有数据但不是手柄 JSON，通常是别的设备/固件）"));
+                        rejectedUntil[port] = MonoNow() + 10.0;   // 冷却 10s：把口让给头追扫描器，避免互相抢锁
+                    }
                     return false;   // 这个口上不是手柄固件 → 试下一个
                 }
                 if (accepted && now - lastValid > 2.0) return true;    // 数据流断了 → 重连
