@@ -533,22 +533,11 @@ public sealed class ImuHeadTracking : MonoBehaviour
             }
             if (got == 0)
             {
-            if (got == 0)
-            {
-                double now = MonoNow();
                 if (!accepted && now > acceptDeadline)
                 {
                     rejectedUntil[port] = MonoNow() + 10.0;        // 冷却 10s：把口让给手柄扫描器
                     break;                                          // 这个口上不是 IMU 固件 → 试下一个
                 }
-                if (accepted && now - lastValid > 15) break;       // 数据流断了 → 重连
-                if (now - lastValid > 5 && !stallWarned)
-                {
-                    stallWarned = true;
-                    Debug.LogWarning("[IMU头部追踪] 5 秒没有新数据（检查 USB 线/供电）");
-                }
-                continue;
-            }
                 if (now - lastValid > 5 && !stallWarned)
                 {
                     stallWarned = true;
