@@ -149,15 +149,20 @@ public sealed class CampaignTool : MonoBehaviour
         beam.SetPosition(0,transform.position + transform.up * 1.43f);
         bool hitSurface = Physics.Raycast(ray,out var surface,StaffReach,
             Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
-        beam.SetPosition(1,hitSurface ? surface.point : ray.GetPoint(StaffReach));
+        Vector3 beamEnd = hitSurface ? surface.point : ray.GetPoint(StaffReach);
+        bool use = keyboard?.fKey.isPressed == true || WandLink.FHeld || TriggerHeld();
+        Vector3 inkPoint = default;
+        bool drawing = !fragment && SolarWellExit.ActiveDrawingDoor is { } drawingDoor &&
+            drawingDoor.TraceWithStaff(ray, use || (carriedBy && WandLink.EHeld), out inkPoint);
+        if (drawing) beamEnd = inkPoint;
+        beam.SetPosition(1, beamEnd);
         if (fragment)
         {
             fragment.transform.position = ray.GetPoint(carryDistance);
             fragment.ShowPlacementHint(fragment.CanPlaceWithStaff(ray, StaffReach));
         }
 
-        bool use = keyboard?.fKey.isPressed == true || WandLink.FHeld || TriggerHeld();
-        if (use && !previousUse) Use(ray);
+        if (!drawing && use && !previousUse) Use(ray);
         previousUse = use;
     }
 

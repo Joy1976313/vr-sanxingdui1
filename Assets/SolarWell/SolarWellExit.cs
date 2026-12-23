@@ -12,7 +12,11 @@ public sealed class SolarWellExit : MonoBehaviour
     [Tooltip("Allows pushing the door while the drawing-completion interaction is being developed.")]
     [SerializeField] private bool allowPreviewPush = true;
 
+    internal static SolarWellExit ActiveDrawingDoor { get; private set; }
+
     private PushGate gate;
+    private DoorGlyphTrace glyph;
+    private bool showedDrawingHint;
     private Collider leftSurface;
     private Collider rightSurface;
     internal static bool IsPreparing { get; private set; }
@@ -32,6 +36,7 @@ public sealed class SolarWellExit : MonoBehaviour
     private void Awake()
     {
         closedDoor = transform.InverseTransformPoint(leftDoor.position);
+        glyph = new DoorGlyphTrace(transform, leftDoor, rightDoor, closedDoor.z - .175f);
         gate = gameObject.AddComponent<PushGate>();
         gate.leftHinge = leftDoor;
         gate.rightHinge = rightDoor;
@@ -46,6 +51,13 @@ public sealed class SolarWellExit : MonoBehaviour
         interactable.colliders.Add(rightSurface);
         interactable.selectEntered.AddListener(_ => TryPreviewPush());
         interaction.SetActive(true);
+    }
+
+    private void OnEnable() => ActiveDrawingDoor = this;
+
+    private void OnDisable()
+    {
+        if (ActiveDrawingDoor == this) ActiveDrawingDoor = null;
     }
 
     private void Start()
@@ -80,9 +92,31 @@ public sealed class SolarWellExit : MonoBehaviour
             OpenAfterDrawing();
     }
 
+    internal bool TraceWithStaff(Ray ray, bool held, out Vector3 point)
+    {
+        point = default;
+        if (opening || CampaignReturn.Offering) return false;
+        if (!held)
+        {
+            glyph.Release();
+            return false;
+        }
+
+        var puzzle = FindFirstObjectByType<SolarDialPuzzle>();
+        if (puzzle && !puzzle.ExitIsOpen) return false;
+        if (!glyph.Draw(ray, out point)) return false;
+        if (glyph.Complete) OpenAfterDrawing();
+        return true;
+    }
+
     public void OpenAfterDrawing()
     {
         if (opening || CampaignReturn.Offering) return;
+        if (!glyph.Complete)
+        {
+            ShowDrawingHint();
+            return;
+        }
         var puzzle = FindFirstObjectByType<SolarDialPuzzle>();
         if (puzzle)
         {
@@ -99,6 +133,13 @@ public sealed class SolarWellExit : MonoBehaviour
         opening = true;
         openedAt = Time.unscaledTime;
         PrepareDestination();
+    }
+
+    private void ShowDrawingHint()
+    {
+        if (showedDrawingHint) return;
+        showedDrawingHint = true;
+        StartCoroutine(CampaignReturn.Show("金杖描绘太阳轮\n按住扳机或 F，描亮外圈和内侧纹路，门就会打开。", 4.5f));
     }
 
     private void PrepareDestination()
@@ -132,6 +173,13 @@ public sealed class SolarWellExit : MonoBehaviour
             float depth = closedDoor.z - eye.z;
             if (Mathf.Abs(eye.x) < 2.4f && depth > .1f && depth < 7f)
                 PrepareDestination();
+        }
+        if (!showedDrawingHint && playerCamera)
+        {
+            Vector3 localEye = transform.InverseTransformPoint(playerCamera.transform.position);
+            float depth = closedDoor.z - localEye.z;
+            if (Mathf.Abs(localEye.x) < 1.8f && depth > 0f && depth < 3.5f)
+                ShowDrawingHint();
         }
 #if UNITY_EDITOR
         if (!opening && allowPreviewPush)
