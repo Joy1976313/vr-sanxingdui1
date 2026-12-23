@@ -8,6 +8,7 @@ using UnityEngine.UI;
 /// 挂在任意场景物体上即可（建议挂 TreeNPC 或出生点标记物）。
 /// </summary>
 [AddComponentMenu("三星堆/出生引导")]
+[DefaultExecutionOrder(500)]
 public class SpawnHint : MonoBehaviour
 {
     [SerializeField] private string hint = "继续向前，登上阶梯——靠近神树，能获得指引。";
@@ -97,7 +98,7 @@ public class SpawnHint : MonoBehaviour
         var canvasT = transform.Find("SpawnHintUI");
         if (canvasT == null) return;
         // A later objective replaces the one-time arrival hint.
-        if (_cam.Find("关卡提示") || _cam.Find("TreeDialogueUI"))
+        if (CampaignReturn.HasActiveHint || _cam.Find("关卡提示") || _cam.Find("TreeDialogueUI"))
         {
             canvasT.gameObject.SetActive(false);
             return;

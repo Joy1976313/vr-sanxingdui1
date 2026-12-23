@@ -153,11 +153,15 @@ public sealed class CampaignReturn : MonoBehaviour
 
     // Keep scene-specific instructions attached to the active eye, below the reticle.
     // The original Canvas remains in its scene and retains its own lifetime.
+    static int lastHintFrame = -2;
+    public static bool HasActiveHint => lastHintFrame >= Time.frameCount - 1;
+
     public static void CenterHint(Canvas panel, Camera eye, bool visible)
     {
         if (!panel) return;
         panel.enabled = visible && eye && !returning && !eye.transform.Find("关卡提示");
         if (!panel.enabled) return;
+        lastHintFrame = Time.frameCount;
         var t = panel.transform;
         var view = eye.transform;
         t.SetPositionAndRotation(view.position + view.forward * 1.75f - view.up * .15f, view.rotation);
