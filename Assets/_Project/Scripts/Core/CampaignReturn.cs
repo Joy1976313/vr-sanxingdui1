@@ -122,7 +122,8 @@ public sealed class CampaignReturn : MonoBehaviour
             yield return null;
         }
 
-        yield return Show("第二大关 · 太阳神庙\n先取金杖（E），瞄准后扣扳机或按 F 取放碎片。", 4.5f);
+        var dial = FindFirstObjectByType<SolarDialPuzzle>();
+        if (dial) dial.ShowStaffHint();
         while(Offering) yield return null; Destroy(gameObject);
     }
 

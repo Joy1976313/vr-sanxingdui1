@@ -18,6 +18,10 @@ public class SpawnHint : MonoBehaviour
     private Text _text;
     private CanvasGroup _group;
     private Transform _cam;
+    private Transform panel;
+    private void OnDestroy() { if (panel) Destroy(panel.gameObject); }
+    private void OnDisable() { if (panel) panel.gameObject.SetActive(false); }
+    private void OnEnable() { if (panel) panel.gameObject.SetActive(true); }
     private bool _shown;
 
     private IEnumerator Start()
@@ -32,7 +36,8 @@ public class SpawnHint : MonoBehaviour
     private void BuildUI()
     {
         var go = new GameObject("SpawnHintUI");
-        go.transform.SetParent(transform, false);
+        // Keep the caption independent of the scaled tree mesh.
+        panel = go.transform;
 
         var canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
@@ -42,8 +47,8 @@ public class SpawnHint : MonoBehaviour
         _group.alpha = 0f;
 
         var rt = go.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(1200f, 230f);
-        rt.localScale = Vector3.one * 0.00085f;
+        rt.sizeDelta = new Vector2(660f, 96f);
+        rt.localScale = Vector3.one * .0018f;
 
         var bg = new GameObject("BG", typeof(Image));
         bg.transform.SetParent(go.transform, false);
@@ -56,10 +61,10 @@ public class SpawnHint : MonoBehaviour
         txtGo.transform.SetParent(go.transform, false);
         var txtRt = txtGo.GetComponent<RectTransform>();
         txtRt.anchorMin = Vector2.zero; txtRt.anchorMax = Vector2.one;
-        txtRt.offsetMin = new Vector2(34f, 20f); txtRt.offsetMax = new Vector2(-34f, -20f);
+        txtRt.offsetMin = new Vector2(12f, 5f); txtRt.offsetMax = new Vector2(-12f, -5f);
         _text = txtGo.GetComponent<Text>();
-        _text.font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei" }, 60);
-        _text.fontSize = 60;
+        _text.font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei" }, 29);
+        _text.fontSize = 29;
         _text.color = new Color(0.95f, 0.88f, 0.7f);
         _text.alignment = TextAnchor.MiddleCenter;
         _text.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -95,7 +100,7 @@ public class SpawnHint : MonoBehaviour
             if (c == null) return;
             _cam = c.transform;
         }
-        var canvasT = transform.Find("SpawnHintUI");
+        var canvasT = panel;
         if (canvasT == null) return;
         // A later objective replaces the one-time arrival hint.
         if (CampaignReturn.HasActiveHint || _cam.Find("关卡提示") || _cam.Find("TreeDialogueUI"))

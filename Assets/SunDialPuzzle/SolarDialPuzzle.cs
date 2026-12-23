@@ -19,34 +19,24 @@ public sealed class SolarDialPuzzle : MonoBehaviour
     private const float SealTravel = 3.7f;
     private const float SealOpeningSeconds = 1.65f;
 
-    private Canvas dialHint;
-    private Vector3 hintLocation;
-    private float hideAt = float.PositiveInfinity;
+    private bool hintShown;
 
-    private void LateUpdate()
+    internal void ShowStaffHint()
     {
-        var eye = Camera.main;
-        CampaignReturn.CenterHint(dialHint, eye, eye && Time.time < hideAt &&
-            Vector3.Distance(eye.transform.position, hintLocation) < 11f);
+        if (hintShown || IsComplete) return;
+        hintShown = true;
+        StartCoroutine(CampaignReturn.Show("按侧键 1 使用金杖", 3f));
     }
 
-    private Font labelFont;
     public bool IsComplete { get; private set; }
     public bool ExitIsOpen { get; private set; }
 
     private void Start()
     {
-        labelFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC" }, 35);
-        if (labelFont) progress.font = labelFont;
-        hintLocation = progress.transform.position;
-        dialHint = CampaignReturn.SetupHint(progress);
+        // Disable the old world-space counter, including its backdrop.
+        if (progress && progress.canvas) progress.canvas.enabled = false;
         CampaignTool.AddTo(GameObject.Find("Gold staff · 1.42 m"),true);
         UpdateProgress();
-    }
-
-    private void OnDestroy()
-    {
-        if (labelFont) Destroy(labelFont);
     }
 
     internal void UpdateProgress()
@@ -56,24 +46,14 @@ public sealed class SolarDialPuzzle : MonoBehaviour
             if (piece.Installed) count++;
 
         if (IsComplete) return;
-        if (count < fragments.Length)
-        {
-            progress.text = $"用金杖复原太阳盘\n{count} / {fragments.Length}  ·  抬头找找悬空的碎片";
-            return;
-        }
+        if (count > 0 && SolarWellExit.ActiveDrawingDoor)
+            SolarWellExit.ActiveDrawingDoor.WarmUp();
+        if (count < fragments.Length) return;
 
         IsComplete = true;
         foreach (var piece in fragments)
             piece.gameObject.SetActive(false);
-        progress.text = "太阳盘已复原 · 铜门正在开启";
         StartCoroutine(RaiseSeal());
-    }
-
-    internal void ShowPlacementHint(bool ready)
-    {
-        if (IsComplete) return;
-        string text = ready ? "可以归位\n扣扳机或按 F 吸附碎片" : "已拿起碎片\n把金杖光束对准对应的凹槽";
-        if (progress.text != text) progress.text = text;
     }
 
     private IEnumerator RaiseSeal()
@@ -93,7 +73,5 @@ public sealed class SolarDialPuzzle : MonoBehaviour
         seal.localPosition = raisedPosition;
         if (blocker) blocker.enabled = false;
         ExitIsOpen = true;
-        hideAt = Time.time + 1.4f;
-        progress.text = "太阳盘已复原 · 出口已开启";
     }
 }

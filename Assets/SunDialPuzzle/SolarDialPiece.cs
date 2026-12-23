@@ -105,7 +105,7 @@ public sealed class SolarDialPiece : MonoBehaviour
         return true;
     }
 
-    internal void ShowPlacementHint(bool ready = false) => puzzle.ShowPlacementHint(ready);
+    internal void ShowStaffHint() => puzzle.ShowStaffHint();
 
     internal void ReturnToRest()
     {

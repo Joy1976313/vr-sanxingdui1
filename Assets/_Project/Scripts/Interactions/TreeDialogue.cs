@@ -55,12 +55,17 @@ public class TreeDialogue : MonoBehaviour
     private float _baseGlow;
     private Coroutine _playing;
     private float _idleCooldown;
+    private GameObject player;
+    private CharacterController cc;
     private bool _wasInside;
     private bool _maskHintShown;
 
     private void Awake()
     {
         BuildUI();
+        // Populate the dynamic atlas before the player reaches the trigger.
+        if (_text.font && _text.font.dynamic)
+            _text.font.RequestCharactersInTexture("【青铜神树】 " + string.Join("", introLines) + idleLine + idleDoneLine, _text.fontSize, FontStyle.Normal);
         var glowGo = GameObject.Find("TreeGlow");
         if (glowGo != null) { _glow = glowGo.GetComponent<Light>(); _baseGlow = _glow != null ? _glow.intensity : 0f; }
         _group.alpha = 0f;
@@ -115,13 +120,12 @@ public class TreeDialogue : MonoBehaviour
     private void Update()
     {
         if (CampaignReturn.Offering || _playing != null) return;
-        var player = GameObject.Find("Complete XR Origin Set Up Variant");
-        if (player == null)
+        if (!player || !player.activeInHierarchy)
         {
-            player = GameObject.Find("XR Origin (Complete)");
-            if (player == null) return;
+            player = GameObject.Find("Complete XR Origin Set Up Variant") ?? GameObject.Find("XR Origin (Complete)");
+            if (!player) return;
+            cc = player.GetComponent<CharacterController>();
         }
-        var cc = player.GetComponent<CharacterController>();
         Vector3 p = cc != null ? player.transform.TransformPoint(cc.center) : player.transform.position + Vector3.up;
 
         if (GameProgress.ArtifactsReturned == 3 && !GameProgress.TreeAwakened &&

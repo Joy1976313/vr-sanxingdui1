@@ -21,6 +21,7 @@ public sealed class SolarWellExit : MonoBehaviour
     private Collider rightSurface;
     internal static bool IsPreparing { get; private set; }
     private AsyncOperation sceneLoad;
+    private SolarDialPuzzle puzzle;
     private SolarWellArrival arrival;
     private bool handedOff;
     private XROrigin player;
@@ -62,6 +63,7 @@ public sealed class SolarWellExit : MonoBehaviour
 
     private void Start()
     {
+        puzzle = FindFirstObjectByType<SolarDialPuzzle>();
         player = FindFirstObjectByType<XROrigin>();
         playerCamera = player ? player.Camera : Camera.main;
         if (allowPreviewPush && player && player.Origin.TryGetComponent<CharacterController>(out var controller))
@@ -102,7 +104,6 @@ public sealed class SolarWellExit : MonoBehaviour
             return false;
         }
 
-        var puzzle = FindFirstObjectByType<SolarDialPuzzle>();
         if (puzzle && !puzzle.ExitIsOpen) return false;
         if (!glyph.Draw(ray, out point)) return false;
         drawingStarted = true;
@@ -118,7 +119,6 @@ public sealed class SolarWellExit : MonoBehaviour
             ShowDrawingHint();
             return;
         }
-        var puzzle = FindFirstObjectByType<SolarDialPuzzle>();
         if (puzzle)
         {
             var staff = FindFirstObjectByType<CampaignTool>();
@@ -133,6 +133,7 @@ public sealed class SolarWellExit : MonoBehaviour
         }
         opening = true;
         openedAt = Time.unscaledTime;
+        if (sceneLoad != null && !sceneLoad.isDone) sceneLoad.priority = 1;
         PrepareDestination();
     }
 
@@ -145,11 +146,18 @@ public sealed class SolarWellExit : MonoBehaviour
         StartCoroutine(CampaignReturn.Show("金杖描绘太阳轮\n按住扳机或 F，描亮外圈和内侧纹路，门就会打开。", 4.5f, () => drawingStarted));
     }
 
+    internal void WarmUp()
+    {
+        if (sceneLoad == null && isActiveAndEnabled && gameObject.scene == SceneManager.GetActiveScene())
+            PrepareDestination();
+    }
+
     private void PrepareDestination()
     {
         if (sceneLoad != null) return;
         IsPreparing = true;
         sceneLoad = SceneManager.LoadSceneAsync(TargetScene, LoadSceneMode.Additive);
+        sceneLoad.priority = opening ? 1 : -1;
         sceneLoad.completed += FinishPreparation;
     }
 

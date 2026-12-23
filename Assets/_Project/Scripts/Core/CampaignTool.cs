@@ -159,7 +159,6 @@ public sealed class CampaignTool : MonoBehaviour
         if (fragment)
         {
             fragment.transform.position = ray.GetPoint(carryDistance);
-            fragment.ShowPlacementHint(fragment.CanPlaceWithStaff(ray, StaffReach));
         }
 
         if (!drawing && use && !previousUse) Use(ray);
@@ -181,7 +180,6 @@ public sealed class CampaignTool : MonoBehaviour
         {
             if (!fragment.TryPlaceWithStaff(ray, StaffReach))
             {
-                fragment.ShowPlacementHint();
                 return false;
             }
             fragment = null;
@@ -255,7 +253,7 @@ public sealed class CampaignTool : MonoBehaviour
         if (!piece || !piece.TryTakeWithStaff()) return false;
         fragment = piece;
         carryDistance = Mathf.Clamp(distance, 1.4f, 4f);
-        piece.ShowPlacementHint();
+        piece.ShowStaffHint();
         return true;
     }
 
