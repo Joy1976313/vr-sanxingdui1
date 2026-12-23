@@ -42,7 +42,7 @@ public class SpawnHint : MonoBehaviour
 
         var rt = go.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(1200f, 230f);
-        rt.localScale = Vector3.one * 0.005f;   // 6m 宽
+        rt.localScale = Vector3.one * 0.00085f;
 
         var bg = new GameObject("BG", typeof(Image));
         bg.transform.SetParent(go.transform, false);
@@ -67,6 +67,7 @@ public class SpawnHint : MonoBehaviour
         var outline = txtGo.GetComponent<Outline>();
         outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
         outline.effectDistance = new Vector2(2f, -2f);
+        CampaignReturn.Caption(canvas, bg.GetComponent<Image>(), _text);
         _text.text = hint;
     }
 
@@ -95,13 +96,12 @@ public class SpawnHint : MonoBehaviour
         }
         var canvasT = transform.Find("SpawnHintUI");
         if (canvasT == null) return;
-        Vector3 fwd = _cam.forward; fwd.y = 0f;
-        if (fwd.sqrMagnitude < 0.01f) fwd = _cam.transform.forward;
-        fwd.Normalize();
-        canvasT.position = _cam.position + fwd * 12f + Vector3.up * 1.6f;
-        Vector3 toCam = _cam.position - canvasT.position;
-        toCam.y = 0f;
-        if (toCam.sqrMagnitude > 0.01f)
-            canvasT.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
+        // A later objective replaces the one-time arrival hint.
+        if (_cam.Find("关卡提示") || _cam.Find("TreeDialogueUI"))
+        {
+            canvasT.gameObject.SetActive(false);
+            return;
+        }
+        canvasT.SetPositionAndRotation(_cam.position + _cam.forward * 1.75f - _cam.up * .135f, _cam.rotation);
     }
 }

@@ -33,14 +33,14 @@ public sealed class ValleyGate : MonoBehaviour
 
         float amount = Mathf.InverseLerp(3f, 26f, gate.OpenAngle);
         portal.enabled = amount > 0f;
-        portalMaterial.SetColor("_BaseColor", new Color(1f, .78f, .40f) * Mathf.Lerp(.55f, 2.1f, amount));
-        spill.intensity = 5f * amount;
+        portalMaterial.SetColor("_BaseColor", new Color(1f, .78f, .40f) * Mathf.Lerp(.28f, .66f, amount));
+        spill.intensity = 1.7f * amount;
 
         if (Mathf.Abs(eye.x) < 1.8f && eye.z > -2.3f && eye.z < .7f && eye.y > .6f && eye.y < 2.9f)
         {
             if (eye.z > -.96f && eye.z < .05f && !gate.IsHeld && gate.OpenAngle < 40f)
                 gate.OpenAutomatically(48);
-            if (gate.OpenAngle >= 40f) opening = true;
+            if (gate.OpenAngle >= 28f) opening = true;
         }
 
         if (opening && preload != null && preload.isDone)

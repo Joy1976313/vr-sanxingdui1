@@ -56,9 +56,9 @@ public sealed class MaskGateEntrance : MonoBehaviour
         gold.enabled = brightness > .005f;
         glow.SetFloat(Opening, brightness);
         gold.SetPropertyBlock(glow);
-        spill.intensity = 16f * brightness;
+        spill.intensity = 5f * brightness;
 
-        if (canTravel && !loading && brightness > .9f &&
+        if (canTravel && !loading && brightness > .60f &&
             Mathf.Abs(localEye.x) < 1.65f && localEye.z >= -1.65f && localEye.z < 2.2f)
         {
             loading = true;
@@ -124,6 +124,3 @@ public sealed class MaskGateEntrance : MonoBehaviour
         spill.intensity = 0f;
     }
 }
-
-
-

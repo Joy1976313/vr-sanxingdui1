@@ -29,8 +29,8 @@ public class SceneTransition : MonoBehaviour
 
     private IEnumerator LoadSceneAfterDelay()
     {
-        if (delay > 0f) yield return new WaitForSeconds(delay);
-        SceneManager.LoadScene(targetScene);
+        if (delay > 0f) yield return new WaitForSeconds(delay * .4f);
+        yield return SceneManager.LoadSceneAsync(targetScene);
     }
 
     private void OnDrawGizmos()

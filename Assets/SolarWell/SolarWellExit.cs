@@ -105,6 +105,7 @@ public sealed class SolarWellExit : MonoBehaviour
         var puzzle = FindFirstObjectByType<SolarDialPuzzle>();
         if (puzzle && !puzzle.ExitIsOpen) return false;
         if (!glyph.Draw(ray, out point)) return false;
+        drawingStarted = true;
         if (glyph.Complete) OpenAfterDrawing();
         return true;
     }
@@ -135,11 +136,13 @@ public sealed class SolarWellExit : MonoBehaviour
         PrepareDestination();
     }
 
+    private bool drawingStarted;
+
     private void ShowDrawingHint()
     {
-        if (showedDrawingHint) return;
+        if (showedDrawingHint || drawingStarted) return;
         showedDrawingHint = true;
-        StartCoroutine(CampaignReturn.Show("金杖描绘太阳轮\n按住扳机或 F，描亮外圈和内侧纹路，门就会打开。", 4.5f));
+        StartCoroutine(CampaignReturn.Show("金杖描绘太阳轮\n按住扳机或 F，描亮外圈和内侧纹路，门就会打开。", 4.5f, () => drawingStarted));
     }
 
     private void PrepareDestination()
@@ -187,7 +190,7 @@ public sealed class SolarWellExit : MonoBehaviour
 #endif
         if (!opening || handedOff) return;
 
-        float travel = Mathf.Clamp01((Time.unscaledTime - openedAt) / .38f);
+        float travel = Mathf.Clamp01((Time.unscaledTime - openedAt) / .26f);
         if (!arrival) travel = Mathf.Min(travel, .72f);
         gate.SetAngle(Mathf.SmoothStep(0f, 58f, travel));
         if (travel >= 1f)
