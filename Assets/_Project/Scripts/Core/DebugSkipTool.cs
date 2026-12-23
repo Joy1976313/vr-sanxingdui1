@@ -60,6 +60,7 @@ public sealed class DebugSkipTool : MonoBehaviour
         new WarpPoint { label = "圆台③",          scene = "Sanxingdui_360",  position = new Vector3(-0.98f, 18.53f, -33.19f),   yaw = 41f, platformIndex = 2 },
         new WarpPoint { label = "圆台④",          scene = "Sanxingdui_360",  position = new Vector3(17.19f, 18.08f, -12.30f),   yaw = 45f, platformIndex = 3 },
         new WarpPoint { label = "末平台·返程点",    scene = "Sanxingdui_360",  position = new Vector3(38.00f, 19.41f, 8.14f),     yaw = 45f, platformIndex = 4 },
+        new WarpPoint { label = "神鸟祭台·通关点",  scene = "Sanxingdui_360",  position = new Vector3(53.5f, 23.05f, 27.6f),      yaw = 0f,  platformIndex = 4 },
     };
 
     private static bool showPanel;   // static：跨场景保留面板开关状态

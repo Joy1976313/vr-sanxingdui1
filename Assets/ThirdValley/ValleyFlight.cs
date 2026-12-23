@@ -27,6 +27,11 @@ public sealed class ValleyFlight : MonoBehaviour
     float openPalmGraceSeconds = 2f;
     [SerializeField, Min(.1f), Tooltip("神鸟激活时的空中移动速度（米/秒）")]
     float birdAirSpeed = 7.3f;
+    [Header("通关判定 · 神鸟祭台")]
+    [SerializeField, Tooltip("通关判定盒中心：末圆台后方的东祭台——神鸟雕塑所在的石台顶面")]
+    Vector3 finishCenter = new Vector3(53.5f, 22.94f, 29.3f);
+    [SerializeField, Tooltip("通关判定盒半尺寸（米）——Y/Z 向下覆盖到石阶顶往下的三级台阶，X 覆盖整段台阶宽度")]
+    Vector3 finishHalfSize = new Vector3(5.5f, 2.7f, 4.9f);
 
     private const float PlatformReach = 4f;
 
@@ -169,7 +174,7 @@ public sealed class ValleyFlight : MonoBehaviour
 
         if (jumpPressed && body.isGrounded)
         {
-            if (bird && bird.InHand && IsNearPlatform(landings.Length - 1))
+            if (bird && bird.InHand && IsAtFinish())
                 CampaignReturn.Begin(CampaignReturn.Artifact.Bird);
             else
                 TryFly();
@@ -274,6 +279,15 @@ public sealed class ValleyFlight : MonoBehaviour
         return Mathf.Abs(offset.y) <= 1.2f && Vector3.ProjectOnPlane(offset, Vector3.up).sqrMagnitude <= PlatformReach * PlatformReach;
     }
 
+    /// <summary>玩家是否站在末圆台后方、神鸟雕塑所在的祭台平面上（通关判定区）。</summary>
+    private bool IsAtFinish()
+    {
+        Vector3 offset = player.position - finishCenter;
+        return Mathf.Abs(offset.x) <= finishHalfSize.x &&
+               Mathf.Abs(offset.y) <= finishHalfSize.y &&
+               Mathf.Abs(offset.z) <= finishHalfSize.z;
+    }
+
     private void RememberLanding()
     {
         for (int i = 0; i < landings.Length; i++)
@@ -295,7 +309,7 @@ public sealed class ValleyFlight : MonoBehaviour
     void UpdateInstructions()
     {
         string hint = !bird || !bird.InHand ? "拾取神鸟（扳机 / E）" :
-            !airborne && body.isGrounded && IsNearPlatform(landings.Length - 1) ?
+            !airborne && body.isGrounded && IsAtFinish() ?
             "侧键2 / 空格 / A：带神鸟返回大厅" :
             airborne ?
                 (birdPowerActive ? "神鸟已激活" : "普通重力") + " · 摇杆 / WASD 调整落点" :
