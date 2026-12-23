@@ -113,22 +113,22 @@ public sealed class GuardianManager : MonoBehaviour
 
     private IEnumerator HitAndRespawn()
     {
-        yield return FadeScreen(0.2f, 0.8f, 0.15f);
+        yield return FadeTo(.45f, .1f);
         TeleportPlayer();
         foreach (var g in guardians) g.ResetGuardian();
-        yield return new WaitForSeconds(0.3f);
-        yield return FadeScreen(0.25f, 0f, 0.4f);
+        yield return null;
+        yield return FadeTo(0f, .14f);
         Debug.Log("[石像关] 已传回走廊, 石像复位。重新冲阵!");
     }
 
     private IEnumerator FailAndRestart()
     {
-        yield return FadeScreen(0.3f, 0.85f, 0.3f);
+        yield return FadeTo(.45f, .1f);
         TeleportPlayer();
         Chances = maxChances;
         foreach (var g in guardians) g.ResetGuardian();
-        yield return new WaitForSeconds(0.5f);
-        yield return FadeScreen(0.3f, 0f, 0.5f);
+        yield return null;
+        yield return FadeTo(0f, .14f);
         Debug.Log("[石像关] 重新开始——3次机会已重置");
     }
 
@@ -142,15 +142,17 @@ public sealed class GuardianManager : MonoBehaviour
 
     // ---------- 黑屏渐变 ----------
     private CanvasGroup fade;
-    private IEnumerator FadeScreen(float fadeInSec, float holdAlpha, float fadeOutSec)
+    private IEnumerator FadeTo(float target, float seconds)
     {
-        if (fade == null) BuildFade();
-        float t = 0;
-        while (t < fadeInSec) { t += Time.deltaTime; fade.alpha = t / fadeInSec * holdAlpha; yield return null; }
-        fade.alpha = holdAlpha;
-        t = 0;
-        while (t < fadeOutSec) { t += Time.deltaTime; fade.alpha = holdAlpha * (1 - t / fadeOutSec); yield return null; }
-        fade.alpha = 0;
+        if (!fade) BuildFade();
+        if (!fade) yield break;
+        float start = fade.alpha;
+        for (float t = 0; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            fade.alpha = Mathf.SmoothStep(start, target, t / seconds);
+            yield return null;
+        }
+        fade.alpha = target;
     }
 
     private void BuildFade()
@@ -164,6 +166,7 @@ public sealed class GuardianManager : MonoBehaviour
         fade.alpha = 0;
         var img = new GameObject("IMG", typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
         img.transform.SetParent(go.transform, false);
+        img.raycastTarget = false;
         img.color = new Color(0, 0, 0, 1);
         var rt = img.GetComponent<RectTransform>();
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
@@ -172,4 +175,3 @@ public sealed class GuardianManager : MonoBehaviour
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
     }
 }
-

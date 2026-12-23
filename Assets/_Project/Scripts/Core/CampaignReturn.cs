@@ -151,6 +151,35 @@ public sealed class CampaignReturn : MonoBehaviour
         Destroy(gameObject);
     }
 
+    // Keep scene-specific instructions attached to the active eye, below the reticle.
+    // The original Canvas remains in its scene and retains its own lifetime.
+    public static void CenterHint(Canvas panel, Camera eye, bool visible)
+    {
+        if (!panel) return;
+        panel.enabled = visible && eye && !returning && !eye.transform.Find("关卡提示");
+        if (!panel.enabled) return;
+        var t = panel.transform;
+        var view = eye.transform;
+        t.SetPositionAndRotation(view.position + view.forward * 1.75f - view.up * .15f, view.rotation);
+    }
+
+    public static Canvas SetupHint(Text text)
+    {
+        if (!text) return null;
+        var panel = text.GetComponentInParent<Canvas>(true);
+        if (!panel) return null;
+        var image = panel.GetComponentInChildren<Image>(true);
+        if (!image)
+        {
+            image = panel.gameObject.AddComponent<Image>();
+            image.color = new Color(.035f, .036f, .046f, .78f);
+        }
+        text.alignment = TextAnchor.MiddleCenter;
+        Caption(panel, image, text);
+        panel.enabled = false;
+        return panel;
+    }
+
     static Material caption;
     public static void Caption(Canvas canvas, Image background, Text label)
     {

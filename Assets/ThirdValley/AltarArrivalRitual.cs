@@ -20,16 +20,16 @@ public sealed class AltarArrivalRitual : MonoBehaviour
     [Header("凤凰轮廓光")]
     [SerializeField] private Color glowColor = new Color(1f, .72f, .28f);
     [SerializeField, Range(.5f, 8f)] private float rimPower = 2.6f;
-    [SerializeField] private float rimStrength = 1.2f;
+    [SerializeField] private float rimStrength = .55f;
 
     [Header("祭台点光")]
-    [SerializeField] private float altarLightIntensity = 9f;
+    [SerializeField] private float altarLightIntensity = 3.6f;
     [SerializeField] private float altarLightRange = 24f;
     [SerializeField] private Vector3 altarLightOffset = new Vector3(0f, -.4f, -2.0f);
 
     [Header("原有灯光/光带增强")]
-    [SerializeField] private float filamentBoost = .9f;
-    [SerializeField] private float brazierBoost = .8f;
+    [SerializeField] private float filamentBoost = .35f;
+    [SerializeField] private float brazierBoost = .32f;
 
     private readonly List<Renderer> phoenixRenderers = new List<Renderer>();
     private readonly List<Material[]> originalMaterials = new List<Material[]>();

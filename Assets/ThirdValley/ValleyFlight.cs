@@ -109,6 +109,7 @@ public sealed class ValleyFlight : MonoBehaviour
         locomotion = player.GetComponentsInChildren<LocomotionProvider>();
         font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei" }, 32);
         if(font) instructions.font = font;
+        birdHint = CampaignReturn.SetupHint(instructions);
         bird = CampaignTool.AddTo(GameObject.Find("神鸟 · 底部石台"),false);
         PlaceAtEntrance();
         groundedCheckpoint = player.position;
@@ -329,6 +330,12 @@ public sealed class ValleyFlight : MonoBehaviour
         body.enabled = false;
         player.position = point;
         body.enabled = true;
+    }
+
+    private Canvas birdHint;
+    private void LateUpdate()
+    {
+        if (birdHint) CampaignReturn.CenterHint(birdHint, Camera.main, gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetActiveScene());
     }
 
     void UpdateInstructions()

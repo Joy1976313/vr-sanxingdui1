@@ -12,11 +12,10 @@ public sealed class SunTempleEntry : MonoBehaviour
     }
     void LateUpdate()
     {
-        if (loading || gate.OpenAngle < 42 || !Camera.main) return;
+        if (loading || gate.OpenAngle < 28 || !Camera.main) return;
         Vector3 eye = transform.InverseTransformPoint(Camera.main.transform.position);
         if (Mathf.Abs(eye.x) > 2 || eye.z < .35f || eye.z > 2) return;
         loading = true;
         SceneManager.LoadSceneAsync("Round_Chamber");
     }
 }
-

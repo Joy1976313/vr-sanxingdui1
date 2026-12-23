@@ -193,11 +193,11 @@ public class TreeDialogue : MonoBehaviour
         awakening.intensity = 0f;
         for (float elapsed = 0f; elapsed < 1.6f; elapsed += Time.deltaTime)
         {
-            awakening.intensity = Mathf.SmoothStep(0f, 12f, elapsed / 1.6f);
+            awakening.intensity = Mathf.SmoothStep(0f, 5f, elapsed / 1.6f);
             yield return null;
         }
-        awakening.intensity = 12f;
-        if (_glow) _glow.intensity = Mathf.Max(_glow.intensity, _baseGlow * 2.4f);
+        awakening.intensity = 5f;
+        if (_glow) _glow.intensity = Mathf.Max(_glow.intensity, _baseGlow * 1.55f);
 
         yield return ShowLine("纵目面具、黄金权杖、金色神鸟，三件圣物皆已归位。");
         yield return ShowLine("三千年后，古蜀的光再次亮起。谢谢你，旅人。");

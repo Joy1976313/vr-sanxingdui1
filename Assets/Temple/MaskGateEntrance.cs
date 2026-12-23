@@ -38,13 +38,14 @@ public sealed class MaskGateEntrance : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (CampaignReturn.Offering) return;
+        if (CampaignReturn.Offering) { plaque.alpha = 0f; return; }
         var eye = Camera.main;
         if (eye == null) return;
         Vector3 localEye = transform.InverseTransformPoint(eye.transform.position);
 
         // Only show the plaque to a player approaching from the temple side.
         bool near = Mathf.Abs(localEye.x) < 2.35f && localEye.z > -3.8f && localEye.z < .2f;
+        CampaignReturn.CenterHint(plaque.GetComponent<Canvas>(), eye, near);
         plaque.alpha = Mathf.MoveTowards(plaque.alpha, near ? 1f : 0f, 4f * Time.deltaTime);
         if (!assisted && near && localEye.z > -1.65f && !gate.IsHeld && gate.OpenAngle < 53f)
         {
@@ -72,7 +73,7 @@ public sealed class MaskGateEntrance : MonoBehaviour
             typeof(CanvasGroup), typeof(Image));
         panel.transform.SetParent(transform, false);
         panel.transform.localPosition = new Vector3(0f, 2.15f, -.8f);
-        panel.transform.localScale = Vector3.one * .0035f;
+        panel.transform.localScale = Vector3.one * .002f;
         var rect = (RectTransform)panel.transform;
         rect.sizeDelta = new Vector2(230f, 65f);
         panel.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
@@ -97,6 +98,7 @@ public sealed class MaskGateEntrance : MonoBehaviour
         text.text = "纵目关卡";
         text.color = new Color(1f, .93f, .78f);
         text.raycastTarget = false;
+        CampaignReturn.SetupHint(text);
     }
 
     private void BuildGold()

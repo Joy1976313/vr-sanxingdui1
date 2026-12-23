@@ -17,7 +17,18 @@ public sealed class SolarDialPuzzle : MonoBehaviour
     }
 
     private const float SealTravel = 3.7f;
-    private const float SealOpeningSeconds = 3f;
+    private const float SealOpeningSeconds = 1.65f;
+
+    private Canvas dialHint;
+    private Vector3 hintLocation;
+    private float hideAt = float.PositiveInfinity;
+
+    private void LateUpdate()
+    {
+        var eye = Camera.main;
+        CampaignReturn.CenterHint(dialHint, eye, eye && Time.time < hideAt &&
+            Vector3.Distance(eye.transform.position, hintLocation) < 11f);
+    }
 
     private Font labelFont;
     public bool IsComplete { get; private set; }
@@ -27,6 +38,8 @@ public sealed class SolarDialPuzzle : MonoBehaviour
     {
         labelFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC" }, 35);
         if (labelFont) progress.font = labelFont;
+        hintLocation = progress.transform.position;
+        dialHint = CampaignReturn.SetupHint(progress);
         CampaignTool.AddTo(GameObject.Find("Gold staff · 1.42 m"),true);
         UpdateProgress();
     }
@@ -80,6 +93,7 @@ public sealed class SolarDialPuzzle : MonoBehaviour
         seal.localPosition = raisedPosition;
         if (blocker) blocker.enabled = false;
         ExitIsOpen = true;
+        hideAt = Time.time + 1.4f;
         progress.text = "太阳盘已复原 · 出口已开启";
     }
 }

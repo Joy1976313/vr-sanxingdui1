@@ -36,8 +36,19 @@ public sealed class GoldenMaskWearable : MonoBehaviour
     /// <summary>佩戴成功（One-shot）。RouteRevealZone 等系统监听此事件。</summary>
     public event System.Action OnWorn;
 
+    private Canvas maskHint;
+
+    private void LateUpdate()
+    {
+        if (!maskHint || !maskHint.gameObject.activeInHierarchy) return;
+        var eye = Camera.main;
+        CampaignReturn.CenterHint(maskHint, eye, eye && !equipped && !grab.isSelected &&
+            desktopState == DesktopWearState.Idle && Vector3.Distance(eye.transform.position, restPosition) < 4f);
+    }
+
     private void Awake()
     {
+        if (instruction) maskHint = CampaignReturn.SetupHint(instruction.GetComponentInChildren<UnityEngine.UI.Text>(true));
         grab = GetComponent<XRGrabInteractable>();
         body = GetComponent<Rigidbody>();
         restPosition = transform.position;

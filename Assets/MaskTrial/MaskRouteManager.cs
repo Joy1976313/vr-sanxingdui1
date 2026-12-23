@@ -159,11 +159,11 @@ public sealed class MaskRouteManager : MonoBehaviour
     private IEnumerator FailRoutine()
     {
         // ① 暗角闪烁（黑屏渐入渐出代替）
-        yield return FadeScreen(0.25f, 0.6f, 0.15f);
+        yield return FadeTo(.45f, .1f);
         // ② 玩家传回祭台（面具保持佩戴——不摘, 省去重新抓戴的繁琐）
         ResetPlayerToMask();
-        yield return new WaitForSeconds(failDelay);
-        yield return FadeScreen(0.25f, 0f, 0.4f);
+        yield return new WaitForSecondsRealtime(Mathf.Clamp(failDelay, 0f, .06f));
+        yield return FadeTo(0f, .14f);
         // ③ 面具不回收: 玩家仍佩戴, 直接重新走近石板区即可再次显形
         // ④ 固定路线不变, 解锁显形区
         revealZone.ResetForRetry();
@@ -187,7 +187,8 @@ public sealed class MaskRouteManager : MonoBehaviour
     {
         completed = true;
         attemptActive = false;
-        yield return FadeScreen(0.3f, 0.25f, 0.2f);
+        yield return FadeTo(.12f, .08f);
+        yield return FadeTo(0f, .12f);
         // 点亮整条路线作为奖励演出
         routeBarsRoot.gameObject.SetActive(true);
         Debug.Log("[视路] " + completeMessage);
@@ -195,15 +196,17 @@ public sealed class MaskRouteManager : MonoBehaviour
 
     // ---------- 暗角/黑屏渐变工具 ----------
     private CanvasGroup fade;
-    private IEnumerator FadeScreen(float fadeInSec, float holdAlpha, float fadeOutSec)
+    private IEnumerator FadeTo(float target, float seconds)
     {
-        if (fade == null) BuildFade();
-        float t = 0;
-        while (t < fadeInSec) { t += Time.deltaTime; fade.alpha = t / fadeInSec * holdAlpha; yield return null; }
-        fade.alpha = holdAlpha;
-        t = 0;
-        while (t < fadeOutSec) { t += Time.deltaTime; fade.alpha = holdAlpha * (1 - t / fadeOutSec); yield return null; }
-        fade.alpha = 0;
+        if (!fade) BuildFade();
+        if (!fade) yield break;
+        float start = fade.alpha;
+        for (float t = 0; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            fade.alpha = Mathf.SmoothStep(start, target, t / seconds);
+            yield return null;
+        }
+        fade.alpha = target;
     }
 
     private void BuildFade()
@@ -217,13 +220,13 @@ public sealed class MaskRouteManager : MonoBehaviour
         fade.alpha = 0;
         var img = new GameObject("IMG", typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
         img.transform.SetParent(go.transform, false);
+        img.raycastTarget = false;
         img.color = new Color(0, 0, 0, 1);
         var rt = img.GetComponent<RectTransform>();
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-        go.transform.SetParent(cam.transform, true);
+        // Screen-space overlays must remain at the scene root.
         var scaler = go.AddComponent<UnityEngine.UI.CanvasScaler>();
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
     }
 }
-
