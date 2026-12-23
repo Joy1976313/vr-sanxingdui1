@@ -110,11 +110,11 @@ public sealed class WandLink : MonoBehaviour
     // 使用：AimDirection = O · q · v_S —— 绕 v_S 的滚转在指向投影中自动消失。 ——
     public static Vector3 WandShaftAxis = Vector3.forward;   // v_S：杖长轴（尖端方向）在传感器系
     public static bool WandShaftValid;                       // 已完成上下差分标定
-    static int wandCalibStage;                               // 0=未标定 1=尖端朝上采样 2=等翻转按键 3=尖端朝下采样
+    static int wandCalibStage;                               // 0=未标定 1=尖端朝上 2=等翻转按键 3=尖端朝下
     static Vector3 accUpSum;
-    static float accUpT;
     static Vector3 accDownSum;
-    static float accDownT;
+    static float settleT;                                    // 按键后的摆姿缓冲（不计入采样）
+    static float accSampleT;                                 // 静止样本累计时长
     Quaternion aimQuat = Quaternion.identity;
     bool aimHas;
 
@@ -479,23 +479,31 @@ public sealed class WandLink : MonoBehaviour
         if (ctrl && kb.f7Key.wasPressedThisFrame)
             WandAimCalibrate(kb.shiftKey.isPressed);        // Ctrl+F7 对准前方 / Ctrl+Shift+F7 重标杖轴
 
-        // 指向标定采样：杖尖朝上/朝下各采 1.5s 原始加速度，差分消零偏（绕杖轴滚转不影响读数）
-        if (wandCalibStage == 1 && aimHas && AimValid)
+        // 指向标定采样：按键后先留 0.8s 摆姿（不计入），再累计 1.0s 静止样本——
+        // 只有 |加速度|≈1g 的样本才计入（剔除翻转动作与中间姿态的污染）
+        if ((wandCalibStage == 1 || wandCalibStage == 3) && aimHas && AimValid)
         {
-            accUpSum += LastAccelG;
-            accUpT += Time.unscaledDeltaTime;
-            if (accUpT >= 1.5f)
+            settleT += Time.unscaledDeltaTime;
+            if (settleT > 0.8f)
             {
-                wandCalibStage = 2;
-                StartCoroutine(CampaignReturn.Show("尖端朝上已采集——现在把手柄倒过来（杖尖朝下），再按一次 Ctrl+Shift+F7", 5f));
-                Debug.Log($"[手柄] 尖端朝上采样完成：和=({accUpSum.x:F2},{accUpSum.y:F2},{accUpSum.z:F2}) g·s");
+                float am = LastAccelG.magnitude;
+                if (am > 0.8f && am < 1.2f)
+                {
+                    if (wandCalibStage == 1) accUpSum += LastAccelG;
+                    else accDownSum += LastAccelG;
+                    accSampleT += Time.unscaledDeltaTime;
+                }
+                if (accSampleT >= 1.0f)
+                {
+                    if (wandCalibStage == 1)
+                    {
+                        wandCalibStage = 2;
+                        StartCoroutine(CampaignReturn.Show("尖端朝上已采集——现在把手柄倒过来（杖尖朝下），再按一次 Ctrl+Shift+F7", 5f));
+                        Debug.Log($"[手柄] 尖端朝上采样完成：和=({accUpSum.x:F2},{accUpSum.y:F2},{accUpSum.z:F2}) g·s");
+                    }
+                    else FinishWandAimCalib();
+                }
             }
-        }
-        else if (wandCalibStage == 3 && aimHas && AimValid)
-        {
-            accDownSum += LastAccelG;
-            accDownT += Time.unscaledDeltaTime;
-            if (accDownT >= 1.5f) FinishWandAimCalib();
         }
     }
 
@@ -555,29 +563,32 @@ public sealed class WandLink : MonoBehaviour
 
         if (wandCalibStage == 0)
         {
-            // 开始：杖尖朝上采样
+            // 开始：杖尖朝上采样（先 0.8s 摆姿缓冲，再累计 1.0s 静止样本）
             accUpSum = Vector3.zero;
-            accUpT = 0f;
+            accDownSum = Vector3.zero;
+            settleT = 0f;
+            accSampleT = 0f;
             wandCalibStage = 1;
-            StartCoroutine(CampaignReturn.Show("指向标定 1/2：手柄竖直举起，杖尖朝上保持不动", 4f));
+            StartCoroutine(CampaignReturn.Show("指向标定 1/2：手柄竖直举起，杖尖朝上保持不动（约 2 秒）", 4f));
             Debug.Log("[手柄] 指向标定开始：杖尖朝上采样加速度…");
         }
         else if (wandCalibStage == 1)
         {
-            // 尖端朝上采样中（1.5s 自动结束），此时按键无操作
+            // 尖端朝上采样中（缓冲+累计自动完成），此时按键无操作
         }
         else if (wandCalibStage == 2)
         {
             // 翻转确认：杖尖朝下采样
             accDownSum = Vector3.zero;
-            accDownT = 0f;
+            settleT = 0f;
+            accSampleT = 0f;
             wandCalibStage = 3;
-            StartCoroutine(CampaignReturn.Show("指向标定 2/2：手柄倒置，杖尖朝下保持不动", 4f));
+            StartCoroutine(CampaignReturn.Show("指向标定 2/2：手柄倒置，杖尖朝下保持不动（约 2 秒）", 4f));
             Debug.Log("[手柄] 指向标定：杖尖朝下采样加速度…");
         }
         else if (wandCalibStage == 3)
         {
-            // 尖端朝下采样中（1.5s 自动完成），此时按键无操作
+            // 尖端朝下采样中（自动完成），此时按键无操作
         }
     }
 
