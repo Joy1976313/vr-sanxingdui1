@@ -49,11 +49,11 @@ public sealed class GateThresholdLight : MonoBehaviour
         opening = Mathf.MoveTowards(opening, target, Time.deltaTime * 2.5f);
         properties.SetFloat(OpeningProperty, opening);
         threshold.SetPropertyBlock(properties);
-        spill.intensity = Mathf.Lerp(closedSpill, closedSpill + 28f, opening);
-        reflectedLight.intensity = opening * 19f;
-        hazeProperties.SetFloat(DensityProperty, Mathf.Lerp(closedHazeDensity, .15f, opening));
+        spill.intensity = Mathf.Lerp(closedSpill, closedSpill + 9f, opening);
+        reflectedLight.intensity = opening * 6f;
+        hazeProperties.SetFloat(DensityProperty, Mathf.Lerp(closedHazeDensity, .065f, opening));
         hazeProperties.SetColor(TintProperty, Color.Lerp(closedHazeTint,
-            new Color(1f, .83f, .54f), opening));
+            new Color(.76f, .61f, .39f), opening));
         approachHaze.SetPropertyBlock(hazeProperties);
     }
 }

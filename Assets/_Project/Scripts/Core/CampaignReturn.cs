@@ -143,7 +143,7 @@ public sealed class CampaignReturn : MonoBehaviour
         }
         else
         {
-        yield return Show($"试炼完成 · {names[i]}\n正在返回神树大厅",1.2f);
+        StartCoroutine(Show($"试炼完成 · {names[i]}\n正在返回神树大厅", 3f));
         var operation = SceneManager.LoadSceneAsync("Temple_XR", LoadSceneMode.Single);
         yield return operation;
         }
@@ -162,7 +162,7 @@ public sealed class CampaignReturn : MonoBehaviour
         label.resizeTextMinSize=label.fontSize*2/3;
         label.resizeTextMaxSize=label.fontSize;
     }
-    public static IEnumerator Show(string message, float seconds)
+    public static IEnumerator Show(string message, float seconds, System.Func<bool> dismiss = null)
     {
         var eye = Camera.main;
         if (!eye)
@@ -174,7 +174,7 @@ public sealed class CampaignReturn : MonoBehaviour
         if(old){old.name="已关闭提示";old.gameObject.SetActive(false);Destroy(old.gameObject);}
         var panel = new GameObject("关卡提示", typeof(Canvas));
         panel.transform.SetParent(eye.transform, false);
-        panel.transform.localPosition = new Vector3(0, .33f, 1.75f);
+        panel.transform.localPosition = new Vector3(0, -.135f, 1.75f);
         panel.transform.localScale = Vector3.one * .0018f;
         panel.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
         panel.GetComponent<RectTransform>().sizeDelta = new Vector2(660, 96);
@@ -196,11 +196,13 @@ public sealed class CampaignReturn : MonoBehaviour
         label.raycastTarget = false;
         label.text = message;
         Caption(panel.GetComponent<Canvas>(),background,label);
-        yield return new WaitForSeconds(seconds);
+        if (dismiss == null) yield return new WaitForSeconds(seconds);
+        else
+        {
+            float until = Time.time + seconds;
+            while (panel && Time.time < until && !dismiss()) yield return null;
+        }
         if (panel) Destroy(panel);
         if (font) Destroy(font);
     }
 }
-
-
-

@@ -238,10 +238,9 @@ public class TreeDialogue : MonoBehaviour
         }
         var panel=_canvas.transform;
         if(panel.parent!=_cam)panel.SetParent(_cam,false);
-        panel.localPosition=new Vector3(0,-.31f,1.65f);
+        panel.localPosition=new Vector3(0,.13f,1.65f);
         panel.localRotation=Quaternion.identity;
         panel.localScale=Vector3.one*(1.27f/_canvas.GetComponent<RectTransform>().sizeDelta.x);
     }
     void OnDestroy(){if(_canvas)Destroy(_canvas.gameObject);}
 }
-

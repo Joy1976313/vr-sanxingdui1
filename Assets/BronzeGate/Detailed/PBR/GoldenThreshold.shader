@@ -57,7 +57,7 @@ Shader "Bronze Gate/Golden Threshold"
                 float ray = pow(.5 + .5 * cos(angle * 16.0 + .75 * offset.y), 5.0);
                 float3 light = lerp(amber, whiteGold, saturate(.79 * core + .15 * spread));
                 light += ray * spread * float3(.10, .085, .04);
-                return half4(light * lerp(.24, 1.0, _Opening), 1);
+                return half4(light * lerp(.16, .32, saturate(_Opening)), 1);
             }
             ENDHLSL
         }
