@@ -553,8 +553,9 @@ public sealed class WandLink : MonoBehaviour
             return;
         }
 
-        if (wandCalibStage == 0 || wandCalibStage == 2)
+        if (wandCalibStage == 0)
         {
+            // 开始：杖尖朝上采样
             accUpSum = Vector3.zero;
             accUpT = 0f;
             wandCalibStage = 1;
@@ -567,11 +568,16 @@ public sealed class WandLink : MonoBehaviour
         }
         else if (wandCalibStage == 2)
         {
+            // 翻转确认：杖尖朝下采样
             accDownSum = Vector3.zero;
             accDownT = 0f;
             wandCalibStage = 3;
             StartCoroutine(CampaignReturn.Show("指向标定 2/2：手柄倒置，杖尖朝下保持不动", 4f));
             Debug.Log("[手柄] 指向标定：杖尖朝下采样加速度…");
+        }
+        else if (wandCalibStage == 3)
+        {
+            // 尖端朝下采样中（1.5s 自动完成），此时按键无操作
         }
     }
 
