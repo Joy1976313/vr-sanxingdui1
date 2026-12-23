@@ -36,7 +36,7 @@ public sealed class SolarWellExit : MonoBehaviour
     private void Awake()
     {
         closedDoor = transform.InverseTransformPoint(leftDoor.position);
-        glyph = new DoorGlyphTrace(transform, leftDoor, rightDoor, closedDoor.z - .175f);
+        glyph = new DoorGlyphTrace(transform, leftDoor, rightDoor, closedDoor.z - .1605f);
         gate = gameObject.AddComponent<PushGate>();
         gate.leftHinge = leftDoor;
         gate.rightHinge = rightDoor;

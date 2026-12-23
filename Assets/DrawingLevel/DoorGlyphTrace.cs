@@ -11,47 +11,50 @@ internal sealed class DoorGlyphTrace
     // Door-group coordinates measured from the existing incised door meshes.
     static readonly Vector2[] Left =
     {
-        new(0f, 2.506f), new(-.101f, 2.496f), new(-.201f, 2.471f), new(-.276f, 2.411f),
-        new(-.337f, 2.325f), new(-.382f, 2.230f), new(-.407f, 2.119f), new(-.402f, 1.978f),
-        new(-.377f, 1.868f), new(-.322f, 1.742f), new(-.221f, 1.667f), new(-.106f, 1.642f), new(0f, 1.642f)
+        new(0.000f, 2.429f), new(-0.091f, 2.418f), new(-0.176f, 2.390f), new(-0.253f, 2.338f),
+        new(-0.329f, 2.259f), new(-0.372f, 2.179f), new(-0.385f, 2.104f), new(-0.375f, 1.988f),
+        new(-0.361f, 1.888f), new(-0.326f, 1.796f), new(-0.264f, 1.733f), new(-0.192f, 1.693f),
+        new(-0.106f, 1.667f), new(0.000f, 1.663f)
     };
 
     static readonly Vector2[] Right =
     {
-        new(0f, 2.506f), new(.106f, 2.506f), new(.216f, 2.476f), new(.291f, 2.406f),
-        new(.352f, 2.315f), new(.392f, 2.205f), new(.407f, 2.084f), new(.392f, 1.973f),
-        new(.362f, 1.858f), new(.307f, 1.742f), new(.211f, 1.677f), new(.106f, 1.642f), new(0f, 1.642f)
+        new(0.000f, 2.429f), new(0.100f, 2.427f), new(0.178f, 2.412f), new(0.249f, 2.353f),
+        new(0.315f, 2.286f), new(0.369f, 2.214f), new(0.397f, 2.137f), new(0.387f, 2.046f),
+        new(0.357f, 1.936f), new(0.310f, 1.822f), new(0.258f, 1.735f), new(0.190f, 1.697f),
+        new(0.101f, 1.670f), new(0.000f, 1.663f)
     };
 
     static readonly Vector2[] UpperLeft =
     {
-        new(-0.106f, 2.169f), new(-0.126f, 2.225f), new(-0.166f, 2.250f), new(-0.231f, 2.250f),
-        new(-0.281f, 2.235f), new(-0.322f, 2.194f), new(-0.347f, 2.139f), new(-0.347f, 2.079f),
-        new(-0.302f, 2.069f), new(-0.241f, 2.084f), new(-0.171f, 2.099f), new(-0.121f, 2.124f),
-        new(-0.106f, 2.169f),
+        new(-0.044f, 2.187f), new(-0.092f, 2.231f), new(-0.138f, 2.271f), new(-0.195f, 2.299f),
+        new(-0.233f, 2.306f), new(-0.283f, 2.280f), new(-0.315f, 2.229f), new(-0.323f, 2.153f),
+        new(-0.313f, 2.044f), new(-0.233f, 2.040f), new(-0.127f, 2.044f), new(-0.060f, 2.065f),
+        new(-0.041f, 2.106f), new(-0.044f, 2.187f)
     };
 
     static readonly Vector2[] LowerLeft =
     {
-        new(-0.005f, 1.727f), new(-0.090f, 1.727f), new(-0.151f, 1.737f), new(-0.211f, 1.767f),
-        new(-0.266f, 1.813f), new(-0.307f, 1.878f), new(-0.332f, 1.948f), new(-0.347f, 2.019f),
-        new(-0.276f, 2.024f), new(-0.206f, 2.004f), new(-0.136f, 1.968f), new(-0.075f, 1.918f),
-        new(-0.030f, 1.873f), new(-0.005f, 1.813f), new(0.000f, 1.757f), new(-0.005f, 1.727f),
+        new(-0.123f, 2.036f), new(-0.229f, 2.038f), new(-0.313f, 2.028f), new(-0.314f, 1.950f),
+        new(-0.300f, 1.867f), new(-0.254f, 1.793f), new(-0.193f, 1.739f), new(-0.119f, 1.697f),
+        new(-0.012f, 1.674f), new(-0.008f, 1.777f), new(-0.004f, 1.853f), new(-0.002f, 1.910f),
+        new(-0.006f, 1.958f), new(-0.059f, 2.004f), new(-0.123f, 2.036f)
     };
 
     static readonly Vector2[] UpperRight =
     {
-        new(0.176f, 2.174f), new(0.186f, 2.220f), new(0.231f, 2.245f), new(0.286f, 2.240f),
-        new(0.337f, 2.205f), new(0.357f, 2.144f), new(0.362f, 2.079f), new(0.347f, 2.049f),
-        new(0.291f, 2.054f), new(0.246f, 2.074f), new(0.201f, 2.109f), new(0.176f, 2.174f),
+        new(0.122f, 2.179f), new(0.163f, 2.218f), new(0.207f, 2.263f), new(0.256f, 2.282f),
+        new(0.312f, 2.265f), new(0.357f, 2.223f), new(0.383f, 2.158f), new(0.378f, 2.083f),
+        new(0.363f, 2.010f), new(0.276f, 2.018f), new(0.196f, 2.030f), new(0.152f, 2.067f),
+        new(0.120f, 2.112f), new(0.122f, 2.179f)
     };
 
     static readonly Vector2[] LowerRight =
     {
-        new(0.101f, 1.727f), new(0.116f, 1.818f), new(0.131f, 1.888f), new(0.146f, 1.943f),
-        new(0.186f, 1.988f), new(0.241f, 1.993f), new(0.296f, 1.988f), new(0.352f, 1.993f),
-        new(0.342f, 1.923f), new(0.307f, 1.853f), new(0.266f, 1.787f), new(0.221f, 1.742f),
-        new(0.161f, 1.727f), new(0.101f, 1.727f),
+        new(0.087f, 1.954f), new(0.118f, 2.006f), new(0.170f, 2.028f), new(0.247f, 2.014f),
+        new(0.353f, 2.004f), new(0.327f, 1.906f), new(0.286f, 1.806f), new(0.236f, 1.731f),
+        new(0.152f, 1.693f), new(0.065f, 1.684f), new(0.077f, 1.727f), new(0.070f, 1.808f),
+        new(0.056f, 1.890f), new(0.087f, 1.954f)
     };
 
     sealed class Stroke
@@ -121,7 +124,7 @@ internal sealed class DoorGlyphTrace
         {
             int index = active.Count++;
             active.Ink.positionCount = active.Count;
-            active.Ink.SetPosition(index, active.Ink.transform.InverseTransformPoint(WorldPoint(active.At(index)) - door.forward * .004f));
+            active.Ink.SetPosition(index, active.Ink.transform.InverseTransformPoint(WorldPoint(active.At(index)) - door.forward * .001f));
             active.Ink.enabled = active.Count > 1;
             if (active.Complete) Release();
         }
@@ -169,12 +172,12 @@ internal sealed class DoorGlyphTrace
                 samples.Add(Vector2.Lerp(outline[i - 1], outline[i], j / (float)steps));
         }
 
-        var guide = MakeLine(leaf, "Incised outline guide", .015f, new Color(.77f, .49f, .24f, .70f));
+        var guide = MakeLine(leaf, "Incised outline guide", .013f, new Color(.38f, .19f, .06f));
         guide.positionCount = samples.Count;
         for (int i = 0; i < samples.Count; i++)
             guide.SetPosition(i, guide.transform.InverseTransformPoint(WorldPoint(samples[i])));
 
-        var ink = MakeLine(leaf, "Gold inscription progress", .030f, new Color(1f, .73f, .26f));
+        var ink = MakeLine(leaf, "Gold inscription progress", .018f, new Color(1f, .65f, .19f));
         ink.positionCount = 0;
         ink.enabled = false;
         return new Stroke { Points = samples.ToArray(), Ink = ink };
@@ -187,6 +190,8 @@ internal sealed class DoorGlyphTrace
         var line = new GameObject(name).AddComponent<LineRenderer>();
         line.transform.SetParent(leaf, false);
         line.useWorldSpace = false;
+        line.alignment = LineAlignment.TransformZ;
+        line.numCornerVertices = 4;
         line.sharedMaterial = RuntimeMaterialAssets.BeamGold;
         line.widthMultiplier = width;
         line.numCapVertices = 3;
