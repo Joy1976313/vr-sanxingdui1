@@ -1,80 +1,45 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Tracks the outer ring and inner rays of the original incised sun wheel on the drawing-room door.</summary>
+/// <summary>Trace both the eye outline and pupil on the two plain door leaves.</summary>
 internal sealed class DoorGlyphTrace
 {
-    const float Tolerance = .065f;
-    const float SampleSpacing = .065f;
     const float Reach = 4f;
+    const float Tolerance = .053f;
+    const float SampleSpacing = .045f;
 
-    // Door-group coordinates measured from the existing incised door meshes.
-    static readonly Vector2[] Left =
-    {
-        new(0.000f, 2.429f), new(-0.091f, 2.418f), new(-0.176f, 2.390f), new(-0.253f, 2.338f),
-        new(-0.329f, 2.259f), new(-0.372f, 2.179f), new(-0.385f, 2.104f), new(-0.375f, 1.988f),
-        new(-0.361f, 1.888f), new(-0.326f, 1.796f), new(-0.264f, 1.733f), new(-0.192f, 1.693f),
-        new(-0.106f, 1.667f), new(0.000f, 1.663f)
+    // Door-local coordinates. Each curve ends at the seam so no ink bridges the opening.
+    static readonly Vector2[] Left = {
+        new(0,2.38f), new(-.11f,2.36f), new(-.215f,2.32f), new(-.31f,2.27f),
+        new(-.39f,2.19f), new(-.46f,2.10f), new(-.52f,1.98f), new(-.57f,1.83f),
+        new(-.57f,1.77f), new(-.49f,1.84f), new(-.40f,1.87f), new(-.34f,1.85f),
+        new(-.27f,1.79f), new(-.20f,1.753f), new(-.09f,1.74f), new(0,1.746f)
+    };
+    static readonly Vector2[] Right = {
+        new(0,2.38f), new(.08f,2.39f), new(.15f,2.37f), new(.23f,2.30f),
+        new(.32f,2.205f), new(.40f,2.08f), new(.47f,1.96f), new(.545f,1.86f),
+        new(.52f,1.75f), new(.44f,1.81f), new(.37f,1.85f), new(.30f,1.83f),
+        new(.20f,1.78f), new(.11f,1.755f), new(0,1.746f)
+    };
+    static readonly Vector2[] PupilLeft = {
+        new(0,2.19f), new(-.058f,2.17f), new(-.116f,2.11f), new(-.127f,2.065f),
+        new(-.09f,2.008f), new(-.057f,1.95f), new(0,1.934f)
+    };
+    static readonly Vector2[] PupilRight = {
+        new(0,2.19f), new(.043f,2.18f), new(.094f,2.105f), new(.12f,2.04f),
+        new(.082f,1.984f), new(.042f,1.95f), new(0,1.934f)
     };
 
-    static readonly Vector2[] Right =
+    sealed class Segment
     {
-        new(0.000f, 2.429f), new(0.100f, 2.427f), new(0.178f, 2.412f), new(0.249f, 2.353f),
-        new(0.315f, 2.286f), new(0.369f, 2.214f), new(0.397f, 2.137f), new(0.387f, 2.046f),
-        new(0.357f, 1.936f), new(0.310f, 1.822f), new(0.258f, 1.735f), new(0.190f, 1.697f),
-        new(0.101f, 1.670f), new(0.000f, 1.663f)
-    };
-
-    static readonly Vector2[] UpperLeft =
-    {
-        new(-0.044f, 2.187f), new(-0.092f, 2.231f), new(-0.138f, 2.271f), new(-0.195f, 2.299f),
-        new(-0.233f, 2.306f), new(-0.283f, 2.280f), new(-0.315f, 2.229f), new(-0.323f, 2.153f),
-        new(-0.313f, 2.044f), new(-0.233f, 2.040f), new(-0.127f, 2.044f), new(-0.060f, 2.065f),
-        new(-0.041f, 2.106f), new(-0.044f, 2.187f)
-    };
-
-    static readonly Vector2[] LowerLeft =
-    {
-        new(-0.123f, 2.036f), new(-0.229f, 2.038f), new(-0.313f, 2.028f), new(-0.314f, 1.950f),
-        new(-0.300f, 1.867f), new(-0.254f, 1.793f), new(-0.193f, 1.739f), new(-0.119f, 1.697f),
-        new(-0.012f, 1.674f), new(-0.008f, 1.777f), new(-0.004f, 1.853f), new(-0.002f, 1.910f),
-        new(-0.006f, 1.958f), new(-0.059f, 2.004f), new(-0.123f, 2.036f)
-    };
-
-    static readonly Vector2[] UpperRight =
-    {
-        new(0.122f, 2.179f), new(0.163f, 2.218f), new(0.207f, 2.263f), new(0.256f, 2.282f),
-        new(0.312f, 2.265f), new(0.357f, 2.223f), new(0.383f, 2.158f), new(0.378f, 2.083f),
-        new(0.363f, 2.010f), new(0.276f, 2.018f), new(0.196f, 2.030f), new(0.152f, 2.067f),
-        new(0.120f, 2.112f), new(0.122f, 2.179f)
-    };
-
-    static readonly Vector2[] LowerRight =
-    {
-        new(0.087f, 1.954f), new(0.118f, 2.006f), new(0.170f, 2.028f), new(0.247f, 2.014f),
-        new(0.353f, 2.004f), new(0.327f, 1.906f), new(0.286f, 1.806f), new(0.236f, 1.731f),
-        new(0.152f, 1.693f), new(0.065f, 1.684f), new(0.077f, 1.727f), new(0.070f, 1.808f),
-        new(0.056f, 1.890f), new(0.087f, 1.954f)
-    };
-
-    sealed class Stroke
-    {
-        public Vector2[] Points;
+        public Vector2 Midpoint, Direction;
         public LineRenderer Ink;
-        public int Count;
-        public bool Reverse;
-        public bool Complete => Count == Points.Length;
-        public Vector2 At(int index) => Points[Reverse ? Points.Length - 1 - index : index];
     }
-
-    readonly Transform door;
-    readonly Transform leftLeaf;
-    readonly Transform rightLeaf;
+    readonly Transform door, leftLeaf, rightLeaf;
     readonly float depth;
-    readonly Stroke[] strokes;
-    Stroke active;
-
-    public bool Complete => System.Array.TrueForAll(strokes, stroke => stroke.Complete);
+    readonly List<Segment> remaining = new();
+    Vector2? previous;
+    public bool Complete => remaining.Count == 0;
 
     public DoorGlyphTrace(Transform door, Transform leftLeaf, Transform rightLeaf, float depth)
     {
@@ -82,15 +47,13 @@ internal sealed class DoorGlyphTrace
         this.leftLeaf = leftLeaf;
         this.rightLeaf = rightLeaf;
         this.depth = depth;
-        strokes = new[]
-        {
-            CreateStroke(Left, leftLeaf), CreateStroke(Right, rightLeaf),
-            CreateStroke(UpperLeft, leftLeaf), CreateStroke(LowerLeft, leftLeaf),
-            CreateStroke(UpperRight, rightLeaf), CreateStroke(LowerRight, rightLeaf)
-        };
+        AddCurve(Left, leftLeaf);
+        AddCurve(Right, rightLeaf);
+        AddCurve(PupilLeft, leftLeaf);
+        AddCurve(PupilRight, rightLeaf);
     }
 
-    public void Release() => active = null;
+    public void Release() => previous = null;
 
     public bool Draw(Ray ray, out Vector3 hitPoint)
     {
@@ -114,73 +77,53 @@ internal sealed class DoorGlyphTrace
         }
 
         Vector2 point = new(local.x, local.y);
-        if (active == null)
+        if (previous is Vector2 start)
         {
-            active = FindStroke(point);
-            if (active == null) return true;
+            Vector2 delta = point - start;
+            if (delta.sqrMagnitude < .000004f) return true;
+            // Ignore jumps across the door. A crosswise flick cannot fill an entire stroke.
+            if (delta.sqrMagnitude <= .14f * .14f)
+            {
+                Vector2 direction = delta.normalized;
+                for (int i = remaining.Count - 1; i >= 0; --i)
+                {
+                    var segment = remaining[i];
+                    if (Mathf.Abs(Vector2.Dot(direction, segment.Direction)) < .42f) continue;
+                    float t = Mathf.Clamp01(Vector2.Dot(segment.Midpoint - start, delta) / delta.sqrMagnitude);
+                    if ((segment.Midpoint - start - t * delta).sqrMagnitude > Tolerance * Tolerance) continue;
+                    segment.Ink.enabled = true;
+                    remaining.RemoveAt(i);
+                }
+            }
         }
-
-        if ((point - active.At(active.Count)).sqrMagnitude <= Tolerance * Tolerance)
-        {
-            int index = active.Count++;
-            active.Ink.positionCount = active.Count;
-            active.Ink.SetPosition(index, active.Ink.transform.InverseTransformPoint(WorldPoint(active.At(index)) - door.forward * .001f));
-            active.Ink.enabled = active.Count > 1;
-            if (active.Complete) Release();
-        }
-        else if (active.Count > 0 && (point - active.At(active.Count - 1)).sqrMagnitude > .14f * .14f)
-        {
-            Release();
-        }
+        previous = point;
         return true;
     }
 
-    Stroke FindStroke(Vector2 point)
+    void AddCurve(Vector2[] points, Transform leaf)
     {
-        Stroke best = null;
-        float bestDistance = Tolerance * Tolerance;
-        for (int i = 0; i < strokes.Length; i++)
+        var guide = MakeLine(leaf, "Eye outline", .016f, new Color(.52f,.30f,.12f));
+        guide.positionCount = points.Length;
+        for (int i = 0; i < points.Length; i++)
         {
-            Stroke stroke = strokes[i];
-            if (stroke.Complete) continue;
-            // The outer ring halves share their end points on the door seam.
-            if (i < 2 && (i == 0 ? point.x >= -.035f : point.x <= .035f)) continue;
-            bool reverse = stroke.Reverse;
-            float distance = (point - stroke.At(stroke.Count)).sqrMagnitude;
-            if (stroke.Count == 0)
+            guide.SetPosition(i, leaf.InverseTransformPoint(WorldPoint(points[i])));
+            if (i == 0) continue;
+            Vector2 a = points[i-1], b = points[i];
+            int steps = Mathf.CeilToInt(Vector2.Distance(a, b) / SampleSpacing);
+            for (int j = 0; j < steps; j++)
             {
-                float start = (point - stroke.Points[0]).sqrMagnitude;
-                float end = (point - stroke.Points[^1]).sqrMagnitude;
-                reverse = end < start;
-                distance = Mathf.Min(start, end);
+                var ink = MakeLine(leaf, "Gold inscription progress", .034f, new Color(1f,.69f,.24f));
+                ink.positionCount = 2;
+                ink.enabled = false;
+                for (int k = 0; k < 2; k++)
+                {
+                    var p = Vector2.Lerp(a,b,(j+k)/(float)steps);
+                    ink.SetPosition(k,leaf.InverseTransformPoint(WorldPoint(p) - door.forward * .001f));
+                }
+                remaining.Add(new Segment { Midpoint = Vector2.Lerp(a,b,(j+.5f)/steps),
+                    Direction = (b-a).normalized, Ink = ink });
             }
-            if (distance >= bestDistance) continue;
-            best = stroke;
-            bestDistance = distance;
-            best.Reverse = reverse;
         }
-        return best;
-    }
-
-    Stroke CreateStroke(Vector2[] outline, Transform leaf)
-    {
-        var samples = new List<Vector2> { outline[0] };
-        for (int i = 1; i < outline.Length; i++)
-        {
-            int steps = Mathf.CeilToInt(Vector2.Distance(outline[i - 1], outline[i]) / SampleSpacing);
-            for (int j = 1; j <= steps; j++)
-                samples.Add(Vector2.Lerp(outline[i - 1], outline[i], j / (float)steps));
-        }
-
-        var guide = MakeLine(leaf, "Incised outline guide", .013f, new Color(.38f, .19f, .06f));
-        guide.positionCount = samples.Count;
-        for (int i = 0; i < samples.Count; i++)
-            guide.SetPosition(i, guide.transform.InverseTransformPoint(WorldPoint(samples[i])));
-
-        var ink = MakeLine(leaf, "Gold inscription progress", .018f, new Color(1f, .65f, .19f));
-        ink.positionCount = 0;
-        ink.enabled = false;
-        return new Stroke { Points = samples.ToArray(), Ink = ink };
     }
 
     Vector3 WorldPoint(Vector2 point) => door.TransformPoint(new Vector3(point.x, point.y, depth));

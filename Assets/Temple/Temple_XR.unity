@@ -407884,7 +407884,7 @@ GameObject:
   - component: {fileID: 8701246626321}
   - component: {fileID: 8701246626322}
   m_Layer: 0
-  m_Name: "\u53F3\u95E8\u6247\uFF5C\u539F\u56FE\u9634\u523B"
+  m_Name: Plain timber door Right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -407920,7 +407920,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8701246626318}
-  m_Mesh: {fileID: 7456008210952692279, guid: 347c94f5d3f6f8d45815e4c97148c50c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: d8ad13f3a62301244be170dfa23b25b9, type: 2}
 --- !u!23 &8701246626321
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -407946,7 +407946,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 7af30b1d22f691144adae8843fe12262, type: 2}
+  - {fileID: 2100000, guid: b8c168dea7234c8bbdd62438771e5ac7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -407991,7 +407991,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 7456008210952692279, guid: 347c94f5d3f6f8d45815e4c97148c50c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: d8ad13f3a62301244be170dfa23b25b9, type: 2}
 --- !u!1 &8701249067335
 GameObject:
   m_ObjectHideFlags: 0
@@ -424317,7 +424317,7 @@ GameObject:
   - component: {fileID: 8701488215052}
   - component: {fileID: 8701488215053}
   m_Layer: 0
-  m_Name: "\u5DE6\u95E8\u6247\uFF5C\u539F\u56FE\u9634\u523B"
+  m_Name: Plain timber door Left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -424353,7 +424353,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8701488215049}
-  m_Mesh: {fileID: 8542239123552913915, guid: 347c94f5d3f6f8d45815e4c97148c50c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 0c6aec279f8b68340adb0b50bdce2d47, type: 2}
 --- !u!23 &8701488215052
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -424379,7 +424379,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 7af30b1d22f691144adae8843fe12262, type: 2}
+  - {fileID: 2100000, guid: b8c168dea7234c8bbdd62438771e5ac7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -424424,7 +424424,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 8542239123552913915, guid: 347c94f5d3f6f8d45815e4c97148c50c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 0c6aec279f8b68340adb0b50bdce2d47, type: 2}
 --- !u!1 &8701492194015
 GameObject:
   m_ObjectHideFlags: 0
@@ -471952,6 +471952,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2161f5d58a4e4983a06f5eef27f47f22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SolarWellExit
+  doorwayGlow: {fileID: 2100000, guid: eedb137275b54448810a1209328d691a, type: 2}
   leftDoor: {fileID: 8701488215050}
   rightDoor: {fileID: 8701246626319}
   allowPreviewPush: 1

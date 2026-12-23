@@ -7,6 +7,7 @@ public sealed class SolarWellExit : MonoBehaviour
 {
     private const string TargetScene = "Assets/SolarWell/Scenes/SolarWell.unity";
 
+    [SerializeField] private Material doorwayGlow;
     [SerializeField] private Transform leftDoor;
     [SerializeField] private Transform rightDoor;
     [Tooltip("Allows pushing the door while the drawing-completion interaction is being developed.")]
@@ -37,7 +38,7 @@ public sealed class SolarWellExit : MonoBehaviour
     private void Awake()
     {
         closedDoor = transform.InverseTransformPoint(leftDoor.position);
-        glyph = new DoorGlyphTrace(transform, leftDoor, rightDoor, closedDoor.z - .1605f);
+        glyph = new DoorGlyphTrace(transform, leftDoor, rightDoor, closedDoor.z - .159f);
         gate = gameObject.AddComponent<PushGate>();
         gate.leftHinge = leftDoor;
         gate.rightHinge = rightDoor;
@@ -131,6 +132,22 @@ public sealed class SolarWellExit : MonoBehaviour
                 return;
             }
         }
+        // Cover only the empty space behind the door during handoff.
+        if (doorwayGlow)
+        {
+            var glow = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            glow.name = "Solar well threshold";
+            glow.GetComponent<Collider>().enabled = false;
+            glow.transform.SetParent(transform, false);
+            glow.transform.localPosition = new Vector3(0, 1.54f, closedDoor.z - .038f);
+            glow.transform.localScale = new Vector3(1.83f, 3.12f, 1f);
+            var surface = glow.GetComponent<Renderer>();
+            surface.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            surface.sharedMaterial = doorwayGlow;
+            var props = new MaterialPropertyBlock();
+            props.SetFloat("_Opening", .08f);
+            surface.SetPropertyBlock(props);
+        }
         opening = true;
         openedAt = Time.unscaledTime;
         if (sceneLoad != null && !sceneLoad.isDone) sceneLoad.priority = 1;
@@ -143,7 +160,7 @@ public sealed class SolarWellExit : MonoBehaviour
     {
         if (showedDrawingHint || drawingStarted) return;
         showedDrawingHint = true;
-        StartCoroutine(CampaignReturn.Show("金杖描绘太阳轮\n按住扳机或 F，描亮外圈和内侧纹路，门就会打开。", 4.5f, () => drawingStarted));
+        StartCoroutine(CampaignReturn.Show("按住侧键 1 或 F，描出眼睛外框和瞳孔", 4.5f, () => drawingStarted));
     }
 
     internal void WarmUp()
