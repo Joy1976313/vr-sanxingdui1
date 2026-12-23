@@ -208421,6 +208421,8 @@ MonoBehaviour:
   birdAirSpeed: 7.3
   finishCenter: {x: 53.5, y: 22.94, z: 29.3}
   finishHalfSize: {x: 5.5, y: 2.7, z: 4.9}
+  arrivalCenter: {x: 53.5, y: 21.8, z: 25.2}
+  arrivalHalfSize: {x: 21, y: 3.5, z: 5.4}
 --- !u!4 &580989897
 Transform:
   m_ObjectHideFlags: 0

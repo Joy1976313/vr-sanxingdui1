@@ -32,6 +32,11 @@ public sealed class ValleyFlight : MonoBehaviour
     Vector3 finishCenter = new Vector3(53.5f, 22.94f, 29.3f);
     [SerializeField, Tooltip("通关判定盒半尺寸（米）——Y/Z 向下覆盖到石阶顶往下的三级台阶，X 覆盖整段台阶宽度")]
     Vector3 finishHalfSize = new Vector3(5.5f, 2.7f, 4.9f);
+    [Header("祭台到达仪式")]
+    [SerializeField, Tooltip("到达判定盒中心：东侧平台(石阶底面所在平台，含石阶与祭台)")]
+    Vector3 arrivalCenter = new Vector3(53.5f, 21.8f, 25.2f);
+    [SerializeField, Tooltip("到达判定盒半尺寸（米）")]
+    Vector3 arrivalHalfSize = new Vector3(21.0f, 3.5f, 5.4f);
 
     private const float PlatformReach = 4f;
 
@@ -47,6 +52,8 @@ public sealed class ValleyFlight : MonoBehaviour
     int platform;
     bool airborne;
     CampaignTool bird;
+    AltarArrivalRitual ritual;
+    bool arrivalRitualTriggered;
     readonly List<GameObject> dormantRoots = new();
 
     public int CurrentPlatform => platform;
@@ -115,6 +122,8 @@ public sealed class ValleyFlight : MonoBehaviour
             foreach (var pickup in bird.GetComponentsInChildren<Collider>())
                 Physics.IgnoreCollision(body, pickup);
         }
+        ritual = GetComponent<AltarArrivalRitual>();
+        if (ritual == null) ritual = gameObject.AddComponent<AltarArrivalRitual>();
         UpdateInstructions();
         StartCoroutine(CampaignReturn.Show("第三大关 · 悬空遗址\n拾取神鸟后，保持五指张开或按住 Q 激活。按空格 / 侧键2 跳跃，用 WASD / 摇杆调整落点。", 4.4f));
     }
@@ -171,6 +180,13 @@ public sealed class ValleyFlight : MonoBehaviour
 
         if (body.isGrounded)
             RememberLanding();
+
+        // 到达石阶底面所在的东侧平台 → 触发一次祭台到达仪式(祭台苏醒)
+        if (!arrivalRitualTriggered && body.isGrounded && IsAtArrivalPlatform())
+        {
+            arrivalRitualTriggered = true;
+            if (ritual != null) ritual.Begin();
+        }
 
         if (jumpPressed && body.isGrounded)
         {
@@ -286,6 +302,15 @@ public sealed class ValleyFlight : MonoBehaviour
         return Mathf.Abs(offset.x) <= finishHalfSize.x &&
                Mathf.Abs(offset.y) <= finishHalfSize.y &&
                Mathf.Abs(offset.z) <= finishHalfSize.z;
+    }
+
+    /// <summary>玩家是否到达石阶底面所在的东侧平台（东祭台到达仪式触发区）。</summary>
+    private bool IsAtArrivalPlatform()
+    {
+        Vector3 offset = player.position - arrivalCenter;
+        return Mathf.Abs(offset.x) <= arrivalHalfSize.x &&
+               Mathf.Abs(offset.y) <= arrivalHalfSize.y &&
+               Mathf.Abs(offset.z) <= arrivalHalfSize.z;
     }
 
     private void RememberLanding()
