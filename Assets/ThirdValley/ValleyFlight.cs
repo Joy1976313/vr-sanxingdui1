@@ -24,7 +24,7 @@ public sealed class ValleyFlight : MonoBehaviour
     [SerializeField, Range(.1f, 1f), Tooltip("神鸟激活时的重力倍率")]
     float birdGravityScale = .32f;
     [SerializeField, Min(0f), Tooltip("停止张手或松开 Q 后，神鸟能力保留的秒数")]
-    float openPalmGraceSeconds = 2f;
+    float openPalmGraceSeconds = .5f;
     [SerializeField, Min(.1f), Tooltip("神鸟激活时的空中移动速度（米/秒）")]
     float birdAirSpeed = 7.3f;
     [Header("通关判定 · 神鸟祭台")]
@@ -341,5 +341,58 @@ public sealed class ValleyFlight : MonoBehaviour
                 birdPowerActive ? "神鸟已激活 · 空格 / 侧键2 强化跳跃" :
                 "五指张开 / 按住 Q 激活神鸟 · 空格 / 侧键2 跳跃";
         if (instructions.text != hint) instructions.text = hint;
+    }
+
+    // —— 神鸟调参面板（F1 调试模式下显示于右上角、眼动状态条下方；只改运行时值，退出 Play 即失效）——
+    const float GravityBase = -DesktopControls.GravityAcceleration;   // 14：滑条按 m/s² 显示，写入时换算回倍率
+
+    void OnGUI()
+    {
+        if (!DebugMode.Enabled) return;
+        var rect = new Rect(Screen.width - 336f, 58f, 324f, 186f);
+        GUI.Box(rect, "神鸟调参 · 运行时生效（退出 Play 失效）");
+        GUILayout.BeginArea(new Rect(rect.x + 10f, rect.y + 24f, rect.width - 20f, rect.height - 32f));
+
+        GUILayout.Label($"<b>神鸟重力</b>　{GravityBase * birdGravityScale:F2} m/s²（{birdGravityScale:F2}×）");
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("-0.5", GUILayout.Width(44))) birdGravityScale -= .5f / GravityBase;
+        if (GUILayout.Button("-0.1", GUILayout.Width(44))) birdGravityScale -= .1f / GravityBase;
+        birdGravityScale = GUILayout.HorizontalSlider(birdGravityScale, 0f, 9.8f / GravityBase);
+        if (GUILayout.Button("+0.1", GUILayout.Width(44))) birdGravityScale += .1f / GravityBase;
+        if (GUILayout.Button("+0.5", GUILayout.Width(44))) birdGravityScale += .5f / GravityBase;
+        birdGravityScale = Mathf.Clamp(birdGravityScale, 0f, 9.8f / GravityBase);
+        GUILayout.EndHorizontal();
+
+        GUILayout.Space(4f);
+        GUILayout.Label($"<b>神鸟起跳初速</b>　{birdJumpSpeed:F2} m/s");
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("-0.5", GUILayout.Width(44))) birdJumpSpeed -= .5f;
+        if (GUILayout.Button("-0.1", GUILayout.Width(44))) birdJumpSpeed -= .1f;
+        birdJumpSpeed = GUILayout.HorizontalSlider(birdJumpSpeed, 4.6f, 10f);
+        if (GUILayout.Button("+0.1", GUILayout.Width(44))) birdJumpSpeed += .1f;
+        if (GUILayout.Button("+0.5", GUILayout.Width(44))) birdJumpSpeed += .5f;
+        birdJumpSpeed = Mathf.Clamp(birdJumpSpeed, 4.6f, 10f);
+        GUILayout.EndHorizontal();
+
+        GUILayout.Space(4f);
+        float gravity = GravityBase * birdGravityScale;
+        GUILayout.Label(gravity < .05f
+            ? "预计最大跳高：∞（重力≈0，跳起后不回落）"
+            : $"预计最大跳高 ≈ {birdJumpSpeed * birdJumpSpeed / (2f * gravity):F1} 米　·　空中速度 {birdAirSpeed:F1} m/s");
+
+        GUILayout.Space(2f);
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("恢复默认", GUILayout.Height(22f)))
+        {
+            birdGravityScale = .32f;
+            birdJumpSpeed = 9.5f;
+        }
+        if (GUILayout.Button("打印当前值", GUILayout.Height(22f)))
+            Debug.Log($"[神鸟调参] birdGravityScale={birdGravityScale:F3}（重力 {gravity:F2} m/s²）" +
+                      $" birdJumpSpeed={birdJumpSpeed:F2}（预计跳高 {(gravity < .05f ? "∞" : (birdJumpSpeed * birdJumpSpeed / (2f * gravity)).ToString("F1"))} 米）" +
+                      " —— 数值确认后把这两项写回场景/代码默认值并提交");
+        GUILayout.EndHorizontal();
+
+        GUILayout.EndArea();
     }
 }

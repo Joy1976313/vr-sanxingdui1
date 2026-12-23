@@ -208417,7 +208417,7 @@ MonoBehaviour:
   normalJumpSpeed: 4.6
   birdJumpSpeed: 9.5
   birdGravityScale: 0.32
-  openPalmGraceSeconds: 2
+  openPalmGraceSeconds: 0.5
   birdAirSpeed: 7.3
   finishCenter: {x: 53.5, y: 22.94, z: 29.3}
   finishHalfSize: {x: 5.5, y: 2.7, z: 4.9}
