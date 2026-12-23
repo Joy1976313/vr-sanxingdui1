@@ -37,12 +37,14 @@ public sealed class WandLink : MonoBehaviour
     public static bool FHeld;            // 侧键1按住（金杖光束/使用）
     public static bool JumpPressed;      // 侧键2按下沿（一帧）
     public static Vector3 AimDirection = Vector3.forward;
+    public static Vector3 LastAccelG = Vector3.zero;   // 最近一包的原始加速度（g，传感器系）——指向标定采样用
 
     [Serializable]
     public class Packet
     {
         public float jx, jy;
         public int trig, b1, b2, cal;
+        public float ax, ay, az;
         public float qw, qx, qy, qz;
     }
 
@@ -101,17 +103,18 @@ public sealed class WandLink : MonoBehaviour
     bool recenteredThisHold;
     Quaternion recenterOffset = Quaternion.identity;
 
-    // —— 指向三轴标定（Ctrl+Shift+F7 两步采样）：①杖身竖直举（借重力解杖轴）②自然前指+顶面朝上（借重力解顶面法线）。
-    // 两个方向正交化即得完整的"杖坐标系在传感器系"——传感器安装角任意都能吸收，无需 INVERT/轴向开关。
-    // 两轴是"安装常量"，存 PlayerPrefs 跨会话有效；对准偏移 O 把杖系前/上映到相机前/上，随固件 yaw 基准每次开机重算。——
-    public static Vector3 WandShaftAxis = Vector3.forward;   // 杖轴（传感器坐标系，竖举标定）
-    public static Vector3 WandTopAxis = Vector3.up;          // 顶面法线（传感器坐标系，前指+顶朝上标定）
-    public static bool WandShaftValid;                       // 两轴均已完成标定
-    static int wandCalibStage;                               // 0=未标定 1=竖举采样中 2=等前指按键 3=前指采样中
-    static Vector3 shaftAccum;
-    static float shaftAccumT;
-    static Vector3 topAccum;
-    static float topAccumT;
+    // —— 指向标定（Ctrl+Shift+F7 两步：杖尖朝上/朝下的加速度差分）——
+    // 只标定"杖长轴在传感器系的单位向量 v_S"：静止读数 = ±g·v_S + 零偏，上下翻转差分同时消掉零偏；
+    // 绕长轴滚转不改变加速度读数（细棍滚转难控制的问题被绕开）；安装角任意，v_S 不必靠近任何传感器轴。
+    // v_S 是"安装常量"，存 PlayerPrefs 跨会话有效；对准偏移 O 把 v_S 的世界方向对到相机前方，随固件 yaw 基准每次开机重算。
+    // 使用：AimDirection = O · q · v_S —— 绕 v_S 的滚转在指向投影中自动消失。 ——
+    public static Vector3 WandShaftAxis = Vector3.forward;   // v_S：杖长轴（尖端方向）在传感器系
+    public static bool WandShaftValid;                       // 已完成上下差分标定
+    static int wandCalibStage;                               // 0=未标定 1=尖端朝上采样 2=等翻转按键 3=尖端朝下采样
+    static Vector3 accUpSum;
+    static float accUpT;
+    static Vector3 accDownSum;
+    static float accDownT;
     Quaternion aimQuat = Quaternion.identity;
     bool aimHas;
 
@@ -125,8 +128,6 @@ public sealed class WandLink : MonoBehaviour
         {
             WandShaftAxis = new Vector3(PlayerPrefs.GetFloat("WandShaft.x"),
                 PlayerPrefs.GetFloat("WandShaft.y"), PlayerPrefs.GetFloat("WandShaft.z")).normalized;
-            WandTopAxis = new Vector3(PlayerPrefs.GetFloat("WandTop.x"),
-                PlayerPrefs.GetFloat("WandTop.y"), PlayerPrefs.GetFloat("WandTop.z")).normalized;
         }
         if (instance) return;
         var go = new GameObject("WandLink");
@@ -437,6 +438,7 @@ public sealed class WandLink : MonoBehaviour
         {
             // Unity 的 Quaternion 构造函数顺序是 (x, y, z, w)，固件 JSON 是 qw/qx/qy/qz
             aimQuat = new Quaternion(p.qx, p.qy, p.qz, p.qw);
+            LastAccelG = new Vector3(p.ax, p.ay, p.az);
             aimHas = true;
             var axis = WandShaftValid ? WandShaftAxis : AimAxis.normalized;
             AimDirection = (recenterOffset * aimQuat * axis).normalized;
@@ -477,68 +479,58 @@ public sealed class WandLink : MonoBehaviour
         if (ctrl && kb.f7Key.wasPressedThisFrame)
             WandAimCalibrate(kb.shiftKey.isPressed);        // Ctrl+F7 对准前方 / Ctrl+Shift+F7 重标杖轴
 
-        // 第二步前的竖直采样：固件世界系 roll/pitch 已对准重力，q⁻¹·up 即杖轴在传感器系的方向
+        // 指向标定采样：杖尖朝上/朝下各采 1.5s 原始加速度，差分消零偏（绕杖轴滚转不影响读数）
         if (wandCalibStage == 1 && aimHas && AimValid)
         {
-            shaftAccum += Quaternion.Inverse(aimQuat) * Vector3.up;
-            shaftAccumT += Time.unscaledDeltaTime;
-            if (shaftAccumT >= 1.2f)
+            accUpSum += LastAccelG;
+            accUpT += Time.unscaledDeltaTime;
+            if (accUpT >= 1.5f)
             {
-                WandShaftAxis = shaftAccum.normalized;
                 wandCalibStage = 2;
-                StartCoroutine(CampaignReturn.Show("杖轴已采集——现在自然持杖指向屏幕中心（顶部按键朝上），再按一次 Ctrl+Shift+F7 采集顶面", 5f));
-                Debug.Log($"[手柄] 杖轴标定完成（传感器系）=({WandShaftAxis.x:F3},{WandShaftAxis.y:F3},{WandShaftAxis.z:F3})");
+                StartCoroutine(CampaignReturn.Show("尖端朝上已采集——现在把手柄倒过来（杖尖朝下），再按一次 Ctrl+Shift+F7", 5f));
+                Debug.Log($"[手柄] 尖端朝上采样完成：和=({accUpSum.x:F2},{accUpSum.y:F2},{accUpSum.z:F2}) g·s");
             }
         }
         else if (wandCalibStage == 3 && aimHas && AimValid)
         {
-            // 前指 + 顶面朝上：q⁻¹·up 即顶面法线在传感器系的方向（重力是世界系唯一可知方向）
-            topAccum += Quaternion.Inverse(aimQuat) * Vector3.up;
-            topAccumT += Time.unscaledDeltaTime;
-            if (topAccumT >= 1.2f) FinishWandAimCalib();
+            accDownSum += LastAccelG;
+            accDownT += Time.unscaledDeltaTime;
+            if (accDownT >= 1.5f) FinishWandAimCalib();
         }
     }
 
     void FinishWandAimCalib()
     {
-        WandShaftAxis = shaftAccum.normalized;
-        var top = topAccum.normalized;
-        var tang = top - WandShaftAxis * Vector3.Dot(top, WandShaftAxis);   // 去掉杖轴分量（姿势误差正交化）
         wandCalibStage = 0;
-        if (tang.sqrMagnitude < 1e-4f)
+        var diff = accUpSum - accDownSum;
+        if (diff.sqrMagnitude < 1e-4f)
         {
-            Debug.LogWarning("[手柄] 顶面方向与杖轴平行——两步姿势没区分开，标定无效，请重按 Ctrl+Shift+F7");
-            StartCoroutine(CampaignReturn.Show("标定无效：两次姿势的轴向重合了，请重按 Ctrl+Shift+F7", 3f));
+            Debug.LogWarning("[手柄] 上下差分为零——两次采样姿势相同，或固件过旧没有加速度数据。标定失败，请重按 Ctrl+Shift+F7");
+            StartCoroutine(CampaignReturn.Show("标定失败：上下差分为零——确认做了'尖端朝上→朝下'两个动作；固件过旧请重新烧录", 4f));
             return;
         }
-        WandTopAxis = tang.normalized;
+        WandShaftAxis = diff.normalized;                   // v_S：杖长轴（尖端方向）在传感器系
+        // 符号保险：标定结束时手柄是尖端朝下，杖轴的世界方向应指向下；反了就翻转
+        if (aimHas && Vector3.Dot(aimQuat * WandShaftAxis, Vector3.up) > 0f)
+            WandShaftAxis = -WandShaftAxis;
         WandShaftValid = true;
         PlayerPrefs.SetFloat("WandShaft.x", WandShaftAxis.x);
         PlayerPrefs.SetFloat("WandShaft.y", WandShaftAxis.y);
         PlayerPrefs.SetFloat("WandShaft.z", WandShaftAxis.z);
-        PlayerPrefs.SetFloat("WandTop.x", WandTopAxis.x);
-        PlayerPrefs.SetFloat("WandTop.y", WandTopAxis.y);
-        PlayerPrefs.SetFloat("WandTop.z", WandTopAxis.z);
         PlayerPrefs.SetInt("WandShaft.valid", 1);
         PlayerPrefs.Save();
         var cam = Camera.main;
         if (cam != null) AlignWandToCamera(cam);
-        StartCoroutine(CampaignReturn.Show("指向标定完成并保存（杖三轴全部标定）", 3f));
-        Debug.Log($"[手柄] 杖三轴标定完成：轴=({WandShaftAxis.x:F2},{WandShaftAxis.y:F2},{WandShaftAxis.z:F2}) " +
-                  $"顶=({WandTopAxis.x:F2},{WandTopAxis.y:F2},{WandTopAxis.z:F2})");
+        StartCoroutine(CampaignReturn.Show("杖轴标定完成并保存（上下差分法，滚转无关）", 3f));
+        Debug.Log($"[手柄] 杖轴标定完成（上下差分法，传感器系）=({WandShaftAxis.x:F3},{WandShaftAxis.y:F3},{WandShaftAxis.z:F3})");
     }
 
-    // 日常对准：把杖系的"前(杖轴)/上(顶面)"映射到"相机前/相机上"——
-    // 偏航手柄 = 绕相机竖直轴的水平扫动，运动规律与直觉一致（旧 FromToRotation 只对齐杖轴，
-    // 滚转自由度未约束，偏航会绕一根倾斜轴转，故废弃）
+    // 日常对准：杖轴当前世界方向 → 相机前方的最小旋转。
+    // O 吸收固件 yaw 基准与持杖偏航；之后的偏航=绕世界竖直轴的水平扫动（小幅倾斜误差可接受），
+    // 航向漂移/持杖偏航变化用侧键2长按或 Ctrl+F6 随时归中。
     void AlignWandToCamera(Camera cam)
     {
-        var vF = (aimQuat * WandShaftAxis).normalized;
-        var vT = aimQuat * WandTopAxis;
-        vT = (vT - vF * Vector3.Dot(vT, vF)).normalized;
-        if (vT.sqrMagnitude < 1e-6f) vT = cam.transform.up;
-        recenterOffset = Quaternion.LookRotation(cam.transform.forward, cam.transform.up)
-                         * Quaternion.Inverse(Quaternion.LookRotation(vF, vT));
+        recenterOffset = Quaternion.FromToRotation(aimQuat * WandShaftAxis, cam.transform.forward);
     }
 
     // 指向标定入口：fullRecalib=false 且杖系已标定 → 一键对准前方（日常，每次开机一次）；
@@ -561,20 +553,25 @@ public sealed class WandLink : MonoBehaviour
             return;
         }
 
-        if (wandCalibStage == 0 || wandCalibStage == 3)
+        if (wandCalibStage == 0 || wandCalibStage == 2)
         {
-            shaftAccum = Vector3.zero;
-            shaftAccumT = 0f;
+            accUpSum = Vector3.zero;
+            accUpT = 0f;
             wandCalibStage = 1;
-            StartCoroutine(CampaignReturn.Show("指向标定 1/3：把杖身竖直举起（杖头朝正上方，像举旗杆）保持不动", 4f));
-            Debug.Log("[手柄] 指向标定开始：竖直举杖采样杖轴…");
+            StartCoroutine(CampaignReturn.Show("指向标定 1/2：手柄竖直举起，杖尖朝上保持不动", 4f));
+            Debug.Log("[手柄] 指向标定开始：杖尖朝上采样加速度…");
+        }
+        else if (wandCalibStage == 1)
+        {
+            // 尖端朝上采样中（1.5s 自动结束），此时按键无操作
         }
         else if (wandCalibStage == 2)
         {
-            topAccum = Vector3.zero;
-            topAccumT = 0f;
+            accDownSum = Vector3.zero;
+            accDownT = 0f;
             wandCalibStage = 3;
-            StartCoroutine(CampaignReturn.Show("指向标定 3/3：保持自然持杖指向屏幕中心（顶部按键朝上）", 4f));
+            StartCoroutine(CampaignReturn.Show("指向标定 2/2：手柄倒置，杖尖朝下保持不动", 4f));
+            Debug.Log("[手柄] 指向标定：杖尖朝下采样加速度…");
         }
     }
 
@@ -582,14 +579,9 @@ public sealed class WandLink : MonoBehaviour
     {
         var cam = Camera.main;
         if (cam == null || !aimHas) return;
-        if (WandShaftValid)
-        {
-            AlignWandToCamera(cam);   // 杖系三轴已标定：杖前→相机前、杖上→相机上（滚转一并修正）
-        }
-        else
-        {
-            recenterOffset = Quaternion.FromToRotation(aimQuat * AimAxis.normalized, cam.transform.forward);
-        }
+        var axis = WandShaftValid ? WandShaftAxis : AimAxis.normalized;
+        // FromToRotation：把"杖轴当前的世界方向"最小旋转到视线方向（O 同时吸收固件 yaw 基准）
+        recenterOffset = Quaternion.FromToRotation(aimQuat * axis, cam.transform.forward);
         Debug.Log("[手柄] 指向已归中（对准当前视线方向）");
     }
 

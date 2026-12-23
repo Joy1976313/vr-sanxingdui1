@@ -68,7 +68,7 @@ public sealed class DebugModeController : MonoBehaviour
             "F4  桌面键鼠模式开关（见下）",
             "    WASD 移动 / 左Shift 冲刺 / 空格 跳跃 / E 抓取·推门",
             "手柄: 摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃/长按归中",
-            "    Ctrl+F7 手柄指向对准前方  Ctrl+Shift+F7 重标杖三轴(竖举→前指+顶朝上)",
+            "    Ctrl+F7 手柄指向对准前方  Ctrl+Shift+F7 重标杖轴(杖尖朝上→朝下)",
             "    Ctrl+F6 手柄指向归中",
             "F3  眼动标定（再按取消）",
             "F5  存当前位置为出生点   F9  传送到出生点",

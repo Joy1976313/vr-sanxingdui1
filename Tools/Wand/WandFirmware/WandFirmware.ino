@@ -157,12 +157,13 @@ void loop() {
     float qz = sy * cp * cr - cy * sp * sr;
     char buf[200];
     snprintf(buf, sizeof(buf),
-      "{\"jx\":%.3f,\"jy\":%.3f,\"trig\":%d,\"b1\":%d,\"b2\":%d,\"cal\":%d,\"qw\":%.4f,\"qx\":%.4f,\"qy\":%.4f,\"qz\":%.4f}",
+      "{\"jx\":%.3f,\"jy\":%.3f,\"trig\":%d,\"b1\":%d,\"b2\":%d,\"cal\":%d,\"ax\":%.3f,\"ay\":%.3f,\"az\":%.3f,\"qw\":%.4f,\"qx\":%.4f,\"qy\":%.4f,\"qz\":%.4f}",
       joyAxis(PIN_JOY_X, joyCx), joyAxis(PIN_JOY_Y, joyCy),
       digitalRead(PIN_TRIGGER) ? 0 : 1,
       digitalRead(PIN_B1) ? 0 : 1,
       digitalRead(PIN_B2) ? 0 : 1,
       (calibrated && bmiOk) ? 1 : 0,
+      ax, ay, az,
       qw, qx, qy, qz);
     Serial.println(buf);
   }
