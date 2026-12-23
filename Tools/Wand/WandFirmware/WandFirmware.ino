@@ -45,14 +45,16 @@ bool bmiOk = false;
 // —— 摇杆中心标定 ——
 float joyCx = 2048, joyCy = 2048;
 
-// —— 姿态（互补滤波：静止3s标定陀螺零偏 + 陀螺积分 + 加速度修正 roll/pitch） ——
-// 世界系 = 标定完成瞬间的机体朝向；yaw 只有陀螺积分，会缓慢漂移，指向归中可纠正。
-float roll = 0, pitch = 0, yaw = 0;  // rad
+// —— 姿态（四元数 Mahony 互补滤波）：陀螺积分 + 加速度重力修正。
+// 无欧拉角奇异（俯仰 ±90° 不再失效）；yaw 仅陀螺积分会缓慢漂移，指向归中键随时纠正。
+// 世界系 = 标定完成瞬间的机体朝向；q 为 body→world 四元数 (w,x,y,z)。 ——
+float q0 = 1.0f, q1 = 0.0f, q2 = 0.0f, q3 = 0.0f;
 float gb[3] = {0, 0, 0};
 bool  calibrated = false;
 unsigned long calibStart = 0;
 int   calibCount = 0;
 float gAccum[3] = {0, 0, 0};
+const float TWO_KP = 1.0f;   // Mahony 加速度修正增益（误差 1rad 约 2s 收敛）
 
 unsigned long lastPacket = 0, lastStatus = 0, lastLoop = 0;
 
@@ -124,38 +126,48 @@ void loop() {
         gb[0] = gAccum[0] / calibCount;
         gb[1] = gAccum[1] / calibCount;
         gb[2] = gAccum[2] / calibCount;
-        roll = pitch = yaw = 0;
+        // 世界系 = 标定完成瞬间的机体朝向，但 roll/pitch 立即对齐重力（消除开机摆动）：
+        float aR0 = atan2f(ay, az);
+        float aP0 = atan2f(-ax, sqrtf(ay * ay + az * az));
+        float ch0 = cosf(aP0 * 0.5f), sh0 = sinf(aP0 * 0.5f);
+        float cr0 = cosf(aR0 * 0.5f), sr0 = sinf(aR0 * 0.5f);
+        q0 = ch0 * cr0;                    // Euler(yaw=0, pitch=aP0, roll=aR0) → 四元数
+        q1 = ch0 * sr0;
+        q2 = sh0 * cr0;
+        q3 = sh0 * sr0;
         calibrated = true;
         Serial.println("[姿态] 零偏标定完成，开始解算");
       }
     }
   } else if (bmiOk) {
-    // 陀螺积分 + 加速度互补修正（roll/pitch）；yaw 仅积分（缓慢漂移，归中键纠正）
-    roll  += (gx - gb[0]) * dt;
-    pitch += (gy - gb[1]) * dt;
-    yaw   += (gz - gb[2]) * dt;
-    float amag = sqrtf(ax * ax + ay * ay + az * az);   // 单位 g
-    if (amag > 0.4f && amag < 1.6f) {                  // 静态/缓动时加速度可信（排除挥动大加速度）
-      float aRoll  = atan2f(ay, az);
-      float aPitch = atan2f(-ax, sqrtf(ay * ay + az * az));
-      roll  = 0.98f * roll  + 0.02f * aRoll;
-      pitch = 0.98f * pitch + 0.02f * aPitch;
+    // 四元数 Mahony 互补滤波：陀螺积分（body 系角速度）+ 重力参考修正（无欧拉奇点）
+    float wx = gx - gb[0], wy = gy - gb[1], wz = gz - gb[2];
+    float amag = sqrtf(ax * ax + ay * ay + az * az);           // 单位 g
+    float gmag = sqrtf(wx * wx + wy * wy + wz * wz);
+    // 修正仅在"静态/缓动 + 慢旋转"时启用：线加速度与快速旋转都会污染重力参考
+    if (amag > 0.8f && amag < 1.2f && gmag < 1.5f) {
+      float inv = 1.0f / amag;
+      float mx = ax * inv, my = ay * inv, mz = az * inv;       // 测量的"上"方向（body 系，比力朝上）
+      float vx = 2 * (q1 * q3 - q0 * q2);                      // 预测的"上"方向（body 系）
+      float vy = 2 * (q0 * q1 + q2 * q3);
+      float vz = q0 * q0 - q1 * q1 - q2 * q2 + q3 * q3;
+      wx += TWO_KP * (my * vz - mz * vy);                      // 误差 = 测量×预测，喂给角速度
+      wy += TWO_KP * (mz * vx - mx * vz);
+      wz += TWO_KP * (mx * vy - my * vx);
     }
-    if (yaw > 3.14159f)  yaw -= 6.28318f;
-    if (yaw < -3.14159f) yaw += 6.28318f;
+    float dq0 = 0.5f * (-q1 * wx - q2 * wy - q3 * wz);         // q̇ = 0.5·q⊗(0,ω)（body 系角速度）
+    float dq1 = 0.5f * ( q0 * wx + q2 * wz - q3 * wy);
+    float dq2 = 0.5f * ( q0 * wy - q1 * wz + q3 * wx);
+    float dq3 = 0.5f * ( q0 * wz + q1 * wy - q2 * wx);
+    q0 += dq0 * dt; q1 += dq1 * dt; q2 += dq2 * dt; q3 += dq3 * dt;
+    float qn = sqrtf(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
+    if (qn > 0) { q0 /= qn; q1 /= qn; q2 /= qn; q3 /= qn; }
   }
 
   // —— 50Hz 发包（一行 JSON，Unity JsonUtility 直接解析） ——
   if (now - lastPacket >= 20) {
     lastPacket = now;
-    float cy = cosf(yaw * 0.5f), sy = sinf(yaw * 0.5f);
-    float cp = cosf(pitch * 0.5f), sp = sinf(pitch * 0.5f);
-    float cr = cosf(roll * 0.5f), sr = sinf(roll * 0.5f);
-    float qw = cy * cp * cr + sy * sp * sr;   // ZYX 欧拉 → 四元数（机体→世界）
-    float qx = cy * cp * sr - sy * sp * cr;
-    float qy = cy * sp * cr + sy * cp * sr;
-    float qz = sy * cp * cr - cy * sp * sr;
-    char buf[200];
+    char buf[200];   // 四元数 q0..q3 由 Mahony 滤波直接输出（body→world, w,x,y,z）
     snprintf(buf, sizeof(buf),
       "{\"jx\":%.3f,\"jy\":%.3f,\"trig\":%d,\"b1\":%d,\"b2\":%d,\"cal\":%d,\"ax\":%.3f,\"ay\":%.3f,\"az\":%.3f,\"qw\":%.4f,\"qx\":%.4f,\"qy\":%.4f,\"qz\":%.4f}",
       joyAxis(PIN_JOY_X, joyCx), joyAxis(PIN_JOY_Y, joyCy),
@@ -164,18 +176,21 @@ void loop() {
       digitalRead(PIN_B2) ? 0 : 1,
       (calibrated && bmiOk) ? 1 : 0,
       ax, ay, az,
-      qw, qx, qy, qz);
+      q0, q1, q2, q3);
     Serial.println(buf);
   }
 
   // —— 串口状态（2 秒一条，不刷屏） ——
   if (now - lastStatus >= 2000) {
     lastStatus = now;
+    float eRoll  = atan2f(2 * (q0 * q1 + q2 * q3), 1 - 2 * (q1 * q1 + q2 * q2));
+    float ePitch = asinf(constrain(2 * (q0 * q2 - q3 * q1), -1.0f, 1.0f));
+    float eYaw   = atan2f(2 * (q0 * q3 + q1 * q2), 1 - 2 * (q2 * q2 + q3 * q3));
     Serial.printf("[输入] X=%.2f Y=%.2f 扳机=%d 侧键1=%d 侧键2=%d | 姿态:%s roll=%.0f pitch=%.0f yaw=%.0f\n",
       joyAxis(PIN_JOY_X, joyCx), joyAxis(PIN_JOY_Y, joyCy),
       !digitalRead(PIN_TRIGGER), !digitalRead(PIN_B1), !digitalRead(PIN_B2),
       calibrated ? "OK" : (bmiOk ? "标定中" : "无IMU"),
-      roll * 57.2958f, pitch * 57.2958f, yaw * 57.2958f);
+      eRoll * 57.2958f, ePitch * 57.2958f, eYaw * 57.2958f);
   }
 
   // ≈100Hz 姿态环
