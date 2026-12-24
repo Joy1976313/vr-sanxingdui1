@@ -34,51 +34,51 @@ public sealed class CampaignReturn : MonoBehaviour
         relic.transform.localScale=Vector3.one*(.28f/Mathf.Max(.001f,mesh.bounds.size.magnitude));
         relic.SetActive(false);
     }
-    // Local animation clock keeps tracking and input at normal speed.
+    // Launch once in world space. Only the relic and its wake enter slow motion.
     static IEnumerator ShowcaseMask(Transform mask, Mesh mesh, Vector3 start, Vector3 heart,
         Light key, ParticleSystem dust, ParticleSystem.Particle[] sparks)
     {
         var eye = Camera.main.transform;
         var initial = mask.rotation;
         var size = mask.localScale;
-        var facing = eye.rotation;
-        var showcase = eye.position + facing * Vector3.forward * 1.12f;
-        var impact = heart + Vector3.ProjectOnPlane(eye.position-heart, Vector3.up).normalized * .57f;
-        for(float s=0;s<3.55f;s+=Time.deltaTime){
-            if(!mask || !eye) yield break;
-            float cast = Mathf.SmoothStep(0,1,s/.55f);
-            float recoil = 1-Mathf.Pow(1-Mathf.Clamp01((s-.55f)/.61f),3);
-            float settle = Mathf.SmoothStep(0,1,(s-1.05f)/.38f);
-            float pose = Mathf.SmoothStep(0,1,(s-1.12f)/2.43f);
-            float halo = recoil*(1-Mathf.SmoothStep(0,1,(s-3.15f)/.4f));
-            float pulse = Mathf.Exp(-100*(s-.56f)*(s-.56f));
-            facing = Quaternion.Slerp(facing,eye.rotation,1-Mathf.Exp(-9*Time.deltaTime));
-            var forward = facing*Vector3.forward;
-            var up = facing*Vector3.up;
-            var right = facing*Vector3.right;
-            showcase = Vector3.Lerp(showcase,eye.position+forward*1.12f,1-Mathf.Exp(-12*Time.deltaTime));
-            var center = Vector3.Lerp(start,impact,cast)+Vector3.up*(.26f*Mathf.Sin(Mathf.PI*cast));
-            center = Vector3.Lerp(center,showcase-forward*.105f*(1-settle)+up*.018f*Mathf.Sin(pose*Mathf.PI),recoil);
-            var yaw = Mathf.Lerp(-32,32,pose) - 32*Mathf.SmoothStep(0,1,(pose-.72f)/.28f);
-            mask.rotation=Quaternion.Slerp(Quaternion.AngleAxis(50*cast,Vector3.up)*initial,
-                facing*Quaternion.Euler(0,180+yaw,0),recoil);
-            mask.localScale=size*(1+.45f*cast+recoil*(2.45f-.36f*settle));
+        var forward = eye.forward;
+        var right = eye.right;
+        var up = eye.up;
+        var origin = eye.position;
+        float depth = Mathf.Clamp(Vector3.Dot(heart-origin,forward)*.65f,1.22f,1.65f);
+        Vector3 Path(float t)
+        {
+            float lift = 1-Mathf.Pow(1-Mathf.Clamp01(t/.44f),3);
+            float glide = Mathf.SmoothStep(0,1,t);
+            var end = origin+forward*(depth-.19f+.19f*glide)
+                + right*(.105f-.23f*glide)+up*(.075f*Mathf.Sin(t*Mathf.PI)-.02f);
+            return Vector3.Lerp(start,end,lift);
+        }
+        for(float s=0;s<3.8f;s+=Time.deltaTime){
+            if(!mask) yield break;
+            float t=s/3.8f;
+            float lift=1-Mathf.Pow(1-Mathf.Clamp01(t/.44f),3);
+            float glide=Mathf.SmoothStep(0,1,t);
+            float beat=Mathf.Sin(Mathf.PI*glide);
+            float veil=lift*(1-Mathf.SmoothStep(0,1,(t-.78f)/.22f));
+            var center=Path(t);
+            var tilt=Quaternion.Euler(13*lift-29*beat, -34*lift+63*glide, -19*lift+36*beat+10*glide);
+            mask.rotation=initial*tilt;
+            mask.localScale=size*(1+1.48f*lift+.36f*beat);
             mask.position=center-mask.TransformVector(mesh.bounds.center);
-            key.transform.position=center-forward*.53f+up*.29f+right*Mathf.Lerp(-.46f,.46f,pose);
+            key.transform.position=center-forward*.48f+up*.22f+right*Mathf.Lerp(-.42f,.42f,glide);
             key.color=new Color(1,.81f,.5f);
-            key.intensity=.16f*cast+.55f*pulse+.34f*halo;
+            key.intensity=lift*(.22f+.18f*beat);
             for(int j=0;j<sparks.Length;j++){
-                float phase=j%48*(Mathf.PI/24);
-                float angle=phase+(j<48?1:-1)*s*.32f;
-                float radius=j<48?.445f:.493f+.021f*Mathf.Cos(6*phase);
-                var radial=right*Mathf.Cos(angle)+up*Mathf.Sin(angle);
-                sparks[j].position=center+forward*.18f+radial*radius;
-                sparks[j].startSize=j%6==0?.105f:.035f;
-                sparks[j].startColor=new Color(1,.71f,.28f,halo*(.55f+.35f*Mathf.Cos(3*angle+s)));
+                float f=j/97f;
+                float a=j*2.4f+.48f*glide;
+                float radius=.27f+.24f*Mathf.Repeat(j*.618f,1);
+                var radial=right*Mathf.Cos(a)+up*Mathf.Sin(a);
+                var past=Path(Mathf.Max(0,t-.16f*f));
+                sparks[j].position=past+forward*(.18f+.2f*f)+radial*radius*lift+up*(.15f*glide);
+                sparks[j].startSize=.028f+.048f*Mathf.Repeat(j*.37f,1);
+                sparks[j].startColor=new Color(1,.74f,.35f,veil*(.48f+.31f*Mathf.Cos(5*a+s)));
             }
-            sparks[96].position=impact;
-            sparks[96].startSize=1.45f;
-            sparks[96].startColor=new Color(1,.62f,.13f,pulse*.65f);
             dust.SetParticles(sparks,sparks.Length);
             yield return null;
         }
@@ -124,7 +124,7 @@ public sealed class CampaignReturn : MonoBehaviour
                 start=tr.TransformPoint(mesh.bounds.center);
                 rotation=tr.rotation;
             }
-            float duration=showcased ? 1.85f : 2.6f;
+            float duration=showcased ? 3.35f : 2.6f;
             for(float time=0;time<duration;time+=Time.deltaTime){
                 float t=time/duration;
                 float rise=showcased ? 1f : Mathf.SmoothStep(0,1,t/.29f);
@@ -135,15 +135,17 @@ public sealed class CampaignReturn : MonoBehaviour
                 var center=Vector3.Lerp(start+Vector3.up*(showcased ? 0f : .34f*rise),heart,fly)
                     +arc*(Vector3.up*.24f+side*.22f);
                 if(tr){
-                    tr.rotation=Quaternion.AngleAxis(65*fly-(showcased ? 0f : 12*rise),Vector3.up)*rotation;
-                    tr.localScale=scale*((showcased ? Mathf.Lerp(3.54f,1.55f,fly) : 1+rise*.55f)*(1-merge));
+                    tr.rotation=showcased
+                        ? rotation*Quaternion.Euler(-20*fly, -47*fly, 22*arc+10*fly)
+                        : Quaternion.AngleAxis(65*fly-12*rise,Vector3.up)*rotation;
+                    tr.localScale=scale*((showcased ? Mathf.Lerp(2.48f,1.55f,fly) : 1+rise*.55f)*(1-merge));
                     tr.position=center-tr.TransformVector(mesh.bounds.center);
                     if(t>=.76f && obj.activeSelf) obj.SetActive(false);
                 }
-                float fade=rise*(1-wave*wave);
+                float fade=(showcased ? Mathf.SmoothStep(0,1,t/.18f) : rise)*(1-wave*wave);
                 light.transform.position=center+outward*(.26f+.36f*fly)+Vector3.up*wave;
                 light.color=Color.Lerp(gold,jade,wave);
-                light.intensity=fade*(.35f+1.8f*merge);
+                light.intensity=(showcased ? .22f*(1-Mathf.SmoothStep(0,1,t/.18f)) : 0f)+fade*(.35f+1.8f*merge);
                 for(int j=0;j<96;j++){
                     float f=j/96f;
                     float a=j*2.4f+time*(1.8f+f);
