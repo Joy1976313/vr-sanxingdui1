@@ -33417,7 +33417,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 217675099}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -57724,6 +57724,7 @@ GameObject:
   - component: {fileID: 399539125}
   - component: {fileID: 399539127}
   - component: {fileID: 399539126}
+  - component: {fileID: 88271340066}
   m_Layer: 0
   m_Name: "Sacred tree \u2022 cast copper and malachite patina"
   m_TagString: Untagged
@@ -57771,7 +57772,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 79c0bca9e9ef6b34d848b9be801923ef, type: 2}
+  - {fileID: 2100000, guid: 6da78f191b4645efbb97b0f01dd86eff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -57802,7 +57803,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 399539124}
-  m_Mesh: {fileID: 4300000, guid: c0e93b9a3361d5a44a46a8c3bb6cd456, type: 2}
+  m_Mesh: {fileID: 4300000, guid: bcbf0c2619f85fb4194f62984417493b, type: 2}
 --- !u!1 &399673601
 GameObject:
   m_ObjectHideFlags: 0
@@ -74020,6 +74021,7 @@ GameObject:
   - component: {fileID: 504366945}
   - component: {fileID: 504366947}
   - component: {fileID: 504366946}
+  - component: {fileID: 88271340064}
   m_Layer: 0
   m_Name: "Cast relief \u2022 worn high edges"
   m_TagString: Untagged
@@ -78453,7 +78455,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 533970339}
-  - component: {fileID: 533970338}
   - component: {fileID: 210000002001}
   - component: {fileID: 210000002002}
   m_Layer: 0
@@ -78463,27 +78464,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!65 &533970338
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 533970337}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 3.45, y: 0.66, z: 3.45}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &533970339
 Transform:
   m_ObjectHideFlags: 0
@@ -114943,6 +114923,7 @@ GameObject:
   - component: {fileID: 770398348}
   - component: {fileID: 770398350}
   - component: {fileID: 770398349}
+  - component: {fileID: 88271340063}
   m_Layer: 0
   m_Name: "Sacred tree \u2022 cast copper and malachite patina"
   m_TagString: Untagged
@@ -114990,7 +114971,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 79c0bca9e9ef6b34d848b9be801923ef, type: 2}
+  - {fileID: 2100000, guid: 6da78f191b4645efbb97b0f01dd86eff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -123856,7 +123837,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 827573870}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -123874,7 +123855,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 79c0bca9e9ef6b34d848b9be801923ef, type: 2}
+  - {fileID: 2100000, guid: 6da78f191b4645efbb97b0f01dd86eff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -137033,7 +137014,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 929799321}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -137051,7 +137032,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 79c0bca9e9ef6b34d848b9be801923ef, type: 2}
+  - {fileID: 2100000, guid: 6da78f191b4645efbb97b0f01dd86eff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -142161,6 +142142,7 @@ GameObject:
   - component: {fileID: 963808090}
   - component: {fileID: 963808092}
   - component: {fileID: 963808091}
+  - component: {fileID: 88271340062}
   m_Layer: 0
   m_Name: "Sacred tree \u2022 cast copper and malachite patina"
   m_TagString: Untagged
@@ -142208,7 +142190,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 79c0bca9e9ef6b34d848b9be801923ef, type: 2}
+  - {fileID: 2100000, guid: 6da78f191b4645efbb97b0f01dd86eff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -157356,7 +157338,6 @@ GameObject:
   - component: {fileID: 1055302209}
   - component: {fileID: 1055302211}
   - component: {fileID: 1055302210}
-  - component: {fileID: 2096418501}
   m_Layer: 0
   m_Name: BRONZE_SacredTreeTrunk
   m_TagString: Untagged
@@ -169117,7 +169098,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1138770338}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -169135,7 +169116,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 79c0bca9e9ef6b34d848b9be801923ef, type: 2}
+  - {fileID: 2100000, guid: 6da78f191b4645efbb97b0f01dd86eff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -213622,7 +213603,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1479376061}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -232420,6 +232401,7 @@ GameObject:
   - component: {fileID: 1619723855}
   - component: {fileID: 1619723857}
   - component: {fileID: 1619723856}
+  - component: {fileID: 88271340061}
   m_Layer: 0
   m_Name: "Cast relief \u2022 worn high edges"
   m_TagString: Untagged
@@ -255917,7 +255899,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1769285514}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -286617,7 +286599,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1992765106}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -288574,7 +288556,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2002953353}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -288592,7 +288574,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 79c0bca9e9ef6b34d848b9be801923ef, type: 2}
+  - {fileID: 2100000, guid: 6da78f191b4645efbb97b0f01dd86eff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -300221,6 +300203,7 @@ GameObject:
   - component: {fileID: 2083824260}
   - component: {fileID: 2083824262}
   - component: {fileID: 2083824261}
+  - component: {fileID: 88271340065}
   m_Layer: 0
   m_Name: "Cast recess \u2022 dark green oxide"
   m_TagString: Untagged
@@ -301876,28 +301859,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2095482367}
   m_Mesh: {fileID: 4300000, guid: 8362784d033973e41bcd499a14914768, type: 2}
---- !u!64 &2096418501
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1055302208}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -3553401115525931967, guid: a09e9f8fa47ba0d46a0516b435ab721b, type: 3}
 --- !u!1 &2096418510
 GameObject:
   m_ObjectHideFlags: 0
@@ -301907,7 +301868,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2096418511}
-  - component: {fileID: 2096418512}
   m_Layer: 0
   m_Name: Sacred tree collar collision - lower
   m_TagString: Untagged
@@ -301930,28 +301890,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 533970339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!64 &2096418512
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2096418510}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 1
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &2096418513
 GameObject:
   m_ObjectHideFlags: 0
@@ -301961,7 +301899,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2096418514}
-  - component: {fileID: 2096418515}
   m_Layer: 0
   m_Name: Sacred tree collar collision - upper
   m_TagString: Untagged
@@ -301984,28 +301921,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 533970339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!64 &2096418515
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2096418513}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 1
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &2096664621
 GameObject:
   m_ObjectHideFlags: 0
@@ -305224,6 +305139,7 @@ GameObject:
   - component: {fileID: 2118002233}
   - component: {fileID: 2118002235}
   - component: {fileID: 2118002234}
+  - component: {fileID: 88271340060}
   m_Layer: 0
   m_Name: "Sacred tree \u2022 cast copper and malachite patina"
   m_TagString: Untagged
@@ -305271,7 +305187,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 79c0bca9e9ef6b34d848b9be801923ef, type: 2}
+  - {fileID: 2100000, guid: 6da78f191b4645efbb97b0f01dd86eff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -472023,3 +471939,157 @@ SceneRoots:
   - {fileID: 2041985546}
   - {fileID: 2105260712}
   - {fileID: 605108741}
+--- !u!64 &88271340060
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2118002232}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 5809ccf361fb845469b48e6c65c13200, type: 2}
+--- !u!64 &88271340061
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619723854}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 33f18794463c3ba43a2912da8cef2b40, type: 2}
+--- !u!64 &88271340062
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963808089}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: f480a1a49d7f7d84e839b01ca38808d8, type: 2}
+--- !u!64 &88271340063
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 770398347}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 6500ff0b497bd5d4ebb7cc0219e71c82, type: 2}
+--- !u!64 &88271340064
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504366944}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: ef156621021440b4fa71de234c2a48b4, type: 2}
+--- !u!64 &88271340065
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083824259}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 6a56aa32d91a19548b43bd980e381343, type: 2}
+--- !u!64 &88271340066
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399539124}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: bcbf0c2619f85fb4194f62984417493b, type: 2}
