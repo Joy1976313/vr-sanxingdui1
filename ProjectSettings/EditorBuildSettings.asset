@@ -9,9 +9,6 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Prologue_Cave.unity
     guid: 101d33e76bd670944a236e1a9c8d5fe4
   - enabled: 1
-    path: Assets/_Project/Scenes/Hub.unity
-    guid: 63d46479ddb4d654ab0cd0fd0dd094bb
-  - enabled: 1
     path: Assets/RingCave/Proportion/RingCave_Art.unity
     guid: 90fb8e52785c0da49b9ffe5b4711cbd6
   - enabled: 1

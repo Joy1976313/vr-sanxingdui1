@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 public class SceneTransition : MonoBehaviour
 {
     [SerializeField, Tooltip("目标场景名（必须已加入 Build Settings）")]
-    private string targetScene = "Hub";
+    private string targetScene = "Temple_XR";
 
     [SerializeField, Tooltip("触发后的延迟（秒），给转场演出留时间")]
     private float delay = 0.3f;
