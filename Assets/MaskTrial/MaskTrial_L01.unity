@@ -166974,7 +166974,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: -7761533977695494123, guid: 83f91a08828fc6142bf3c8bbf21803fa, type: 3}
+  m_Mesh: {fileID: 4300000, guid: de19df8f6ae34c446a72b763b10616e1, type: 2}
 --- !u!23 &1360545311
 MeshRenderer:
   m_ObjectHideFlags: 0
