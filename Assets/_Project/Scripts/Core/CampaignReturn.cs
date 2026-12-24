@@ -34,6 +34,56 @@ public sealed class CampaignReturn : MonoBehaviour
         relic.transform.localScale=Vector3.one*(.28f/Mathf.Max(.001f,mesh.bounds.size.magnitude));
         relic.SetActive(false);
     }
+    // Local animation clock keeps tracking and input at normal speed.
+    static IEnumerator ShowcaseMask(Transform mask, Mesh mesh, Vector3 start, Vector3 heart,
+        Light key, ParticleSystem dust, ParticleSystem.Particle[] sparks)
+    {
+        var eye = Camera.main.transform;
+        var initial = mask.rotation;
+        var size = mask.localScale;
+        var facing = eye.rotation;
+        var showcase = eye.position + facing * Vector3.forward * 1.12f;
+        var impact = heart + Vector3.ProjectOnPlane(eye.position-heart, Vector3.up).normalized * .57f;
+        for(float s=0;s<3.55f;s+=Time.deltaTime){
+            if(!mask || !eye) yield break;
+            float cast = Mathf.SmoothStep(0,1,s/.55f);
+            float recoil = 1-Mathf.Pow(1-Mathf.Clamp01((s-.55f)/.61f),3);
+            float settle = Mathf.SmoothStep(0,1,(s-1.05f)/.38f);
+            float pose = Mathf.SmoothStep(0,1,(s-1.12f)/2.43f);
+            float halo = recoil*(1-Mathf.SmoothStep(0,1,(s-3.15f)/.4f));
+            float pulse = Mathf.Exp(-100*(s-.56f)*(s-.56f));
+            facing = Quaternion.Slerp(facing,eye.rotation,1-Mathf.Exp(-9*Time.deltaTime));
+            var forward = facing*Vector3.forward;
+            var up = facing*Vector3.up;
+            var right = facing*Vector3.right;
+            showcase = Vector3.Lerp(showcase,eye.position+forward*1.12f,1-Mathf.Exp(-12*Time.deltaTime));
+            var center = Vector3.Lerp(start,impact,cast)+Vector3.up*(.26f*Mathf.Sin(Mathf.PI*cast));
+            center = Vector3.Lerp(center,showcase-forward*.105f*(1-settle)+up*.018f*Mathf.Sin(pose*Mathf.PI),recoil);
+            var yaw = Mathf.Lerp(-32,32,pose) - 32*Mathf.SmoothStep(0,1,(pose-.72f)/.28f);
+            mask.rotation=Quaternion.Slerp(Quaternion.AngleAxis(50*cast,Vector3.up)*initial,
+                facing*Quaternion.Euler(0,180+yaw,0),recoil);
+            mask.localScale=size*(1+.45f*cast+recoil*(2.45f-.36f*settle));
+            mask.position=center-mask.TransformVector(mesh.bounds.center);
+            key.transform.position=center-forward*.53f+up*.29f+right*Mathf.Lerp(-.46f,.46f,pose);
+            key.color=new Color(1,.81f,.5f);
+            key.intensity=.16f*cast+.55f*pulse+.34f*halo;
+            for(int j=0;j<sparks.Length;j++){
+                float phase=j%48*(Mathf.PI/24);
+                float angle=phase+(j<48?1:-1)*s*.32f;
+                float radius=j<48?.445f:.493f+.021f*Mathf.Cos(6*phase);
+                var radial=right*Mathf.Cos(angle)+up*Mathf.Sin(angle);
+                sparks[j].position=center+forward*.18f+radial*radius;
+                sparks[j].startSize=j%6==0?.105f:.035f;
+                sparks[j].startColor=new Color(1,.71f,.28f,halo*(.55f+.35f*Mathf.Cos(3*angle+s)));
+            }
+            sparks[96].position=impact;
+            sparks[96].startSize=1.45f;
+            sparks[96].startColor=new Color(1,.62f,.13f,pulse*.65f);
+            dust.SetParticles(sparks,sparks.Length);
+            yield return null;
+        }
+    }
+
     // Keep the mesh pivot independent of the visible centre during rotation.
     IEnumerator Ascend(int index, Vector3 trunk)
     {
@@ -67,18 +117,26 @@ public sealed class CampaignReturn : MonoBehaviour
         for(int j=0;j<sparks.Length;j++) sparks[j].startLifetime = sparks[j].remainingLifetime = 5;
         dust.Play();
         try {
-            for(float time=0;time<2.6f;time+=Time.deltaTime){
-                float t=time/2.6f;
-                float rise=Mathf.SmoothStep(0,1,t/.29f);
-                float fly=Mathf.SmoothStep(0,1,(t-.2f)/.56f);
+            bool showcased = index == 0 && tr && mesh && Camera.main;
+            if(showcased){
+                yield return ShowcaseMask(tr,mesh,start,heart,light,dust,sparks);
+                if(!tr) yield break;
+                start=tr.TransformPoint(mesh.bounds.center);
+                rotation=tr.rotation;
+            }
+            float duration=showcased ? 1.85f : 2.6f;
+            for(float time=0;time<duration;time+=Time.deltaTime){
+                float t=time/duration;
+                float rise=showcased ? 1f : Mathf.SmoothStep(0,1,t/.29f);
+                float fly=showcased ? Mathf.SmoothStep(0,1,t/.76f) : Mathf.SmoothStep(0,1,(t-.2f)/.56f);
                 float merge=Mathf.SmoothStep(0,1,(t-.57f)/.19f);
                 float wave=Mathf.SmoothStep(0,1,(t-.62f)/.38f);
                 float arc=Mathf.Sin(fly*Mathf.PI);
-                var center=Vector3.Lerp(start+Vector3.up*(.34f*rise),heart,fly)
+                var center=Vector3.Lerp(start+Vector3.up*(showcased ? 0f : .34f*rise),heart,fly)
                     +arc*(Vector3.up*.24f+side*.22f);
                 if(tr){
-                    tr.rotation=Quaternion.AngleAxis(65*fly-12*rise,Vector3.up)*rotation;
-                    tr.localScale=scale*((1+rise*.55f)*(1-merge));
+                    tr.rotation=Quaternion.AngleAxis(65*fly-(showcased ? 0f : 12*rise),Vector3.up)*rotation;
+                    tr.localScale=scale*((showcased ? Mathf.Lerp(3.54f,1.55f,fly) : 1+rise*.55f)*(1-merge));
                     tr.position=center-tr.TransformVector(mesh.bounds.center);
                     if(t>=.76f && obj.activeSelf) obj.SetActive(false);
                 }
