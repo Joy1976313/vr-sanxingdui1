@@ -34,6 +34,84 @@ public sealed class CampaignReturn : MonoBehaviour
         relic.transform.localScale=Vector3.one*(.28f/Mathf.Max(.001f,mesh.bounds.size.magnitude));
         relic.SetActive(false);
     }
+    // Keep the mesh pivot independent of the visible centre during rotation.
+    IEnumerator Ascend(int index, Vector3 trunk)
+    {
+        var obj = relic;
+        var tr = obj ? obj.transform : null;
+        var mesh = obj ? obj.GetComponent<MeshFilter>().sharedMesh : null;
+        var start = obj ? obj.GetComponent<Renderer>().bounds.center : Camera.main.transform.position + Camera.main.transform.forward;
+        var scale = tr ? tr.localScale : Vector3.one;
+        var rotation = tr ? tr.rotation : Quaternion.identity;
+        var outward = Vector3.ProjectOnPlane(start - trunk, Vector3.up).normalized;
+        var side = Vector3.Cross(Vector3.up, outward);
+        var heart = trunk + Vector3.up * .87f;
+        var fx = new GameObject("Offering | bronze fireflies");
+        var light = fx.AddComponent<Light>();
+        light.range = 2.3f;
+        light.shadows = LightShadows.None;
+        var gold = new Color(1f,.68f,.23f);
+        var jade = new Color(.32f,1f,.78f);
+        var shader = Resources.Load<Shader>("OfferingDust");
+        var skin = shader ? new Material(shader) : null;
+        var dust = fx.AddComponent<ParticleSystem>();
+        dust.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = dust.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        var emission = dust.emission;
+        emission.enabled = false;
+        var view = dust.GetComponent<ParticleSystemRenderer>();
+        view.enabled = skin != null;
+        if(skin) view.sharedMaterial = skin;
+        var sparks = new ParticleSystem.Particle[97];
+        for(int j=0;j<sparks.Length;j++) sparks[j].startLifetime = sparks[j].remainingLifetime = 5;
+        dust.Play();
+        try {
+            for(float time=0;time<2.6f;time+=Time.deltaTime){
+                float t=time/2.6f;
+                float rise=Mathf.SmoothStep(0,1,t/.29f);
+                float fly=Mathf.SmoothStep(0,1,(t-.2f)/.56f);
+                float merge=Mathf.SmoothStep(0,1,(t-.57f)/.19f);
+                float wave=Mathf.SmoothStep(0,1,(t-.62f)/.38f);
+                float arc=Mathf.Sin(fly*Mathf.PI);
+                var center=Vector3.Lerp(start+Vector3.up*(.34f*rise),heart,fly)
+                    +arc*(Vector3.up*.24f+side*.22f);
+                if(tr){
+                    tr.rotation=Quaternion.AngleAxis(65*fly-12*rise,Vector3.up)*rotation;
+                    tr.localScale=scale*((1+rise*.55f)*(1-merge));
+                    tr.position=center-tr.TransformVector(mesh.bounds.center);
+                    if(t>=.76f && obj.activeSelf) obj.SetActive(false);
+                }
+                float fade=rise*(1-wave*wave);
+                light.transform.position=center+outward*(.26f+.36f*fly)+Vector3.up*wave;
+                light.color=Color.Lerp(gold,jade,wave);
+                light.intensity=fade*(.35f+1.8f*merge);
+                for(int j=0;j<96;j++){
+                    float f=j/96f;
+                    float a=j*2.4f+time*(1.8f+f);
+                    float phase=Mathf.Repeat(f*7+time*.55f,1);
+                    var radial=side*Mathf.Cos(a)+outward*Mathf.Sin(a);
+                    var mote=center+radial*(.08f+.22f*phase)+Vector3.up*(phase-.5f)*.61f;
+                    var spiral=heart+radial*(.48f+.13f*Mathf.Sin(a*3))+Vector3.up*(wave*(.6f+f*1.75f));
+                    sparks[j].position=Vector3.Lerp(mote,spiral,merge);
+                    var tint=Color.Lerp(gold,jade,Mathf.Clamp01(.23f*Mathf.Sin(j)+wave+index*.06f));
+                    tint.a=fade*Mathf.Sin(phase*Mathf.PI);
+                    sparks[j].startColor=tint;
+                    sparks[j].startSize=.034f+.062f*f;
+                }
+                sparks[96].position=center+outward*(.1f+.35f*merge);
+                sparks[96].startSize=.52f+merge*.95f;
+                sparks[96].startColor=new Color(1,.66f,.2f,fade*(.19f+.25f*merge));
+                dust.SetParticles(sparks,sparks.Length);
+                yield return null;
+            }
+        } finally {
+            if(obj) Destroy(obj);
+            if(skin) Destroy(skin);
+            Destroy(fx);
+        }
+    }
+
     IEnumerator Offer(){
         int i=pending-1;
         yield return null;
@@ -52,19 +130,14 @@ public sealed class CampaignReturn : MonoBehaviour
             }
             var delta=target-eye.position;
             if(Time.time>=reminder){
-                StartCoroutine(Show($"已收集{names[i]} · {GameProgress.ArtifactsReturned+1}/3\n靠近神树，凝视树干两秒，将文物归位。",3));
+                StartCoroutine(Show($"已收集{names[i]} · {GameProgress.ArtifactsReturned+1}/3\n靠近神树，凝视树干两秒，将文物归位。",3,()=>held>=2));
                 reminder=Time.time+6;
             }
             held=delta.magnitude<=4.8f&&Vector3.Angle(eye.forward,delta)<35?held+Time.deltaTime:0;
             if(held>=2)break;
             yield return null;
         }
-        if(relic){
-            var start=relic.transform.position;
-            var end=target+relic.transform.position-relic.GetComponent<Renderer>().bounds.center;
-            for(float t=0;t<1;t+=Time.deltaTime/.85f){relic.transform.position=Vector3.Lerp(start,end,t)+Vector3.up*Mathf.Sin(t*Mathf.PI)*.35f;yield return null;}
-            Destroy(relic);
-        }
+        yield return Ascend(i,target);
         if(i==0)GameProgress.MaskReturned=true;
         if(i==1)GameProgress.RodReturned=true;
         if(i==2)GameProgress.BirdReturned=true;
