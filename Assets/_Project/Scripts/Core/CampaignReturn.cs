@@ -24,28 +24,64 @@ public sealed class CampaignReturn : MonoBehaviour
     static void CopyRelic(int i){
         Component src=i==0?(Component)FindFirstObjectByType<GoldenMaskWearable>():System.Array.Find(FindObjectsByType<CampaignTool>(FindObjectsSortMode.None),t=>t.IsStaff==(i==1));
         if(!src)return;
-        var filter=System.Array.Find(src.GetComponentsInChildren<MeshFilter>(true),f=>f.sharedMesh&&f.GetComponent<MeshRenderer>());
-        if(!filter)return;
-        relic=new GameObject(names[i]+" · 归还");
+        // Recreate only visual nodes. No gameplay, rigid bodies or grab scripts follow the offering.
+        var display = new GameObject(names[i]+" · 归还");
+        display.SetActive(false);
+        var pivot = new GameObject("Visual centre").transform;
+        pivot.SetParent(display.transform,false);
+        if(i==1) pivot.localScale=src.transform.lossyScale;
+        void CopyPart(Transform original, Transform parent){
+            if(original.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh &&
+               original.TryGetComponent<MeshRenderer>(out var renderer)){
+                parent.gameObject.AddComponent<MeshFilter>().sharedMesh=filter.sharedMesh;
+                parent.gameObject.AddComponent<MeshRenderer>().sharedMaterials=renderer.sharedMaterials;
+            }
+            if(i!=1)return;
+            foreach(Transform child in original){
+                // The engraved motifs are local-space lines. Never copy the world-space aiming beam.
+                if(child.TryGetComponent<LineRenderer>(out var motif) && !motif.useWorldSpace &&
+                   child.childCount==0 && child.GetComponents<Component>().Length==2){
+                    Instantiate(motif.gameObject,parent,false);
+                    continue;
+                }
+                if(!child.GetComponentInChildren<MeshFilter>(true)) continue;
+                var node=new GameObject(child.name).transform;
+                node.SetParent(parent,false);
+                node.localPosition=child.localPosition;
+                node.localRotation=child.localRotation;
+                node.localScale=child.localScale;
+                CopyPart(child,node);
+            }
+        }
+        var first=System.Array.Find(src.GetComponentsInChildren<MeshFilter>(true),f=>f.sharedMesh&&f.GetComponent<MeshRenderer>());
+        if(!first){Destroy(display);return;}
+        CopyPart(i==1?src.transform:first.transform,pivot);
+        var parts=display.GetComponentsInChildren<MeshRenderer>(true);
+        var bounds=new Bounds(parts[0].transform.TransformPoint(parts[0].localBounds.center),Vector3.zero);
+        foreach(var part in parts){
+            var b=part.localBounds;
+            for(int k=0;k<8;k++){
+                var corner=new Vector3((k&1)==0?b.min.x:b.max.x,(k&2)==0?b.min.y:b.max.y,(k&4)==0?b.min.z:b.max.z);
+                bounds.Encapsulate(part.transform.TransformPoint(corner));
+            }
+        }
+        pivot.localPosition=-bounds.center;
+        display.transform.localScale=Vector3.one*(.28f/Mathf.Max(.001f,bounds.size.magnitude));
+        relic=display;
         DontDestroyOnLoad(relic);
-        var mesh=filter.sharedMesh;
-        relic.AddComponent<MeshFilter>().sharedMesh=mesh;
-        relic.AddComponent<MeshRenderer>().sharedMaterials=filter.GetComponent<MeshRenderer>().sharedMaterials;
-        relic.transform.localScale=Vector3.one*(.28f/Mathf.Max(.001f,mesh.bounds.size.magnitude));
-        relic.SetActive(false);
     }
     // Launch once in world space. Only the relic and its wake enter slow motion.
-    static IEnumerator ShowcaseMask(Transform mask, Mesh mesh, Vector3 start, Vector3 heart,
+    static IEnumerator ShowcaseRelic(Transform item, Vector3 start, Vector3 heart,
         Light key, ParticleSystem dust, ParticleSystem.Particle[] sparks)
     {
         var eye = Camera.main.transform;
-        var initial = mask.rotation;
-        var size = mask.localScale;
+        var initial = item.rotation;
+        var size = item.localScale;
         var forward = eye.forward;
         var right = eye.right;
         var up = eye.up;
         var origin = eye.position;
-        float depth = Mathf.Clamp(Vector3.Dot(heart-origin,forward)*.65f,1.22f,1.65f);
+        float depth = Mathf.Clamp(Vector3.Dot(heart-origin,forward)*.65f,1.14f,1.30f);
         Vector3 Path(float t)
         {
             float lift = 1-Mathf.Pow(1-Mathf.Clamp01(t/.44f),3);
@@ -55,7 +91,7 @@ public sealed class CampaignReturn : MonoBehaviour
             return Vector3.Lerp(start,end,lift);
         }
         for(float s=0;s<3.8f;s+=Time.deltaTime){
-            if(!mask) yield break;
+            if(!item) yield break;
             float t=s/3.8f;
             float lift=1-Mathf.Pow(1-Mathf.Clamp01(t/.44f),3);
             float glide=Mathf.SmoothStep(0,1,t);
@@ -63,9 +99,9 @@ public sealed class CampaignReturn : MonoBehaviour
             float veil=lift*(1-Mathf.SmoothStep(0,1,(t-.78f)/.22f));
             var center=Path(t);
             var tilt=Quaternion.Euler(13*lift-29*beat, -34*lift+63*glide, -19*lift+36*beat+10*glide);
-            mask.rotation=initial*tilt;
-            mask.localScale=size*(1+1.48f*lift+.36f*beat);
-            mask.position=center-mask.TransformVector(mesh.bounds.center);
+            item.rotation=initial*tilt;
+            item.localScale=size*(1+1.48f*lift+.36f*beat);
+            item.position=center;
             key.transform.position=center-forward*.48f+up*.22f+right*Mathf.Lerp(-.42f,.42f,glide);
             key.color=new Color(1,.81f,.5f);
             key.intensity=lift*(.22f+.18f*beat);
@@ -89,8 +125,7 @@ public sealed class CampaignReturn : MonoBehaviour
     {
         var obj = relic;
         var tr = obj ? obj.transform : null;
-        var mesh = obj ? obj.GetComponent<MeshFilter>().sharedMesh : null;
-        var start = obj ? obj.GetComponent<Renderer>().bounds.center : Camera.main.transform.position + Camera.main.transform.forward;
+        var start = obj ? tr.position : Camera.main.transform.position + Camera.main.transform.forward;
         var scale = tr ? tr.localScale : Vector3.one;
         var rotation = tr ? tr.rotation : Quaternion.identity;
         var outward = Vector3.ProjectOnPlane(start - trunk, Vector3.up).normalized;
@@ -117,11 +152,11 @@ public sealed class CampaignReturn : MonoBehaviour
         for(int j=0;j<sparks.Length;j++) sparks[j].startLifetime = sparks[j].remainingLifetime = 5;
         dust.Play();
         try {
-            bool showcased = index == 0 && tr && mesh && Camera.main;
+            bool showcased = tr && Camera.main;
             if(showcased){
-                yield return ShowcaseMask(tr,mesh,start,heart,light,dust,sparks);
+                yield return ShowcaseRelic(tr,start,heart,light,dust,sparks);
                 if(!tr) yield break;
-                start=tr.TransformPoint(mesh.bounds.center);
+                start=tr.position;
                 rotation=tr.rotation;
             }
             float duration=showcased ? 3.35f : 2.6f;
@@ -139,7 +174,7 @@ public sealed class CampaignReturn : MonoBehaviour
                         ? rotation*Quaternion.Euler(-20*fly, -47*fly, 22*arc+10*fly)
                         : Quaternion.AngleAxis(65*fly-12*rise,Vector3.up)*rotation;
                     tr.localScale=scale*((showcased ? Mathf.Lerp(2.48f,1.55f,fly) : 1+rise*.55f)*(1-merge));
-                    tr.position=center-tr.TransformVector(mesh.bounds.center);
+                    tr.position=center;
                     if(t>=.76f && obj.activeSelf) obj.SetActive(false);
                 }
                 float fade=(showcased ? Mathf.SmoothStep(0,1,t/.18f) : rise)*(1-wave*wave);
@@ -185,8 +220,8 @@ public sealed class CampaignReturn : MonoBehaviour
             var eye=cam.transform;
             if(relic){
                 relic.SetActive(true);
-                relic.transform.rotation=eye.rotation*Quaternion.Euler(0,180,0);
-                relic.transform.position=eye.TransformPoint(new Vector3(.27f,-.19f,.86f))-relic.GetComponent<Renderer>().bounds.center+relic.transform.position;
+                relic.transform.rotation=eye.rotation*(i==1 ? Quaternion.Euler(0,0,-38) : i==2 ? Quaternion.Euler(0,-23,0) : Quaternion.Euler(0,180,0));
+                relic.transform.position=eye.TransformPoint(new Vector3(.27f,-.19f,.86f));
             }
             var delta=target-eye.position;
             if(Time.time>=reminder){
