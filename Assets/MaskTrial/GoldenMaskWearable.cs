@@ -46,6 +46,18 @@ public sealed class GoldenMaskWearable : MonoBehaviour
             desktopState == DesktopWearState.Idle && Vector3.Distance(eye.transform.position, restPosition) < 4f);
     }
 
+    private System.Collections.IEnumerator Start()
+    {
+        if (gameObject.scene.name != "MaskTrial_L01") yield break;
+        yield return null;
+        var eye = Camera.main;
+        if (!eye || equipped || eye.gameObject.scene != gameObject.scene) yield break;
+        var origin = eye.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>();
+        var heading = Vector3.ProjectOnPlane(restPosition - eye.transform.position, Vector3.up);
+        if (origin && heading.sqrMagnitude > .01f && heading.sqrMagnitude < 64f)
+            origin.MatchOriginUpCameraForward(Vector3.up, heading.normalized);
+    }
+
     private void Awake()
     {
         if (instruction) maskHint = CampaignReturn.SetupHint(instruction.GetComponentInChildren<UnityEngine.UI.Text>(true));

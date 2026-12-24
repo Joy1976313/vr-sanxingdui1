@@ -24,7 +24,7 @@ public sealed class ValleyGate : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (CampaignReturn.Offering) return;
+        if (gate.Locked || CampaignReturn.Offering) return;
         if (committed || !Camera.main) return;
         Vector3 eye = transform.InverseTransformPoint(Camera.main.transform.position);
         // Start preloading along this passage, beyond the main hall's entry bridge.

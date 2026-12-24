@@ -38,7 +38,7 @@ public sealed class MaskGateEntrance : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (CampaignReturn.Offering) { plaque.alpha = 0f; return; }
+        if (gate.Locked || CampaignReturn.Offering) { plaque.alpha = 0f; return; }
         var eye = Camera.main;
         if (eye == null) return;
         Vector3 localEye = transform.InverseTransformPoint(eye.transform.position);

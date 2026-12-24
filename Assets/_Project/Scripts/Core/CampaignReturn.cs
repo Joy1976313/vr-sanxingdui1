@@ -19,6 +19,7 @@ public sealed class CampaignReturn : MonoBehaviour
     public static bool Offering => pending!=0;
     static readonly string[] names={"纵目面具","黄金权杖","金色神鸟"};
     static GameObject relic;
+    public static bool Cleared(Artifact artifact) => pending == (int)artifact + 1 || Deposited((int)artifact);
     static bool Deposited(int i)=>i==0?GameProgress.MaskReturned:i==1?GameProgress.RodReturned:GameProgress.BirdReturned;
     static void CopyRelic(int i){
         Component src=i==0?(Component)FindFirstObjectByType<GoldenMaskWearable>():System.Array.Find(FindObjectsByType<CampaignTool>(FindObjectsSortMode.None),t=>t.IsStaff==(i==1));

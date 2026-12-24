@@ -23,6 +23,7 @@ using Unity.VRTemplate;
 [DefaultExecutionOrder(400)]
 public sealed class DesktopControls : MonoBehaviour
 {
+    public const float StickSpeedScale = .75f;
     public const float WalkSpeed = 3.2f;
     public const float SprintMultiplier = 1.8f;
     public const float JumpSpeed = 4.6f;
@@ -438,6 +439,7 @@ public sealed class DesktopControls : MonoBehaviour
         if (kb.aKey.isPressed) wasd.x -= 1f;
         if (kb.dKey.isPressed) wasd.x += 1f;
         bool adjustingMirror = WellSlideInteraction.SuppressWandMovement;
+        bool stickOnly = wasd == Vector2.zero && !adjustingMirror;
         if (!adjustingMirror) wasd += WandLink.MoveInput;
         if (wasd != Vector2.zero) lastPlayerMove = Time.unscaledTime;   // 玩家在主动走动
 
@@ -450,7 +452,7 @@ public sealed class DesktopControls : MonoBehaviour
         Vector3 move = (fwd * wasd.y + right * wasd.x);
         float mag = move.magnitude;
         if (mag > 1f) { move.Normalize(); mag = 1f; }
-        move *= speed * Mathf.Clamp01(mag) * Time.deltaTime;   // 摇杆轻推=慢走，推满=全速
+        move *= speed * (stickOnly ? StickSpeedScale : 1f) * Mathf.Clamp01(mag) * Time.deltaTime;   // 摇杆轻推=慢走，推满=全速
 
         var cc = rootT.GetComponent<CharacterController>();
         if (cc != null && cc.enabled)
