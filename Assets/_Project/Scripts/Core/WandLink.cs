@@ -17,7 +17,7 @@ using UnityEngine.InputSystem;
 /// 映射（移动/跳跃在桌面键鼠模式 F4 内生效；E/F 等效对 CampaignTool 在任何模式都生效）：
 ///   摇杆     = 移动（模拟量，轻推慢走、推满=冲刺）  ※摇杆按压开关因硬件故障故意不使用
 ///   微动扳机 = E 等效（抓取/佩戴面具/推门/确认）
-///   侧键1    = F 等效（金杖光束/使用）
+///   侧键1    = 道具交互、推门、金杖使用（同扳机）
 ///   侧键2    = 跳跃；长按 0.8 秒 = 指向归中（对准当前视线方向）
 ///   BMI270   = 手柄指向——桌面模式 E 的射线、普通模式金杖光束都跟随这个方向（"枝头指向"）
 /// </summary>
@@ -121,7 +121,7 @@ public sealed class WandLink : MonoBehaviour
     Packet prev;                          // 上一帧按键状态（算按下沿）
     float b2HeldTime;
     bool recenteredThisHold;
-    Quaternion recenterOffset = Quaternion.identity;
+
 
     // —— 指向标定（Ctrl+Shift+F7 两步：杖尖朝上/朝下的加速度差分）——
     // 只标定"杖长轴在传感器系的单位向量 v_S"：静止读数 = ±g·v_S + 零偏，上下翻转差分同时消掉零偏；
@@ -168,13 +168,23 @@ public sealed class WandLink : MonoBehaviour
         lastGoodPort=PlayerPrefs.GetString("WandLink.lastPort","");
         loggedConnect=false;
         prev=null;
-        aimHas=false;
+        centered=aimHas=false;
         b2HeldTime=0;
         recenteredThisHold=false;
 #if UNITY_EDITOR
         UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += StopReader;
         UnityEditor.EditorApplication.playModeStateChanged += OnPlayState;
 #endif
+        rightMap=ReadMap("Wand.right");upMap=ReadMap("Wand.up");
+        wristMapped=PlayerPrefs.GetInt("Wand.wrist",0)==1;
+        invertWristPitch=PlayerPrefs.GetInt("Wand.manualPitchFlipV2",0)==1;
+        if(wristMapped)Debug.Log($"[手柄] 四向校准已加载，上下反转={invertWristPitch}");
+        stepIndex=-1;
+        horizontal=PlayerPrefs.GetFloat("Wand.trimX",0);
+        vertical=PlayerPrefs.GetFloat("Wand.trimY",0);
+        gain=PlayerPrefs.GetFloat("Wand.gain",1);
+        smoothing=PlayerPrefs.GetFloat("Wand.smooth",.022f);
+        wandCalibStage=0;
 #if UNITY_EDITOR
         orientationEnabled = UnityEditor.EditorPrefs.GetBool(OrientationPreference, true);
 #endif
@@ -390,7 +400,7 @@ public sealed class WandLink : MonoBehaviour
         if (p == null) return;
         lock (gate)
         {
-            if (p.trig != 0 && (!hasLatest || latest.trig == 0))
+            if ((p.trig != 0 || p.b1 != 0) && (!hasLatest || (latest.trig == 0 && latest.b1 == 0)))
                 pendingTriggerPress = true;
             latest = p;
             hasLatest = true;
@@ -418,7 +428,13 @@ public sealed class WandLink : MonoBehaviour
             pendingSavePort = null;
         }
 
-        if (orientationEnabled) WandAimUpdate();
+        var keys=Keyboard.current;
+        if(keys!=null){
+            Tune(keys);
+            if(keys.kKey.wasPressedThisFrame ||
+               (keys.ctrlKey.isPressed && keys.shiftKey.isPressed && keys.f6Key.wasPressedThisFrame))
+                ToggleWrist();
+        }
 
         Packet p;
         bool has;
@@ -446,6 +462,7 @@ public sealed class WandLink : MonoBehaviour
                 loggedConnect = false;
                 Debug.Log("[手柄] 数据断流，退回键鼠控制");
             }
+            stepIndex=-1; centered=aimHas=false; wandCalibStage=0;
             ClearStatics();
             return;
         }
@@ -457,7 +474,7 @@ public sealed class WandLink : MonoBehaviour
         MoveInput = mv.magnitude < 0.08f ? Vector2.zero : mv;
         Sprint = mv.magnitude > 0.95f;
 
-        bool trig = p.trig != 0;
+        bool trig = p.trig != 0 || p.b1 != 0;
         EHeld = trig;
         EPressed = triggerPressed;
         FHeld = p.b1 != 0;
@@ -486,9 +503,11 @@ public sealed class WandLink : MonoBehaviour
             aimQuat = new Quaternion(p.qx, p.qy, p.qz, p.qw);
             LastAccelG = new Vector3(p.ax, p.ay, p.az);
             aimHas = true;
-            var axis = WandShaftValid ? WandShaftAxis : AimAxis.normalized;
-            AimDirection = (recenterOffset * aimQuat * axis).normalized;
+            UpdatePointer();
         }
+        if (orientationEnabled) WandAimUpdate();
+        if(prev==null || prev.cal!=p.cal)
+            Debug.Log($"[手柄] 姿态开关={orientationEnabled} cal={p.cal} 可校准={AimValid}");
 
         prev = p;
     }
@@ -514,14 +533,39 @@ public sealed class WandLink : MonoBehaviour
     const bool orientationEnabled = true;
 #endif
 
-    void WandAimUpdate()
-    {
-        // —— 手柄指向快捷键（与头显 IMU 的 F6/F7 区分：Ctrl 组合）——
-        var kb = Keyboard.current;
-        if (kb == null || !Connected) return;
-        bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
-        if (ctrl && kb.f6Key.wasPressedThisFrame && AimValid)
-            RecenterAim();                                  // Ctrl+F6 指向归中（键盘版侧键2长按）
+    string wristStatus;
+    float statusUntil;
+    void WristMessage(string msg){
+        wristStatus=msg;
+        statusUntil=Time.unscaledTime+4;
+        Debug.Log("[手柄] "+msg);
+    }
+#if UNITY_EDITOR
+    [UnityEditor.MenuItem("三星堆/金杖四向校准（开始或取消）")]
+    static void StartFromMenu(){
+        if(!Application.isPlaying || !instance || UnityEditor.EditorApplication.isPaused){
+            UnityEditor.EditorUtility.DisplayDialog("金杖校准","请先进入 Play 并取消暂停。","知道了");
+            return;
+        }
+        instance.ToggleWrist();
+    }
+#endif
+    void ToggleWrist(){
+        if(stepIndex>=0){stepIndex=-1;WristMessage("已取消四向校准");return;}
+        if(!orientationEnabled){WristMessage("请勾选 三星堆 / 手柄朝向传感器");return;}
+        if(!Connected){WristMessage("未连接手柄，请检查 USB");return;}
+        if(!AimValid){WristMessage("姿态未就绪，请握稳 3 秒后再按 K");return;}
+        wandCalibStage=0;
+        WristMessage("金杖四向校准已启动");
+        PromptStep(0);
+    }
+
+    void WandAimUpdate(){
+        if(stepIndex>=0){WristStep();return;}
+        var kb=Keyboard.current;
+        if(kb==null || !Connected)return;
+        bool ctrl=kb.ctrlKey.isPressed;
+        if(ctrl && !kb.shiftKey.isPressed && kb.f6Key.wasPressedThisFrame && AimValid)RecenterAim();
         if (ctrl && kb.f7Key.wasPressedThisFrame)
             WandAimCalibrate(kb.shiftKey.isPressed);        // Ctrl+F7 对准前方 / Ctrl+Shift+F7 重标杖轴
 
@@ -535,8 +579,8 @@ public sealed class WandLink : MonoBehaviour
                 float am = LastAccelG.magnitude;
                 if (am > 0.8f && am < 1.2f)
                 {
-                    if (wandCalibStage == 1) accUpSum += LastAccelG;
-                    else accDownSum += LastAccelG;
+                    if (wandCalibStage == 1) accUpSum += LastAccelG * Time.unscaledDeltaTime;
+                    else accDownSum += LastAccelG * Time.unscaledDeltaTime;
                     accSampleT += Time.unscaledDeltaTime;
                 }
                 if (accSampleT >= 1.0f)
@@ -556,39 +600,237 @@ public sealed class WandLink : MonoBehaviour
     void FinishWandAimCalib()
     {
         wandCalibStage = 0;
-        var diff = accUpSum - accDownSum;
-        if (diff.sqrMagnitude < 1e-4f)
-        {
-            Debug.LogWarning("[手柄] 上下差分为零——两次采样姿势相同，或固件过旧没有加速度数据。标定失败，请重按 Ctrl+Shift+F7");
-            StartCoroutine(CampaignReturn.Show("标定失败：上下差分为零——确认做了'尖端朝上→朝下'两个动作；固件过旧请重新烧录", 4f));
+        if(accUpSum.magnitude<.8f || accDownSum.magnitude<.8f ||
+           Vector3.Dot(accUpSum.normalized,accDownSum.normalized)>-.9f){
+            StartCoroutine(CampaignReturn.Show("上下姿势未对齐，请重新竖起手柄按 Ctrl+Shift+F7",4f));
             return;
         }
-        WandShaftAxis = diff.normalized;                   // v_S：杖长轴（尖端方向）在传感器系
-        // 符号保险：标定结束时手柄是尖端朝下，杖轴的世界方向应指向下；反了就翻转
-        if (aimHas && Vector3.Dot(aimQuat * WandShaftAxis, Vector3.up) > 0f)
-            WandShaftAxis = -WandShaftAxis;
+        wristMapped=false;
+        PlayerPrefs.SetInt("Wand.wrist",0);
+        WandShaftAxis=(accUpSum.normalized-accDownSum.normalized).normalized;
+        centered=false;
         WandShaftValid = true;
         PlayerPrefs.SetFloat("WandShaft.x", WandShaftAxis.x);
         PlayerPrefs.SetFloat("WandShaft.y", WandShaftAxis.y);
         PlayerPrefs.SetFloat("WandShaft.z", WandShaftAxis.z);
         PlayerPrefs.SetInt("WandShaft.valid", 1);
         PlayerPrefs.Save();
-        var cam = Camera.main;
-        if (cam != null) AlignWandToCamera(cam);
-        StartCoroutine(CampaignReturn.Show("杖轴标定完成并保存（上下差分法，滚转无关）", 3f));
-        Debug.Log($"[手柄] 杖轴标定完成（上下差分法，传感器系）=({WandShaftAxis.x:F3},{WandShaftAxis.y:F3},{WandShaftAxis.z:F3})");
+        StartCoroutine(CampaignReturn.Show("杖轴已保存，请指向正前方按 Ctrl+F6 归中",5f));
     }
 
-    // 日常对准：杖轴当前世界方向 → 相机前方的最小旋转。
-    // O 吸收固件 yaw 基准与持杖偏航；之后的偏航=绕世界竖直轴的水平扫动（小幅倾斜误差可接受），
-    // 航向漂移/持杖偏航变化用侧键2长按或 Ctrl+F6 随时归中。
+    // Map measured wrist rotations in sensor-local coordinates to view yaw / pitch.
+    // The two axes need not coincide with the PCB axes or be exactly orthogonal.
+    Quaternion restPose;
+    Vector3 rightMap, upMap;
+    bool wristMapped;
+    bool invertWristPitch;
+#if UNITY_EDITOR
+    [UnityEditor.MenuItem("三星堆/反转手柄上下方向")]
+    static void TogglePitch(){
+        if(!instance || !instance.wristMapped) return;
+        instance.invertWristPitch=!instance.invertWristPitch;
+        PlayerPrefs.SetInt("Wand.manualPitchFlipV2",instance.invertWristPitch?1:0);
+        PlayerPrefs.Save();
+        instance.WristMessage(instance.invertWristPitch?"手柄上下已反转":"手柄上下已恢复");
+    }
+#endif
+    int stepIndex = -1;
+    float stepTime;
+    int samples;
+    Quaternion anchor;
+    Vector3 sum;
+    readonly Quaternion[] poses = new Quaternion[5];
+    static readonly string[] directions = {"正前方","向上","向下","向左","向右"};
+
+    internal static Vector3 RotationDelta(Quaternion from, Quaternion to)
+    {
+        var q=(Quaternion.Inverse(from)*to).normalized;
+        if(q.w<0)q=new Quaternion(-q.x,-q.y,-q.z,-q.w);
+        var v=new Vector3(q.x,q.y,q.z);
+        return v.normalized*(2f*Mathf.Atan2(v.magnitude,q.w)*Mathf.Rad2Deg);
+    }
+
+    internal static bool FitWrist(Quaternion[] poses,out Vector3 right,out Vector3 up)
+    {
+        right=up=Vector3.zero;
+        var u=RotationDelta(poses[0],poses[1]);
+        var d=RotationDelta(poses[0],poses[2]);
+        var l=RotationDelta(poses[0],poses[3]);
+        var r=RotationDelta(poses[0],poses[4]);
+        foreach(var v in new[]{u,d,l,r})if(v.magnitude<8 || v.magnitude>55)return false;
+        if(Vector3.Dot(u.normalized,d.normalized)>-.65f || Vector3.Dot(l.normalized,r.normalized)>-.65f)return false;
+        var x=(r-l).normalized;
+        var y=(u-d).normalized;
+        float dot=Vector3.Dot(x,y);
+        if(Mathf.Abs(dot)>.55f)return false;
+        right=(x-y*dot)/(1-dot*dot)*Mathf.Clamp(24f/((r-l).magnitude*.5f),.85f,1.6f);
+        up=(y-x*dot)/(1-dot*dot)*Mathf.Clamp(24f/((u-d).magnitude*.5f),.85f,1.6f);
+        return true;
+    }
+
+    static Vector3 ReadMap(string key) => new Vector3(PlayerPrefs.GetFloat(key+"X"),PlayerPrefs.GetFloat(key+"Y"),PlayerPrefs.GetFloat(key+"Z"));
+    static void SaveMap(string key,Vector3 v){
+        PlayerPrefs.SetFloat(key+"X",v.x);
+        PlayerPrefs.SetFloat(key+"Y",v.y);
+        PlayerPrefs.SetFloat(key+"Z",v.z);
+    }
+
+    void PromptStep(int index){
+        stepIndex=index;
+        samples=0;sum=Vector3.zero;stepTime=0;
+        string motion=index==0?"指向正前方":("从正前方"+directions[index]+"转约 20°");
+        StartCoroutine(CampaignReturn.Show($"金杖校准 {index+1}/5 · {motion}\n保持握姿，停稳等下一条提示",3.1f));
+    }
+
+    void WristStep(){
+        if(!AimValid){
+            stepIndex=-1;
+            StartCoroutine(CampaignReturn.Show("手柄姿态未就绪，握稳后重新校准",3f));
+            return;
+        }
+        stepTime+=Time.unscaledDeltaTime;
+        if(stepTime<2f)return;
+        if(samples==0)anchor=aimQuat.normalized;
+        var delta=RotationDelta(anchor,aimQuat);
+        if(delta.magnitude>4f){PromptStep(stepIndex);return;}
+        sum+=delta;
+        samples++;
+        if(stepTime<2.65f || samples<5)return;
+        var mean=sum/samples;
+        poses[stepIndex]=anchor*Quaternion.AngleAxis(mean.magnitude,mean.normalized);
+        Debug.Log($"[手柄] 金杖校准 {directions[stepIndex]} {RotationDelta(poses[0],poses[stepIndex])}");
+        if(stepIndex<4){PromptStep(stepIndex+1);return;}
+        stepIndex=-1;
+        if(!FitWrist(poses,out var x,out var y) || !Camera.main){
+            WristMessage("方向重叠或幅度不足，按 K 重试");
+            StartCoroutine(CampaignReturn.Show("动作幅度不足或方向重叠，保留旧设置\n回正后按 Ctrl+Shift+F6 重试",4f));
+            return;
+        }
+        invertWristPitch=false;
+        PlayerPrefs.SetInt("Wand.manualPitchFlipV2",invertWristPitch?1:0);
+        rightMap=x;upMap=y;wristMapped=true;
+        SaveMap("Wand.right",x);SaveMap("Wand.up",y);
+        PlayerPrefs.SetInt("Wand.wrist",1);
+        PlayerPrefs.Save();
+        reference=Camera.main.transform.rotation;
+        restPose=poses[0];centered=true;
+        WristMessage("四向校准已保存，请回正手柄");
+        StartCoroutine(CampaignReturn.Show("四向校准已保存 · 请回正手柄\n需要重新对准时按 Ctrl+F6",4f));
+    }
+
+    bool tuning, centered;
+    float horizontal, vertical, gain, smoothing;
+    Quaternion neutral, reference;
+    Vector3 filtered;
+
+    // Firmware world is right-handed, Z up. Swap Y/Z after rotating the physical shaft.
+    internal static Vector3 ShaftWorld(Quaternion pose, Vector3 shaft)
+    {
+        var v = pose.normalized * shaft.normalized;
+        return new Vector3(v.x,v.z,v.y);
+    }
+
+    internal static Vector3 Adjust(Vector3 local, float yaw, float pitch, float sensitivity)
+    {
+        var swing = Quaternion.FromToRotation(Vector3.forward,local);
+        return Quaternion.Euler(-pitch,yaw,0) *
+            (Quaternion.SlerpUnclamped(Quaternion.identity,swing,sensitivity)*Vector3.forward);
+    }
+
+    Vector3 staffLocal = Vector3.forward;
+
+    // Recover the sensor's physical axes from the calibrated dual basis.
+    // Use a rigid rotation, not the per-axis sensitivity inferred from the 20 degree prompts.
+    internal static Vector3 PhysicalSwing(Quaternion delta, Vector3 right, Vector3 up, bool flip)
+    {
+        var rollAxis = Vector3.Cross(right, up).normalized;
+        if (rollAxis.sqrMagnitude < .9f) return Vector3.forward;
+        var yawAxis = Vector3.Cross(up, rollAxis).normalized;
+        var pitchAxis = Vector3.Cross(rollAxis, yawAxis);
+        var v = delta.normalized * rollAxis;
+        return new Vector3(-Vector3.Dot(v, pitchAxis), (flip ? -1f : 1f) * Vector3.Dot(v, yawAxis),
+            Vector3.Dot(v, rollAxis)).normalized;
+    }
+
+    internal static Vector3 StaffDirection(Transform eye)
+    {
+        if(!AimValid || !instance || !instance.centered) return eye.forward;
+        return eye.rotation * instance.staffLocal;
+    }
+
+    internal static Vector3 WristForward(float yaw,float pitch,bool flip=false)
+    {
+        // Positive calibrated pitch points up. Unity rotates +Z downward for positive X.
+        return Quaternion.Euler(flip ? pitch : -pitch,yaw,0)*Vector3.forward;
+    }
+
+    void UpdatePointer()
+    {
+        var cam=Camera.main;
+        if(!cam) return;
+        var raw=ShaftWorld(aimQuat, WandShaftValid ? WandShaftAxis : AimAxis);
+        if(!centered){
+            if(!wristMapped && Mathf.Abs(raw.y)>.98f){ AimDirection=cam.transform.forward; return; }
+            Center(cam,raw);
+        }
+        var local=wristMapped ? Vector3.forward : Quaternion.Inverse(neutral)*raw;
+        if(wristMapped){
+            var delta=RotationDelta(restPose,aimQuat);
+            float yaw=Vector3.Dot(delta,rightMap);
+            float pitch=Mathf.Clamp(Vector3.Dot(delta,upMap),-89f,89f);
+            local=WristForward(yaw,pitch,invertWristPitch);
+        }
+        var physical=wristMapped ? PhysicalSwing(Quaternion.Inverse(restPose)*aimQuat,rightMap,upMap,invertWristPitch) : local;
+        // Apply only the calibrated orientation and fixed trim, with no gain or extra lag.
+        staffLocal=Quaternion.Euler(-vertical,horizontal,0f)*physical;
+        var desired=reference*Adjust(local,horizontal,vertical,gain);
+        filtered=Vector3.Slerp(filtered,desired,smoothing<=0 ? 1 : 1-Mathf.Exp(-Time.unscaledDeltaTime/smoothing));
+        AimDirection=filtered.normalized;
+    }
+
+    void Center(Camera cam,Vector3 raw)
+    {
+        restPose=aimQuat.normalized;
+        if(!wristMapped)neutral=Quaternion.LookRotation(raw,Vector3.up);
+        reference=cam.transform.rotation;
+        staffLocal=Adjust(Vector3.forward,horizontal,vertical,gain);
+        filtered=AimDirection=reference*staffLocal;
+        centered=true;
+    }
+
+    void Tune(Keyboard kb)
+    {
+        if(kb.ctrlKey.isPressed && kb.tKey.wasPressedThisFrame)tuning=!tuning;
+        if(!tuning)return;
+        bool step=kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame ||
+            kb.upArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame ||
+            kb.pageUpKey.wasPressedThisFrame || kb.pageDownKey.wasPressedThisFrame ||
+            kb.leftBracketKey.wasPressedThisFrame || kb.rightBracketKey.wasPressedThisFrame ||
+            kb.homeKey.wasPressedThisFrame;
+        if(!step)return;
+        horizontal=Mathf.Clamp(horizontal+(kb.rightArrowKey.wasPressedThisFrame ? .5f:0)-(kb.leftArrowKey.wasPressedThisFrame ? .5f:0),-30,30);
+        vertical=Mathf.Clamp(vertical+(kb.upArrowKey.wasPressedThisFrame ? .5f:0)-(kb.downArrowKey.wasPressedThisFrame ? .5f:0),-30,30);
+        gain=Mathf.Clamp(gain+(kb.pageUpKey.wasPressedThisFrame ? .05f:0)-(kb.pageDownKey.wasPressedThisFrame ? .05f:0),.5f,1.5f);
+        smoothing=Mathf.Clamp(smoothing+(kb.rightBracketKey.wasPressedThisFrame ? .01f:0)-(kb.leftBracketKey.wasPressedThisFrame ? .01f:0),0,.15f);
+        if(kb.homeKey.wasPressedThisFrame){horizontal=vertical=0; gain=1; smoothing=.04f;}
+        PlayerPrefs.SetFloat("Wand.trimX",horizontal);
+        PlayerPrefs.SetFloat("Wand.trimY",vertical);
+        PlayerPrefs.SetFloat("Wand.gain",gain);
+        PlayerPrefs.SetFloat("Wand.smooth",smoothing);
+        PlayerPrefs.Save();
+    }
+
     void AlignWandToCamera(Camera cam)
     {
-        recenterOffset = Quaternion.FromToRotation(aimQuat * WandShaftAxis, cam.transform.forward);
+        var raw=ShaftWorld(aimQuat,WandShaftValid ? WandShaftAxis : AimAxis);
+        if(!wristMapped && Mathf.Abs(raw.y)>.95f){
+            StartCoroutine(CampaignReturn.Show("请将手柄指向正前方，再按 Ctrl+F6",2f));
+            return;
+        }
+        Center(cam,raw);
+        StartCoroutine(CampaignReturn.Show("手柄已归中 · Ctrl+T 微调指向",2f));
     }
 
-    // 指向标定入口：fullRecalib=false 且杖系已标定 → 一键对准前方（日常，每次开机一次）；
-    // fullRecalib=true 或未标定 → 三步重标：竖举解杖轴 → 按键 → 前指+顶朝上解顶面（仅传感器重新安装后需要）
     void WandAimCalibrate(bool fullRecalib)
     {
         if (!AimValid)
@@ -602,7 +844,7 @@ public sealed class WandLink : MonoBehaviour
         if (!fullRecalib && WandShaftValid && wandCalibStage == 0)
         {
             AlignWandToCamera(cam);
-            StartCoroutine(CampaignReturn.Show("指向已对准正前方（日常归中用侧键2长按或 Ctrl+F6）", 3f));
+
             Debug.Log("[手柄] 指向已对准相机前方（杖坐标系沿用上次标定）");
             return;
         }
@@ -642,15 +884,27 @@ public sealed class WandLink : MonoBehaviour
     {
         var cam = Camera.main;
         if (cam == null || !aimHas) return;
-        var axis = WandShaftValid ? WandShaftAxis : AimAxis.normalized;
-        // FromToRotation：把"杖轴当前的世界方向"最小旋转到视线方向（O 同时吸收固件 yaw 基准）
-        recenterOffset = Quaternion.FromToRotation(aimQuat * axis, cam.transform.forward);
-        Debug.Log("[手柄] 指向已归中（对准当前视线方向）");
+        AlignWandToCamera(cam);
     }
 
     // 调试模式左下角状态条：手柄链路是否正常，一眼可查
     void OnGUI()
     {
+        if(stepIndex>=0 || (Time.unscaledTime<statusUntil && !string.IsNullOrEmpty(wristStatus))){
+            string msg=stepIndex<0?wristStatus:
+                $"金杖校准 {stepIndex+1}/5   {directions[stepIndex]}   {(stepTime<2f?"摆好姿势":"保持不动")}   K 取消";
+            var style=new GUIStyle(GUI.skin.box){alignment=TextAnchor.MiddleCenter,fontSize=18};
+            GUI.Box(new Rect((Screen.width-440)*.5f,16,440,48),msg,style);
+        }
+        if(tuning){
+            GUI.Box(new Rect(16,40,450,138),"手柄指向微调   Ctrl+T 关闭 · 自动保存");
+            GUI.Label(new Rect(32,66,425,110),
+                $"方向键   水平 {horizontal:F1}°    垂直 {vertical:F1}°    每次 0.5°\n"+
+                $"PgUp/PgDn   灵敏度 {gain:F2}     [ ]   平滑 {smoothing*1000:F0} ms\n"+
+                "Home 恢复默认    Ctrl+F6 正前方归中\n"+
+                (!orientationEnabled ? "请勾选 三星堆 / 手柄朝向传感器" : !AimValid ? "等待手柄姿态数据" :
+                wristMapped ? "四向校准已启用" : WandShaftValid ? "杖轴已标定" : "杖尖朝上、朝下各按一次 Ctrl+Shift+F7"));
+        }
         if (!DebugMode.Enabled) return;
         var r = new Rect(12f, Screen.height - 30f, 820f, 24f);
         GUI.color = new Color(0f, 0f, 0f, 0.55f);
@@ -659,7 +913,7 @@ public sealed class WandLink : MonoBehaviour
         GUI.Label(new Rect(r.x + 8f, r.y + 2f, r.width - 16f, 20f),
             Connected
                 ? (AimValid
-                    ? $"手柄: 已连接 · 指向有效·杖轴{(WandShaftValid ? "已标定" : "未标定(Ctrl+F7)")}  Aim=({AimDirection.x:+0.00;-0.00},{AimDirection.y:+0.00;-0.00},{AimDirection.z:+0.00;-0.00})（摇杆移动 扳机=抓取 侧键1=金杖 侧键2=跳跃/长按归中）"
+                    ? $"手柄: 已连接 · 指向有效·杖轴{(wristMapped ? "四向已标定" : WandShaftValid ? "已标定" : "未标定(Ctrl+F7)")}  Aim=({AimDirection.x:+0.00;-0.00},{AimDirection.y:+0.00;-0.00},{AimDirection.z:+0.00;-0.00})（摇杆移动 扳机=抓取 侧键1=拾取/推门/金杖 侧键2=跳跃/长按归中）"
                     : orientationEnabled
                         ? "手柄: 已连接 · BMI270 标定中（开机保持握稳 3 秒）"
                         : "手柄: 已连接 · 朝向传感器已关闭 · 使用相机视线瞄准")

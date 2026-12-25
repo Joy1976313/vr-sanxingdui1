@@ -127,35 +127,61 @@ public sealed class CampaignTool : MonoBehaviour
         if (carriedBy)
         {
             var eye = carriedBy.transform;
-            if (isStaff)
-                transform.SetPositionAndRotation(eye.TransformPoint(new Vector3(.28f,-.29f,-.31f)),
-                    eye.rotation * Quaternion.Euler(90f,0f,0f));
+            if (isStaff) return; // The camera pose is final in LateUpdate.
             else
                 transform.SetPositionAndRotation(eye.TransformPoint(new Vector3(.43f,-.43f,.92f)),
                     eye.rotation * Quaternion.Euler(0,-23f,0));
         }
 
-        if (!isStaff) return;
-        Vector3 origin = transform.position + transform.up * 1.43f;
-        Vector3 aim = transform.up;
-        if (carriedBy)
-        {
-            // 手柄在线时金杖指向跟随 BMI270（"枝头指向"），否则沿视线
-            aim = WandLink.AimValid ? WandLink.AimDirection : carriedBy.transform.forward;
-            origin = carriedBy.transform.position + aim*.15f;
-        }
-        var ray = new Ray(origin,aim);
-        beam.enabled = true;
-        beam.SetPosition(0,transform.position + transform.up * 1.43f);
+        if (isStaff) UpdateStaff();
+    }
+
+    void LateUpdate()
+    {
+        if (!isStaff || !carriedBy) return;
+        PlaceStaff(carriedBy.transform, WandLink.StaffDirection(carriedBy.transform));
+        UpdateStaff();
+    }
+
+    const float TipHeight = 1.43f;
+    const float GripHeight = .90f;
+    static readonly Vector3 GripOffset = new Vector3(.20f,-.19f,.44f);
+
+    internal static Ray StaffRay(Transform eye, Vector3 aim, bool wrist)
+    {
+        var grip = eye.position + eye.rotation * GripOffset;
+        if (wrist) return new Ray(grip,aim);
+        // Preserve mouse/keyboard aiming at the centre of the visible surface.
+        var gaze = new Ray(eye.position + aim*.15f, aim);
+        var point = Physics.Raycast(gaze,out var hit,StaffReach,Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore) && hit.distance>.45f ? hit.point : eye.position+aim*3f;
+        return new Ray(grip,point-grip);
+    }
+
+    internal void PlaceStaff(Transform eye, Vector3 aim)
+    {
+        var ray=StaffRay(eye,aim,WandLink.AimValid);
+        var rollReference = Mathf.Abs(Vector3.Dot(ray.direction,eye.up)) > .9999f ? eye.forward : eye.up;
+        var rotation=Quaternion.LookRotation(ray.direction,rollReference)*Quaternion.Euler(90f,0f,0f);
+        transform.SetPositionAndRotation(ray.origin-ray.direction*GripHeight,rotation);
+    }
+
+    void UpdateStaff()
+    {
+        var tip=transform.position+transform.up*TipHeight;
+        var ray=new Ray(carriedBy ? transform.position+transform.up*GripHeight : tip, transform.up);
+        beam.enabled=true;
+        beam.SetPosition(0,tip);
         bool hitSurface = Physics.Raycast(ray,out var surface,StaffReach,
             Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
         Vector3 beamEnd = hitSurface ? surface.point : ray.GetPoint(StaffReach);
-        bool use = keyboard?.fKey.isPressed == true || WandLink.FHeld || TriggerHeld();
+        bool use = Keyboard.current?.fKey.isPressed == true || (!carriedBy && WandLink.FHeld) || TriggerHeld();
         Vector3 inkPoint = default;
         bool drawing = !fragment && SolarWellExit.ActiveDrawingDoor is { } drawingDoor &&
             drawingDoor.TraceWithStaff(ray, use || (carriedBy && WandLink.EHeld), out inkPoint);
         if (drawing) beamEnd = inkPoint;
-        beam.SetPosition(1, beamEnd);
+        // Stop the visible line at the tip if the surface is closer than the tip.
+        beam.SetPosition(1, Vector3.Dot(beamEnd-tip,ray.direction)>0f ? beamEnd : tip);
         if (fragment)
         {
             fragment.transform.position = ray.GetPoint(carryDistance);
@@ -211,8 +237,8 @@ public sealed class CampaignTool : MonoBehaviour
         if (!staff) return false;
 
         var eye = view.transform;
-        var direction = WandLink.AimValid ? WandLink.AimDirection : eye.forward;
-        var ray = new Ray(eye.position + direction * .15f, direction);
+        var direction = WandLink.StaffDirection(eye);
+        var ray = StaffRay(eye,direction,WandLink.AimValid);
         if (WellSlideInteraction.Instance is { } slideInteraction)
         {
             var viewRay = new Ray(eye.position + eye.forward * .15f, eye.forward);

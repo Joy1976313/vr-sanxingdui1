@@ -261,8 +261,8 @@ public sealed class ImuHeadTracking : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            if (kb.f6Key.wasPressedThisFrame) Recenter(true);
-            if (kb.f7Key.wasPressedThisFrame)
+            if (!kb.ctrlKey.isPressed && kb.f6Key.wasPressedThisFrame) Recenter(true);
+            if (!kb.ctrlKey.isPressed && kb.f7Key.wasPressedThisFrame)
             {
                 resetRequested = true;
                 recentered = false;
