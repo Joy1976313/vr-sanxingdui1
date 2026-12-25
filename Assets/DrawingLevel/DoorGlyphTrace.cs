@@ -47,10 +47,28 @@ internal sealed class DoorGlyphTrace
         this.leftLeaf = leftLeaf;
         this.rightLeaf = rightLeaf;
         this.depth = depth;
+        // During Play Mode reload the managed trace disappears but the ink survives.
+        if (RestoreInk(leftLeaf) | RestoreInk(rightLeaf)) return;
         AddCurve(Left, leftLeaf);
         AddCurve(Right, rightLeaf);
         AddCurve(PupilLeft, leftLeaf);
         AddCurve(PupilRight, rightLeaf);
+    }
+
+    bool RestoreInk(Transform leaf)
+    {
+        bool found = false;
+        foreach (Transform child in leaf)
+        {
+            if (child.name != "Gold inscription progress" ||
+                !child.TryGetComponent<LineRenderer>(out var ink) || ink.positionCount != 2) continue;
+            found = true;
+            if (ink.enabled) continue;
+            Vector2 a = door.InverseTransformPoint(child.TransformPoint(ink.GetPosition(0)));
+            Vector2 b = door.InverseTransformPoint(child.TransformPoint(ink.GetPosition(1)));
+            remaining.Add(new Segment { Midpoint = (a+b)*.5f, Direction = (b-a).normalized, Ink = ink });
+        }
+        return found;
     }
 
     public void Release() => previous = null;

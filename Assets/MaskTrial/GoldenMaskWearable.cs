@@ -18,14 +18,17 @@ public sealed class GoldenMaskWearable : MonoBehaviour
 
     // —— 桌面/手柄佩戴流程（对应 VR 手势：抓起 → 举到脸前 → 松手戴上） ——
     // 键盘：Q 按住拿起，R 举到面前 / 戴上；松开 Q 放回祭台（在脸前松开=戴上）
-    // 手柄：扳机按住拿起，指向抬高（仰角≈27°）举到面前，松开扳机戴上
+    // 手柄：按钮一拿起，抬腕或持续按住举到面前，松开戴上
     // 手势（GestureLink，MediaPipe 摄像头）：张开手掌=拿起，握拳=戴上（举起动画后自动佩戴），
     //       手离开画面超过宽限=放回祭台（等效松开 Q）。三条通道并联，键位语义两步并作两步。
     enum DesktopWearState { Idle, Held, Raising, AtFace }
     DesktopWearState desktopState = DesktopWearState.Idle;
-    bool desktopByWand;        // 本次拿起是否来自手柄扳机（"举到面前"可用指向抬高手势）
+    bool desktopByWand;        // 本次拿起是否来自手柄按钮一（"举到面前"可用指向抬高手势）
     bool prevGrabHeld;
-    bool prevAimHigh;
+    float wandHeldSeconds;
+    float pickupPitch;
+    bool pickupAimValid;
+    static float WandPitch => Mathf.Asin(Mathf.Clamp(WandLink.AimDirection.y, -1f, 1f)) * Mathf.Rad2Deg;
     bool pickedByGesture;      // 本次拿起来自手势（张开手掌）
     bool gestureWear;          // 已确认握拳，举起动画结束后直接佩戴
     bool prevPalm, prevFist;   // 手势边沿检测（当前值 vs 上一帧值）
@@ -87,7 +90,8 @@ public sealed class GoldenMaskWearable : MonoBehaviour
         var kb = Keyboard.current;
         bool grabHeld = (kb != null && kb.qKey.isPressed) || WandLink.EHeld;
         bool rEdge = kb != null && kb.rKey.wasPressedThisFrame;
-        bool aimHigh = desktopByWand && WandLink.AimValid && WandLink.AimDirection.y > 0.45f;
+        bool wristRaised = desktopByWand && pickupAimValid && WandLink.AimValid &&
+                           WandPitch >= pickupPitch + 12f;
 
         // 手势通道（GestureLink）：Python 宿主已防抖，这里只做边沿；拿起后"手在画面"等效 Q 按住
         var link = GestureLink.Instance;
@@ -116,11 +120,12 @@ public sealed class GoldenMaskWearable : MonoBehaviour
                     StartCoroutine(CampaignReturn.Show("握拳确认 —— 正在戴上面具", 2f));
                     break;
                 }
-                if (rEdge || (aimHigh && !prevAimHigh))
+                if (desktopByWand && WandLink.EHeld) wandHeldSeconds += Time.deltaTime;
+                if (rEdge || wristRaised || (desktopByWand && wandHeldSeconds >= 0.9f))
                 {
                     desktopState = DesktopWearState.Raising;
                     raiseT = 0f;
-                    StartCoroutine(CampaignReturn.Show("再按 R 戴上面具（松开 Q 放回祭台）", 3f));
+                    if (!desktopByWand) StartCoroutine(CampaignReturn.Show("面具正在举起", 0.35f));
                 }
                 break;
 
@@ -138,7 +143,7 @@ public sealed class GoldenMaskWearable : MonoBehaviour
                     }
                     desktopState = DesktopWearState.AtFace;
                     StartCoroutine(CampaignReturn.Show(desktopByWand
-                        ? "对准脸位后松开扳机戴上" : "松开 Q 或再按 R 戴上面具", 3f));
+                        ? "松开按钮一，戴上面具" : "松开 Q 或再按 R 戴上面具", 3f));
                 }
                 break;
 
@@ -153,7 +158,7 @@ public sealed class GoldenMaskWearable : MonoBehaviour
         }
 
         prevGrabHeld = grabHeld;
-        prevAimHigh = aimHigh;
+
         prevPalm = link != null && link.Current == "Open_Palm";
         prevFist = link != null && link.Current == "Closed_Fist";
     }
@@ -167,10 +172,14 @@ public sealed class GoldenMaskWearable : MonoBehaviour
         if ((cam.transform.position - restPosition).magnitude > GrabDistance) return;
         bool byKeyboard = kbPressedQ();
         desktopByWand = !byKeyboard && WandLink.EHeld;
+        wandHeldSeconds = 0f;
+        pickupAimValid = desktopByWand && WandLink.AimValid;
+        pickupPitch = WandPitch;
         body.isKinematic = true;
         SetColliders(false);
         desktopState = DesktopWearState.Held;
-        StartCoroutine(CampaignReturn.Show("已拿起纵目面具 —— 按 R 举到面前（手柄：抬高指向）", 3f));
+        StartCoroutine(CampaignReturn.Show(desktopByWand
+            ? "轻抬手腕或继续按住，等面具到眼前" : "按 R 举起面具，松开 Q 放回祭台", desktopByWand ? 0.9f : 3f));
     }
 
     private bool kbPressedQ() => Keyboard.current != null && Keyboard.current.qKey.isPressed;

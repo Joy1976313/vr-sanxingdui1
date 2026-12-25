@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 /// 太阳井滑轨镜的"选中-拉动"交互（金杖光束指向触发，桌面键鼠与手柄同构）：
 /// - F 选中/取消：球形判定（镜心距光束 <0.65m 即命中，不依赖碰撞体，杜绝"按 F 没反应"）；
 /// - 键盘：Q 按住向左拉、R 按住向右拉（displacement 减/增，滑轨全称 ±0.49m）；
-/// - 手柄：对准镜子扣扳机选中，按住扳机左右推摇杆调整滑轨；松开恢复行走。
+/// - 手柄：对准镜子按按钮一选中，按住按钮一左右推摇杆调整滑轨；松开恢复行走。
 /// - 选中反馈：镜子套金色脉冲光环（LineRenderer，跟随滑块移动）。
 /// 由 WellOptics.Start 创建并注入 mirrors；光路接通判定仍在 WellOptics。
 /// </summary>
@@ -18,11 +18,14 @@ public sealed class WellSlideInteraction : MonoBehaviour
 
     public static WellSlideInteraction Instance { get; private set; }
 
-    /// <summary>选中镜且扳机按住时，手柄摇杆专用于调镜。</summary>
-    public static bool SuppressWandMovement => Instance != null && Instance.selected != null && WandLink.EHeld;
+    /// <summary>太阳井内按住按钮一时，手柄摇杆专用于调镜。</summary>
+    public static bool SuppressWandMovement => Instance != null && Instance.isActiveAndEnabled && WandLink.FHeld;
 
+    private bool wandHeld;
     private WellSlide[] slides;
     private WellSlide selected;
+    internal WellSlide Selected => selected;
+    internal string TowardCenter => selected.displacement * PlayerRelativeSign() > 0 ? "左" : "右";
     private LineRenderer ring;
     private MaterialPropertyBlock ringBlock;
 
@@ -35,11 +38,11 @@ public sealed class WellSlideInteraction : MonoBehaviour
     private void OnDisable()
     {
         if (Instance == this) Instance = null;
-        SetSelected(null, silent: true);
+        SetSelected(null);
     }
 
     /// <summary>光路接通（WellOptics 完成判定）后调用：静默取消选中。</summary>
-    public static void ClearSelection() => Instance?.SetSelected(null, silent: true);
+    public static void ClearSelection() => Instance?.SetSelected(null);
 
     /// <summary>金杖按 F：光束命中某镜则切换选中，未命中保持现状（防误取消）。</summary>
     public void HandleUse(Ray ray)
@@ -56,16 +59,24 @@ public sealed class WellSlideInteraction : MonoBehaviour
 
     internal bool BeginWandAdjustment(Ray staffRay, Ray viewRay)
     {
+        if (!WandLink.FHeld) return false;
+        if (wandHeld && selected != null) return true;
+        wandHeld = true;
         var hit = ClosestSlide(staffRay) ?? ClosestSlide(viewRay);
-        if (hit != null && hit != selected)
-            SetSelected(hit);
-
-        // Holding the same trigger again resumes adjustment of the selected mirror.
-        return selected != null;
+        SetSelected(hit);
+        return hit != null;
     }
 
     private void Update()
     {
+        if (!WandLink.FHeld && wandHeld)
+        {
+            wandHeld = false;
+            SetSelected(null);
+        }
+        if (WandLink.FHeld && (!wandHeld || !selected) && Camera.main)
+            CampaignTool.TryUsePuzzleTrigger(Camera.main);
+
         if (selected != null)
         {
             float delta = 0f;
@@ -75,8 +86,8 @@ public sealed class WellSlideInteraction : MonoBehaviour
                 if (kb.qKey.isPressed) delta -= 1f;   // Q 向左
                 if (kb.rKey.isPressed) delta += 1f;   // R 向右
             }
-            if (WandLink.EHeld)
-                delta += Mathf.Clamp(WandLink.MoveInput.x, -1f, 1f);   // 扳机+摇杆
+            if (WandLink.FHeld)
+                delta += Mathf.Clamp(WandLink.MoveInput.x, -1f, 1f);   // 按钮一+摇杆
             if (delta != 0f)
                 selected.Adjust(delta * PlayerRelativeSign() * AdjustSpeed * Time.deltaTime);
         }
@@ -106,8 +117,12 @@ public sealed class WellSlideInteraction : MonoBehaviour
             if (slide == null || slide.Mirror == null) continue;
             Vector3 toMirror = slide.Mirror.position - ray.origin;
             float along = Vector3.Dot(toMirror, ray.direction);
-            if (along < .5f || along > SelectRange) continue;
+            if (along < .05f || along > SelectRange) continue;
+            // Include the statue below the mirror, with a small angular allowance at distance.
             float offset = Vector3.Cross(ray.direction, toMirror).magnitude;
+            for (int i = 1; i <= 3; i++)
+                offset = Mathf.Min(offset, Vector3.Cross(ray.direction, toMirror - Vector3.up * (.25f*i)).magnitude);
+            offset /= 1f + .045f * along;
             if (offset < bestOffset)
             {
                 bestOffset = offset;
@@ -117,19 +132,16 @@ public sealed class WellSlideInteraction : MonoBehaviour
         return best;
     }
 
-    private void SetSelected(WellSlide slide, bool silent = false)
+    private void SetSelected(WellSlide slide)
     {
         selected = slide;
         if (slide == null)
         {
             if (ring != null) ring.enabled = false;
-            if (!silent) StartCoroutine(CampaignReturn.Show("已取消选中滑镜", 1.5f));
             return;
         }
         EnsureRing();
         ring.enabled = true;
-        if (!silent)
-            StartCoroutine(CampaignReturn.Show("已选中滑镜\n按住扳机，左右推摇杆调镜。键盘可用 Q / R，F 取消选中。", 4f));
     }
 
     private void EnsureRing()

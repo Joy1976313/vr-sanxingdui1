@@ -20,10 +20,8 @@ public sealed class GuardianManager : MonoBehaviour
     [SerializeField] private int maxChances = 3;
 
     [Header("通关")]
-    [Tooltip("通关判定盒中心(第三关东侧出口凹室)")]
-    [SerializeField] private Vector3 finishCenter = new Vector3(83.4f, 0.5f, 1.2f);
-    [Tooltip("判定盒半尺寸")]
-    [SerializeField] private Vector3 finishHalfSize = new Vector3(1.2f, 2f, 1.5f);
+    [SerializeField] Vector3 exitMin = new Vector3(82.58f,-.35f,-.2f);
+    [SerializeField] Vector3 exitMax = new Vector3(84.4f,2.5f,2.5f);
 
     public bool Finished => finished;
 
@@ -47,33 +45,70 @@ public sealed class GuardianManager : MonoBehaviour
         mask = FindFirstObjectByType<GoldenMaskWearable>();
     }
 
-    private void Update()
+    bool respawning, warned;
+    Camera view;
+
+    internal bool InsideExit(Vector3 p)
     {
-        if (finished) return;
-        // 玩家进入出口凹室判定盒 = 通过
-        var d = player.position - finishCenter;
-        if (Mathf.Abs(d.x) < finishHalfSize.x &&
-            Mathf.Abs(d.y) < finishHalfSize.y &&
-            Mathf.Abs(d.z) < finishHalfSize.z)
+        // Teleport_Trigger_Reference at x=82.58. Inner wall faces z=-.20 and 2.50.
+        return p.x>=exitMin.x && p.x<exitMax.x && p.z>exitMin.z && p.z<exitMax.z &&
+               p.y>=exitMin.y && p.y<exitMax.y;
+    }
+
+    void LateUpdate()
+    {
+        if(finished || respawning || !player)return;
+        bool ready=mask && mask.IsEquipped && route && route.Completed && gallery && gallery.Solved;
+        if(InsideExit(player.position))
         {
-            if (!mask || !mask.IsEquipped || !route || !route.Completed || !gallery.Solved)
+            if(!ready)
             {
-                if (!finishHintShown)
-                    StartCoroutine(CampaignReturn.Show("先戴上纵目面具，完成石路和三像共鸣，再穿过石像阵。", 3.5f));
-                finishHintShown = true;
+                if(!finishHintShown)
+                    StartCoroutine(CampaignReturn.Show("请先戴上面具、走完石路并完成三像共鸣。",3f));
+                finishHintShown=true;
                 return;
             }
-            finished = true;
-            foreach (var g in guardians) g.ResetGuardian(seal: true);   // 全体归位+永久封印
-            Debug.Log("[石像关] 通过!石像全部归位沉睡。机会剩余 " + Chances);
+            finished=true;
+            foreach(var g in guardians)g.ResetGuardian(seal:true);
             CampaignReturn.Begin(CampaignReturn.Artifact.Mask);
+            return;
         }
-        else finishHintShown = false;
+        finishHintShown=false;
+        if(player.position.x<54f && !warned)return;
+        if(!view)view=Camera.main;
+        GuardianCtrl target=null;
+        if(view && mask && mask.IsEquipped)
+        {
+            var tracker=GazeTracker.Instance;
+            Ray gaze=tracker!=null && tracker.HasDirection ? tracker.GazeRay :
+                new Ray(view.transform.position,view.transform.forward);
+            float best=12f;
+            foreach(var g in guardians)
+            {
+                float angle=g.FocusAngle(gaze);
+                if(angle<best){best=angle;target=g;}
+            }
+        }
+        foreach(var g in guardians)
+        {
+            if(g.Advance(Time.deltaTime,g==target))
+            {
+                OnGuardianHit();
+                return;
+            }
+            if(!warned && g.AwakeInHall)
+            {
+                warned=true;
+                StartCoroutine(CampaignReturn.Show("巨人已苏醒 · 盯住一尊，它就停下\n移开视线它会追来 · 冲入传送格",2.5f));
+            }
+        }
     }
 
     /// <summary>调试跳关面板用：机会重置 + 石像复位 + 玩家传回走廊。</summary>
     public void DebugReset()
     {
+        respawning=false;
+        warned=false;
         Chances = maxChances;
         TeleportPlayer();
         foreach (var g in guardians) g.ResetGuardian();
@@ -96,7 +131,8 @@ public sealed class GuardianManager : MonoBehaviour
     /// <summary>GuardianCtrl 撞到玩家时调用。</summary>
     public void OnGuardianHit()
     {
-        if (finished) return;
+        if (finished || respawning) return;
+        respawning=true;
         Chances--;
         Debug.Log("[石像关] 被撞击! 剩余机会 " + Chances + "/" + maxChances);
         if (fadeCo != null) StopCoroutine(fadeCo);
@@ -118,6 +154,7 @@ public sealed class GuardianManager : MonoBehaviour
         foreach (var g in guardians) g.ResetGuardian();
         yield return null;
         yield return FadeTo(0f, .14f);
+        respawning=false;
         Debug.Log("[石像关] 已传回走廊, 石像复位。重新冲阵!");
     }
 
@@ -129,6 +166,7 @@ public sealed class GuardianManager : MonoBehaviour
         foreach (var g in guardians) g.ResetGuardian();
         yield return null;
         yield return FadeTo(0f, .14f);
+        respawning=false;
         Debug.Log("[石像关] 重新开始——3次机会已重置");
     }
 

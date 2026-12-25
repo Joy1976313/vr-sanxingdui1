@@ -139,9 +139,56 @@ public sealed class CampaignTool : MonoBehaviour
     void LateUpdate()
     {
         if (!isStaff || !carriedBy) return;
+        CheckPickupCenter();
         PlaceStaff(carriedBy.transform, WandLink.StaffDirection(carriedBy.transform));
         UpdateStaff();
     }
+
+    // Sample depth once. A constant rotation preserves wrist angles while the player turns.
+    internal static Quaternion CenterOffset(Transform eye)
+    {
+        float depth=3f;
+        if(Physics.Raycast(eye.position,eye.forward,out var hit,StaffReach,
+            Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && hit.distance>1.05f)
+            depth=hit.distance;
+        return Quaternion.FromToRotation(Vector3.forward,Vector3.forward*depth-GripOffset);
+    }
+
+    bool staffWasReady;
+    float settleAfter, stableSince;
+    Quaternion stablePose;
+    int centerVersion;
+
+    void CheckPickupCenter()
+    {
+        if(!WandLink.ReadPose(out var pose)){
+            if(!WandLink.AimValid)staffWasReady=false;
+            stableSince=-1f;
+            return;
+        }
+        float now=Time.unscaledTime;
+        if(!staffWasReady){
+            staffWasReady=true;
+            centerVersion=WandLink.CenterVersion;
+            settleAfter=now+.65f;
+            stableSince=-1f;
+            StartCoroutine(CampaignReturn.Show("请把手柄指向正前方，握稳片刻自动归中",2f));
+        }
+        if(settleAfter<0 || centerVersion!=WandLink.CenterVersion || now<settleAfter)return;
+        if(now>settleAfter+4f){
+            settleAfter=-1f;
+            StartCoroutine(CampaignReturn.Show("请指向正前方，按 Ctrl+F6 归中",2f));
+            return;
+        }
+        if(stableSince<0 || Quaternion.Angle(stablePose,pose)>2f){
+            stableSince=now;
+            stablePose=pose;
+        }else if(now-stableSince>=.35f){
+            settleAfter=-1f;
+            WandLink.ZeroStaff(carriedBy);
+        }
+    }
+
 
     const float TipHeight = 1.43f;
     const float GripHeight = .90f;
@@ -212,7 +259,7 @@ public sealed class CampaignTool : MonoBehaviour
             return true;
         }
 
-        // 太阳井：F=选中/取消滑镜（球形判定，不依赖碰撞体），选中后 Q/R 或扳机+摇杆拉动
+        // 太阳井：F=选中/取消滑镜（球形判定，不依赖碰撞体），选中后 Q/R 或按钮一+摇杆拉动
         if (WellSlideInteraction.Instance != null)
         {
             WellSlideInteraction.Instance.HandleUse(ray);
@@ -298,6 +345,7 @@ public sealed class CampaignTool : MonoBehaviour
 
     private void CarryWithCamera(Camera view)
     {
+        if(isStaff && carriedBy!=view)staffWasReady=false;
         carriedBy = view;
         grab.enabled = false;
         pickupCollider.enabled = false;

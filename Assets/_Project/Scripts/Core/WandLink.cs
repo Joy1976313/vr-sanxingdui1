@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 自制手柄（ESP32-C3 SuperMini + BMI270 + 双轴摇杆 + 2×轻触 + 微动扳机）的 USB 串口链路。
+/// 自制手柄（ESP32-C3 SuperMini + BMI270 + 双轴摇杆 + 2×轻触 + 微动开关）的 USB 串口链路。
 /// 固件：Tools/Wand/WandFirmware（USB 数据线 115200，50Hz 一行 JSON）。
 /// 本组件自动扫描 COM1~64 识别手柄数据流（与 IMU 头部追踪器可共存，各占一个串口）。
 ///
@@ -16,8 +16,7 @@ using UnityEngine.InputSystem;
 ///
 /// 映射（移动/跳跃在桌面键鼠模式 F4 内生效；E/F 等效对 CampaignTool 在任何模式都生效）：
 ///   摇杆     = 移动（模拟量，轻推慢走、推满=冲刺）  ※摇杆按压开关因硬件故障故意不使用
-///   微动扳机 = E 等效（抓取/佩戴面具/推门/确认）
-///   侧键1    = 道具交互、推门、金杖使用（同扳机）
+///   侧键1    = 道具交互、推门、金杖使用
 ///   侧键2    = 跳跃；长按 0.8 秒 = 指向归中（对准当前视线方向）
 ///   BMI270   = 手柄指向——桌面模式 E 的射线、普通模式金杖光束都跟随这个方向（"枝头指向"）
 /// </summary>
@@ -32,8 +31,8 @@ public sealed class WandLink : MonoBehaviour
     public static bool AimValid;         // BMI270 标定完成，指向可用
     public static Vector2 MoveInput;     // 摇杆 -1..1（固件已做死区）
     public static bool Sprint;           // 摇杆推满 = 冲刺
-    public static bool EHeld;            // 扳机按住（CampaignTool 拾取 + 桌面抓取）
-    public static bool EPressed;         // 扳机按下沿（一帧）
+    public static bool EHeld;            // 按钮一按住（CampaignTool 拾取 + 桌面抓取）
+    public static bool EPressed;         // 按钮一按下沿（一帧）
     public static bool FHeld;            // 侧键1按住（金杖光束/使用）
     public static bool JumpPressed;      // 侧键2按下沿（一帧）
     public static Vector3 AimDirection = Vector3.forward;
@@ -52,7 +51,7 @@ public sealed class WandLink : MonoBehaviour
     readonly object gate = new object();
     Packet latest;
     bool hasLatest;
-    bool pendingTriggerPress;
+    bool pendingActionPress;
     int lastArriveTick = int.MinValue;
 
     // ---------- 串口 P/Invoke（与 ImuHeadTracking 同款：DTR/RTS 保持禁用，避免打开串口复位板子） ----------
@@ -247,7 +246,7 @@ public sealed class WandLink : MonoBehaviour
                 lock (gate)
                 {
                     hasLatest = false;
-                    pendingTriggerPress = false;
+                    pendingActionPress = false;
                 }
             }
             if (running) stopReader.WaitOne(250);
@@ -400,8 +399,8 @@ public sealed class WandLink : MonoBehaviour
         if (p == null) return;
         lock (gate)
         {
-            if ((p.trig != 0 || p.b1 != 0) && (!hasLatest || (latest.trig == 0 && latest.b1 == 0)))
-                pendingTriggerPress = true;
+            if (p.b1 != 0 && (!hasLatest || latest.b1 == 0))
+                pendingActionPress = true;
             latest = p;
             hasLatest = true;
             lastArriveTick = Environment.TickCount;
@@ -439,21 +438,21 @@ public sealed class WandLink : MonoBehaviour
         Packet p;
         bool has;
         int arrive;
-        bool triggerPressed;
+        bool actionPressed;
         lock (gate)
         {
             p = latest;
             has = hasLatest;
             arrive = lastArriveTick;
-            triggerPressed = pendingTriggerPress;
-            pendingTriggerPress = false;
+            actionPressed = pendingActionPress;
+            pendingActionPress = false;
         }
 
         Connected = has && Environment.TickCount - arrive < 500;
         if (Connected && !loggedConnect)
         {
             loggedConnect = true;
-            Debug.Log("[手柄] 已识别手柄输入——摇杆/扳机/侧键开始接管（拔掉或断流 0.5s 自动回键鼠）");
+            Debug.Log("[手柄] 已识别手柄输入——摇杆/侧键开始接管（拔掉或断流 0.5s 自动回键鼠）");
         }
         if (!Connected)
         {
@@ -474,10 +473,9 @@ public sealed class WandLink : MonoBehaviour
         MoveInput = mv.magnitude < 0.08f ? Vector2.zero : mv;
         Sprint = mv.magnitude > 0.95f;
 
-        bool trig = p.trig != 0 || p.b1 != 0;
-        EHeld = trig;
-        EPressed = triggerPressed;
-        FHeld = p.b1 != 0;
+        EHeld = p.b1 != 0;
+        EPressed = actionPressed;
+        FHeld = EHeld;
         JumpPressed = p.b2 != 0 && (prev == null || prev.b2 == 0);
 
         // 侧键2 长按 0.8s = 指向归中（对准当前视线）
@@ -714,6 +712,7 @@ public sealed class WandLink : MonoBehaviour
         PlayerPrefs.Save();
         reference=Camera.main.transform.rotation;
         restPose=poses[0];centered=true;
+        SetStaffOffset(Camera.main.transform);
         WristMessage("四向校准已保存，请回正手柄");
         StartCoroutine(CampaignReturn.Show("四向校准已保存 · 请回正手柄\n需要重新对准时按 Ctrl+F6",4f));
     }
@@ -737,6 +736,33 @@ public sealed class WandLink : MonoBehaviour
             (Quaternion.SlerpUnclamped(Quaternion.identity,swing,sensitivity)*Vector3.forward);
     }
 
+    Quaternion staffOffset = Quaternion.identity;
+    float trimAtZeroX, trimAtZeroY;
+    internal static int CenterVersion { get; private set; }
+    internal static bool ReadPose(out Quaternion pose)
+    {
+        pose = instance ? instance.aimQuat.normalized : Quaternion.identity;
+        return instance && AimValid && instance.stepIndex<0 && wandCalibStage==0 &&
+               Environment.TickCount-instance.lastArriveTick<150;
+    }
+
+    internal static void ZeroStaff(Camera view)
+    {
+        if(!instance || !AimValid || !view)return;
+        var w=instance;
+        w.Center(view,ShaftWorld(w.aimQuat,WandShaftValid ? WandShaftAxis : w.AimAxis));
+        w.WristMessage("金杖已归中 · Ctrl+F6 可随时重新对准");
+    }
+
+    void SetStaffOffset(Transform eye)
+    {
+        staffOffset=CampaignTool.CenterOffset(eye);
+        trimAtZeroX=horizontal;
+        trimAtZeroY=vertical;
+        staffLocal=Vector3.forward;
+        CenterVersion++;
+    }
+
     Vector3 staffLocal = Vector3.forward;
 
     // Recover the sensor's physical axes from the calibrated dual basis.
@@ -755,7 +781,7 @@ public sealed class WandLink : MonoBehaviour
     internal static Vector3 StaffDirection(Transform eye)
     {
         if(!AimValid || !instance || !instance.centered) return eye.forward;
-        return eye.rotation * instance.staffLocal;
+        return eye.rotation * (instance.staffOffset * instance.staffLocal);
     }
 
     internal static Vector3 WristForward(float yaw,float pitch,bool flip=false)
@@ -782,7 +808,7 @@ public sealed class WandLink : MonoBehaviour
         }
         var physical=wristMapped ? PhysicalSwing(Quaternion.Inverse(restPose)*aimQuat,rightMap,upMap,invertWristPitch) : local;
         // Apply only the calibrated orientation and fixed trim, with no gain or extra lag.
-        staffLocal=Quaternion.Euler(-vertical,horizontal,0f)*physical;
+        staffLocal=Quaternion.Euler(trimAtZeroY-vertical,horizontal-trimAtZeroX,0f)*physical;
         var desired=reference*Adjust(local,horizontal,vertical,gain);
         filtered=Vector3.Slerp(filtered,desired,smoothing<=0 ? 1 : 1-Mathf.Exp(-Time.unscaledDeltaTime/smoothing));
         AimDirection=filtered.normalized;
@@ -793,8 +819,8 @@ public sealed class WandLink : MonoBehaviour
         restPose=aimQuat.normalized;
         if(!wristMapped)neutral=Quaternion.LookRotation(raw,Vector3.up);
         reference=cam.transform.rotation;
-        staffLocal=Adjust(Vector3.forward,horizontal,vertical,gain);
-        filtered=AimDirection=reference*staffLocal;
+        SetStaffOffset(cam.transform);
+        filtered=AimDirection=reference*Adjust(Vector3.forward,horizontal,vertical,gain);
         centered=true;
     }
 
@@ -913,7 +939,7 @@ public sealed class WandLink : MonoBehaviour
         GUI.Label(new Rect(r.x + 8f, r.y + 2f, r.width - 16f, 20f),
             Connected
                 ? (AimValid
-                    ? $"手柄: 已连接 · 指向有效·杖轴{(wristMapped ? "四向已标定" : WandShaftValid ? "已标定" : "未标定(Ctrl+F7)")}  Aim=({AimDirection.x:+0.00;-0.00},{AimDirection.y:+0.00;-0.00},{AimDirection.z:+0.00;-0.00})（摇杆移动 扳机=抓取 侧键1=拾取/推门/金杖 侧键2=跳跃/长按归中）"
+                    ? $"手柄: 已连接 · 指向有效·杖轴{(wristMapped ? "四向已标定" : WandShaftValid ? "已标定" : "未标定(Ctrl+F7)")}  Aim=({AimDirection.x:+0.00;-0.00},{AimDirection.y:+0.00;-0.00},{AimDirection.z:+0.00;-0.00})（摇杆移动 按钮一=抓取/拾取/推门/金杖 侧键2=跳跃/长按归中）"
                     : orientationEnabled
                         ? "手柄: 已连接 · BMI270 标定中（开机保持握稳 3 秒）"
                         : "手柄: 已连接 · 朝向传感器已关闭 · 使用相机视线瞄准")

@@ -3,28 +3,29 @@ using UnityEngine;
 
 public sealed class BronzeGaze : MonoBehaviour
 {
-    public bool Solved => count == 3;
+    public const int Goal = 12, Combo = 5;
+    public const float FocusDuration = 1f;
+    const float Window = 3.5f, Grace = .22f;
+    public bool Solved => count >= Goal && streak >= Combo;
     public int CompletedMarks => count;
     public float FocusProgress => Mathf.Clamp01(focus / FocusDuration);
+    public string Score => $"命中 {count}/{Goal}   连中 {Mathf.Min(streak,Combo)}/{Combo}";
     public Transform[] marks = new Transform[3];
     GameObject seal;
     GoldenMaskWearable mask;
     MaskRouteManager route;
-    int count;
-    float focus;
-    bool intro;
-    float nextHint;
-
-    // —— 可调参数（改这里） ——
-    const float MaxDistance = 2.5f;    // 触发凝视的最大距离（米）：走近到铜像跟前的栏杆处
-    public const float FocusDuration = 2f;     // 凝视时长（秒）
-
-    // —— 铜像唤醒金光（与下一关石像守卫"定身金光"同款：菲涅尔边缘光叠层） ——
-    static Shader fresnelShader;
-    const float RimPower = 3f;
-    static readonly Color GlowColor = new Color(1f, 0.78f, 0.25f);
+    int count, streak, target = -1, previous = -1;
+    float focus, missed, remaining, feedback, nextHint, startAt, lastEye = -100f;
+    bool intro, success;
+    readonly System.Random rng = new System.Random();
+    readonly Material[] rims = new Material[3];
+    readonly Color gold = new Color(1.5f,.83f,.12f);
+    static readonly Color green = new Color(.08f,1.45f,.32f);
+    static readonly Color red = new Color(1.6f,.05f,.02f);
     Renderer[][] statueRenderers;
-    bool[] statueGlowing;
+    Material[][][] originals;
+    Material[][][] highlighted;
+    bool[] statueGlowing = new bool[3];
 
     void Start()
     {
@@ -43,9 +44,11 @@ public sealed class BronzeGaze : MonoBehaviour
             marks[i].SetParent(statues[i],true);
             marks[i].position=bounds.center+Vector3.up*.28f;
         }
+        PrepareLights();
         seal=new GameObject("三印封门");
         seal.transform.position=new Vector3(45.87f,1.64f,0);
         seal.AddComponent<BoxCollider>().size=new Vector3(.34f,3.36f,3.35f);
+        if(Solved)seal.SetActive(false);
         var bronze=statues[0].GetComponentInChildren<Renderer>().sharedMaterial;
         for(int i=-6;i<=6;i++)Bar(i*.23f,0,.095f,3.35f,bronze);
         foreach(float y in new[]{-1.4f,-.24f,.24f,1.4f})Bar(0,y,3.1f,.12f,bronze);
@@ -60,36 +63,91 @@ public sealed class BronzeGaze : MonoBehaviour
         g.GetComponent<Renderer>().sharedMaterial=material;
     }
 
-    // 铜像唤醒金光（与 GuardianCtrl 同款：叠加菲涅尔边缘光材质槽，只亮轮廓不亮整体）
-    void SetStatueGlow(int i,bool on){
-        if(statueGlowing[i]==on)return;
-        statueGlowing[i]=on;
-        if(fresnelShader==null)fresnelShader=Shader.Find("Shader Graphs/Unlit_Fresnel");
-        foreach(var r in statueRenderers[i]){
-            var mats=r.sharedMaterials;
-            if(on){
-                var fres=new Material(fresnelShader);
-                fres.SetColor("_BaseColor",Color.clear);
-                fres.SetColor("_RimColor",GlowColor);
-                fres.SetFloat("_RimPower",RimPower);
-                var withRim=new Material[mats.Length+1];
-                for(int k=0;k<mats.Length;k++)withRim[k]=mats[k];
-                withRim[mats.Length]=fres;
-                r.sharedMaterials=withRim;
-            }else{
-                var trimmed=new System.Collections.Generic.List<Material>();
-                foreach(var m in r.sharedMaterials)
-                    if(!m.HasProperty("_RimColor"))trimmed.Add(m);
-                r.sharedMaterials=trimmed.ToArray();
+    void PrepareLights(){
+        var shader=Shader.Find("Shader Graphs/Unlit_Fresnel");
+        if(!shader) shader=Shader.Find("Universal Render Pipeline/Unlit");
+        originals=new Material[3][][];
+        highlighted=new Material[3][][];
+        for(int i=0;i<3;i++){
+            var rim=rims[i]=new Material(shader);
+            if(rim.HasProperty("_RimColor")){
+                rim.SetColor("_BaseColor",Color.clear);
+                rim.SetFloat("_RimPower",1.65f);
             }
+            originals[i]=statueRenderers[i].Select(r=>r.sharedMaterials).ToArray();
+            highlighted[i]=originals[i].Select(a=>a.Concat(new[]{rim}).ToArray()).ToArray();
         }
     }
 
-    // 凝视射线：眼动追踪在线时用校准后的真实视线，否则回退视野中心（两者共用同一判定）
-    Ray GazeRayFrom(Camera eye){
-        var gt=GazeTracker.Instance;
-        if(gt!=null&&gt.HasDirection)return gt.GazeRay;
-        return new Ray(eye.transform.position,eye.transform.forward);
+    void LightMark(int i,Color color){
+        if(i<0 || !rims[i])return;
+        bool on=color.a>0;
+        if(on)rims[i].SetColor(rims[i].HasProperty("_RimColor")?"_RimColor":"_BaseColor",color);
+        if(statueGlowing[i]==on)return;
+        statueGlowing[i]=on;
+        for(int j=0;j<statueRenderers[i].Length;j++)
+            statueRenderers[i][j].sharedMaterials=on?highlighted[i][j]:originals[i][j];
+    }
+
+    void OnDestroy(){
+        for(int i=0;i<3;i++){
+            if(statueGlowing[i] && statueRenderers[i].All(r=>r))LightMark(i,Color.clear);
+            if(rims[i])Destroy(rims[i]);
+        }
+    }
+
+    void BeginRound(){
+        target=previous<0?rng.Next(3):(previous+1+rng.Next(2))%3;
+        previous=target;
+        focus=missed=feedback=0;
+        remaining=Window;
+        LightMark(target,gold);
+    }
+
+    bool LookingAtTarget(Ray ray){
+        var delta=marks[target].position-ray.origin;
+        float angle=Vector3.Angle(ray.direction,delta);
+        if(angle>Mathf.Clamp(42f/Mathf.Max(delta.magnitude,.1f),8f,21f))return false;
+        for(int i=0;i<3;i++)
+            if(i!=target && Vector3.Angle(ray.direction,marks[i].position-ray.origin)<angle)return false;
+        return true;
+    }
+
+    void Tick(bool looking,float dt){
+        if(feedback>0){
+            feedback-=dt;
+            if(feedback<=0){
+                LightMark(target,Color.clear);
+                BeginRound();
+            }
+            return;
+        }
+        remaining-=dt;
+        if(looking){
+            missed=0;
+            focus+=dt;
+        }else{
+            missed+=dt;
+            if(missed>Grace)focus=0;
+        }
+        success=focus>=FocusDuration;
+        if(!success && remaining>0){
+            float pulse=.74f+.26f*Mathf.Cos(2*Mathf.PI*remaining);
+            LightMark(target,gold*(pulse+.45f*FocusProgress));
+            return;
+        }
+        if(success){
+            count=Mathf.Min(Goal,count+1);
+            streak++;
+        }else streak=0;
+        feedback=.65f;
+        LightMark(target,success?green:red);
+        if(Solved){
+            seal.SetActive(false);
+            for(int i=0;i<3;i++)LightMark(i,green);
+            CampaignReturn.PrepareMaskReturn();
+            Hint("三像共鸣 · 铜门已开\n穿过前方石廊，避开守卫。",3);
+        }
     }
 
     void Update(){
@@ -98,39 +156,63 @@ public sealed class BronzeGaze : MonoBehaviour
         var p=eye.transform.position;
         bool ready=mask&&mask.IsEquipped&&route&&route.Completed;
         bool inZone=p.x>18&&p.x<50;
-        if(!ready||!inZone){
-            // 跳关/直达会跳过石路标记——在展廊区间给一条未就绪提示，避免"看着没反应"的静默
+        var center=(marks[0].position+marks[1].position+marks[2].position)/3f;
+        if(!ready||!inZone||Vector3.Distance(p,center)>7f){
+            if(target>=0){
+                LightMark(target,Color.clear);
+                target=-1;
+                streak=0;
+                focus=0;
+            }
+            intro=false;
             if(inZone&&!ready&&Time.time>nextHint)
-                Hint(!mask||!mask.IsEquipped
-                    ?"先戴上纵目面具、走完石板路——三印才会苏醒"
-                    :"先走完石板路——三印才会苏醒",3);
+                Hint(!mask||!mask.IsEquipped?"先戴上纵目面具、走完石板路":"先走完石板路",3);
+            else if(ready && inZone && Time.time>nextHint)Hint("走近展厅中央的三座铜像",2);
             return;
         }
-        if(!intro){intro=true;Hint("纵目 · 三印共鸣\n靠近铜像，注视它两秒——新的道路将会开启。",4);}
-        if (GazeRecordingOverlay.Visible && (GazeTracker.Instance == null || !GazeTracker.Instance.HasDirection))
-        {
-            focus = 0f;
+        if(!intro){
+            intro=true;
+            startAt=Time.time+3.5f;
+            Hint($"注视金光铜像 1 秒 · 绿为命中，红为失误\n累计命中 {Goal} 次，最后连中 {Combo} 次",3.5f);
             return;
         }
-        var ray=GazeRayFrom(eye);
-        var mark=marks[count].position;
-        var delta=mark-ray.origin;
-        if(delta.magnitude>MaxDistance||Vector3.Angle(ray.direction,delta)>16){
-            focus=0;
+        if(Time.time<startAt)return;
+        if(target<0){BeginRound();StartCoroutine(ShowScore(eye));}
+        var gt=GazeTracker.Instance;
+        bool live=gt!=null&&gt.HasDirection;
+        if(live)lastEye=Time.time;
+        bool fallback=!live&&!GazeRecordingOverlay.Visible&&Time.time-lastEye>.5f;
+        if(!live&&!fallback && feedback<=0){
+            if(Time.time-lastEye>.5f)focus=0;
             return;
         }
-        focus+=Time.deltaTime;
-        if(focus<FocusDuration)return;
-        focus=-.55f;count++;
-        SetStatueGlow(count-1,true);   // 唤醒的铜像定身金光（与下一关石像守卫同款）
-        Debug.Log("BRONZE GAZE "+count);
-        if(Solved){
-            seal.SetActive(false);
-            CampaignReturn.PrepareMaskReturn();Hint("三像共鸣 · 铜门已开\n穿过前方石廊，避开守卫。",3);
-        }
-        else Hint($"铜像已唤醒 · {count}/3\n靠近并注视下一座。",1.4f);
+        Ray ray=live?gt.GazeRay:new Ray(p,eye.transform.forward);
+        Tick((!live||gt.IsTracked)&&LookingAtTarget(ray),Time.deltaTime);
     }
 
+    System.Collections.IEnumerator ShowScore(Camera eye){
+        UnityEngine.UI.Text label=null;
+        bool Done(){
+            if(!eye || target<0 || Solved)return true;
+            if(label){
+                var offset=eye.transform.InverseTransformPoint(marks[target].position);
+                string arrow=Mathf.Abs(Mathf.Atan2(offset.x,offset.z))<.48f?"":offset.x<0?"← 左转":"右转 →";
+                string state=feedback>0?(success?"命中":"失误"):remaining<=0?"":$"{arrow}  {remaining:F1}s  注视 {FocusProgress:F1}/1";
+                label.text=Score+"   "+state;
+                label.color=feedback>0?(success?Color.green:new Color(1,.38f,.3f)):new Color(1,.88f,.6f);
+            }
+            return false;
+        }
+        var show=CampaignReturn.Show("",3600f,Done);
+        if(!show.MoveNext())yield break;
+        var panel=eye.transform.Find("关卡提示");
+        if(panel){
+            panel.localPosition=new Vector3(0,-.42f,1.75f);
+            label=panel.GetComponentInChildren<UnityEngine.UI.Text>();
+            if(label)label.fontSize=24;
+        }
+        do{yield return show.Current;}while(show.MoveNext());
+    }
     // 凝视落点十字：三印期间的瞄准辅助（眼动在线时跟随真实视线落点，离线=视野中心）
     void OnGUI(){
         if(Solved || GazeRecordingOverlay.Visible)return;
@@ -139,7 +221,7 @@ public sealed class BronzeGaze : MonoBehaviour
         if(!(mask&&mask.IsEquipped&&route&&route.Completed))return;
         if(eye.transform.position.x<18||eye.transform.position.x>50)return;
         var gt=GazeTracker.Instance;
-        var vp=gt!=null?gt.GazeViewport:new Vector2(.5f,.5f);
+        var vp=gt!=null&&gt.HasDirection?gt.GazeViewport:new Vector2(.5f,.5f);
         var sp=eye.ViewportToScreenPoint(new Vector3(vp.x,vp.y,1f));
         float cx=sp.x,cy=Screen.height-sp.y;
         GUI.color=new Color(1f,.62f,.16f,.9f);
@@ -156,8 +238,8 @@ public sealed class BronzeGaze : MonoBehaviour
     /// <summary>调试跳关：直接标记三印共鸣完成（配合"设置已通关"测试传送链）。</summary>
     public void DebugSolve()
     {
-        count=3;
+        count=Goal;streak=Combo;
         if(seal!=null)seal.SetActive(false);
-        for(int i=0;i<3;i++)SetStatueGlow(i,true);
+        for(int i=0;i<3;i++)LightMark(i,green);
     }
 }

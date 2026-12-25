@@ -340,7 +340,7 @@ public sealed class ValleyFlight : MonoBehaviour
 
     void UpdateInstructions()
     {
-        string hint = !bird || !bird.InHand ? "拾取神鸟（扳机 / E）" :
+        string hint = !bird || !bird.InHand ? "拾取神鸟（按钮一 / E）" :
             !airborne && body.isGrounded && IsAtFinish() ?
             "侧键2 / 空格 / A：带神鸟返回大厅" :
             airborne ?

@@ -520,17 +520,17 @@ public sealed class DesktopControls : MonoBehaviour
         }
 
         if (useTrigger && interactPressed && DebugMode.Enabled)
-            Debug.Log("[手柄] 收到扳机按下：" + (hitSomething ? hit.collider.name : "三米内未命中物体"));
+            Debug.Log("[手柄] 收到按钮一按下：" + (hitSomething ? hit.collider.name : "三米内未命中物体"));
         if (!hitSomething) return;
 
         if (useTrigger && interactPressed && hit.collider.GetComponentInParent<CampaignTool>() is { } tool)
         {
             if (tool.TryPickUp(origin.Camera))
-                Debug.Log("[手柄] 扳机：已拾取 " + tool.name);
+                Debug.Log("[手柄] 交互键：已拾取 " + tool.name);
             return;
         }
 
-        // 物理铰链门（序章出口）优先处理：长按 E/扳机持续推门（渐开），点按轻推一下。
+        // 物理铰链门（序章出口）优先处理：长按 E/按钮一持续推门（渐开），点按轻推一下。
         // 每帧射线仍需命中门体（看向别处即停手）；角速度超上限不再加力，杜绝旧版"一按撞飞"
         var leafRb = hit.collider.GetComponentInParent<Rigidbody>();
         if (leafRb != null && hit.collider.GetComponentInParent<HingeJoint>() != null)
@@ -548,7 +548,7 @@ public sealed class DesktopControls : MonoBehaviour
                 else if (interactPressed)
                 {
                     leafRb.AddForceAtPosition(push * DoorTapImpulse, hit.point, ForceMode.VelocityChange);
-                    StartCoroutine(CampaignReturn.Show("长按 E（手柄：按住扳机）持续推门", 2f));
+                    StartCoroutine(CampaignReturn.Show("长按 E（手柄：按住按钮一）持续推门", 2f));
                 }
             }
             return;
@@ -558,8 +558,8 @@ public sealed class DesktopControls : MonoBehaviour
         var maskHint = hit.collider.GetComponentInParent<GoldenMaskWearable>();
         if (maskHint != null && !maskHint.IsEquipped)
         {
-            // 面具有专属佩戴流程：Q(扳机)按住拿起 → R 举到面前 → R/松手戴上，不走 E
-            StartCoroutine(CampaignReturn.Show("纵目面具 —— 按住 Q 拿起（手柄：按住扳机）", 2.5f));
+            // 面具有专属佩戴流程：Q(按钮一)按住拿起 → R 举到面前 → R/松手戴上，不走 E
+            StartCoroutine(CampaignReturn.Show("纵目面具 —— 按住 Q 拿起（手柄：按住按钮一）", 2.5f));
             return;
         }
         var wellExit = hit.collider.GetComponentInParent<SolarWellExit>();
@@ -573,8 +573,9 @@ public sealed class DesktopControls : MonoBehaviour
         var gate = hit.collider.GetComponentInParent<PushGate>();
         if (gate != null)
         {
+            if (gate.Locked) return;
             gate.OpenAutomatically(gate.OpenTarget);   // 按门自身配置的开幅自动推开
-            Debug.Log((useTrigger ? "[手柄] 扳机" : "[桌面控制] E") + "：已推开门 " + hit.collider.name);
+            Debug.Log((useTrigger ? "[手柄] 交互键" : "[桌面控制] E") + "：已推开门 " + hit.collider.name);
             return;
         }
 

@@ -55,7 +55,11 @@ public sealed class SolarWellExit : MonoBehaviour
         interaction.SetActive(true);
     }
 
-    private void OnEnable() => ActiveDrawingDoor = this;
+    private void OnEnable()
+    {
+        glyph ??= new DoorGlyphTrace(transform, leftDoor, rightDoor, closedDoor.z - .159f);
+        ActiveDrawingDoor = this;
+    }
 
     private void OnDisable()
     {

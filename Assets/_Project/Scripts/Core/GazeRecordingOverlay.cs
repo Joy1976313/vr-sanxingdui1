@@ -132,7 +132,7 @@ public sealed class GazeRecordingOverlay : MonoBehaviour
         if (trial && (trial.FocusProgress > 0f || trial.Solved))
         {
             float progress = trial.Solved ? 1f : trial.FocusProgress;
-            string message = trial.Solved ? "三座铜像已唤醒" : $"注视铜像 {trial.CompletedMarks + 1}/3  ·  {progress * BronzeGaze.FocusDuration:F1} / {BronzeGaze.FocusDuration:F0} 秒";
+            string message = trial.Solved ? "三座铜像已唤醒" : $"{trial.Score}  ·  {progress * BronzeGaze.FocusDuration:F1} / {BronzeGaze.FocusDuration:F0} 秒";
             var progressPanel = new Rect((Screen.width - 252f) * .5f, Screen.height * .83f, 252f, 50f);
             Fill(progressPanel, PanelColor);
             Fill(new Rect(progressPanel.x + 10f, progressPanel.y + 32f, 232f, 5f), new Color(.3f, .33f, .38f));

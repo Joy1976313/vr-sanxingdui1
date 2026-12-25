@@ -55,6 +55,7 @@ public sealed class MaskGateEntrance : MonoBehaviour
 
         float brightness = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 59f, gate.OpenAngle));
         gold.enabled = brightness > .005f;
+        glow ??= new MaterialPropertyBlock();
         glow.SetFloat(Opening, brightness);
         gold.SetPropertyBlock(glow);
         spill.intensity = 5f * brightness;
