@@ -231,11 +231,15 @@ public sealed class ImuHeadTracking : MonoBehaviour
     bool axesValid = true;
     Behaviour[] poseDrivers;
 
+    string preferredWandPort;
+    double deferUntil;
     static double MonoNow() => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
 
     void OnEnable()
     {
         running = true;
+        preferredWandPort=PlayerPrefs.GetString("WandLink.lastPort","");
+        deferUntil=MonoNow()+4;
         reader = new Thread(ThreadLoop) { IsBackground = true, Name = "ImuHeadTracking.Serial" };
         reader.Start();
         Application.onBeforeRender += ApplyPose;
@@ -439,6 +443,8 @@ public sealed class ImuHeadTracking : MonoBehaviour
         for (int i = 1; i <= 64 && running; i++)
         {
             string name = "COM" + i;
+            // Only defer automatic discovery. A reassigned port is retried after startup.
+            if(name==WandLink.HandsetPort || (name==preferredWandPort && MonoNow()<deferUntil))continue;
             if (rejectedUntil.TryGetValue(name, out var until) && MonoNow() < until) continue;   // 冷却期：让给手柄扫描器
             h = TryOpen("\\\\.\\COM" + i, out int lastErr);
             if (h == IntPtr.Zero)

@@ -95,6 +95,26 @@ public sealed class WandLink : MonoBehaviour
     const uint DCB_BINARY = 0x1;   // Flags 位 0 = fBinary；DTR/RTS 控制位保持 0 = 禁用
 
     Thread thread;
+    readonly ManualResetEvent stopReader = new ManualResetEvent(false);
+    internal static volatile string HandsetPort;
+#if UNITY_EDITOR
+    void OnPlayState(UnityEditor.PlayModeStateChange state)
+    {
+        if(state==UnityEditor.PlayModeStateChange.ExitingPlayMode)StopReader();
+    }
+#endif
+    void StopReader()
+    {
+        running=false;
+        stopReader.Set();
+        if(thread==null)return;
+        if(!thread.Join(1200)){
+            Debug.LogWarning("[手柄] 等待旧串口线程退出，暂不重复打开");
+            return;
+        }
+        thread=null;
+        Debug.Log("[手柄] 串口线程已退出，端口已释放");
+    }
     volatile bool running;
     bool loggedConnect;
 
@@ -145,22 +165,36 @@ public sealed class WandLink : MonoBehaviour
         }
 
         instance = this;
+        lastGoodPort=PlayerPrefs.GetString("WandLink.lastPort","");
+        loggedConnect=false;
+        prev=null;
+        aimHas=false;
+        b2HeldTime=0;
+        recenteredThisHold=false;
+#if UNITY_EDITOR
+        UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += StopReader;
+        UnityEditor.EditorApplication.playModeStateChanged += OnPlayState;
+#endif
 #if UNITY_EDITOR
         orientationEnabled = UnityEditor.EditorPrefs.GetBool(OrientationPreference, true);
 #endif
+        if(thread!=null && thread.IsAlive)return;
+        stopReader.Reset();
         running = true;
-        thread = new Thread(ThreadLoop) { IsBackground = true };
+        thread = new Thread(ThreadLoop) { IsBackground = true, Name="WandLink.Serial" };
         thread.Start();
         Debug.Log("[手柄] 串口链路启动：自动扫描 COM1~64 识别手柄固件（USB 数据线，0.5s 断流自动回键鼠）");
     }
 
     void OnDisable()
     {
-        if (instance != this) return;
-        instance = null;
-        running = false;
-        thread?.Join(600);
-        thread = null;
+        if (!ReferenceEquals(instance,this)) return;
+#if UNITY_EDITOR
+        UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= StopReader;
+        UnityEditor.EditorApplication.playModeStateChanged -= OnPlayState;
+#endif
+        StopReader();
+        instance=null;
         Connected = AimValid = false;
         ClearStatics();
     }
@@ -184,26 +218,29 @@ public sealed class WandLink : MonoBehaviour
                 port = OpenCandidate(out h);
                 if (h == IntPtr.Zero)
                 {
-                    Thread.Sleep(1000);
+                    stopReader.WaitOne(450);
                     continue;
                 }
+                HandsetPort=port;
                 if (TryStream(h, port))
                 {
                     // 正常退出 = 断流/拔出 → 清状态回键鼠，稍后重扫
                     if (running) Debug.Log("[手柄] " + port + " 数据断流，重新扫描串口");
                 }
             }
-            catch (Exception e) { Debug.LogWarning("[手柄] " + e.Message); }
+            catch (ThreadAbortException) { throw; }
+            catch (Exception e) { if(running)Debug.LogWarning("[手柄] " + e.Message); }
             finally
             {
                 if (h != IntPtr.Zero) CloseHandle(h);
+                HandsetPort=null;
                 lock (gate)
                 {
                     hasLatest = false;
                     pendingTriggerPress = false;
                 }
             }
-            if (running) Thread.Sleep(400);
+            if (running) stopReader.WaitOne(250);
         }
     }
 
@@ -365,6 +402,15 @@ public sealed class WandLink : MonoBehaviour
 
     void Update()
     {
+        if(!running && thread!=null && !thread.IsAlive && Application.isPlaying && isActiveAndEnabled){
+#if UNITY_EDITOR
+            if(!UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)return;
+#endif
+            stopReader.Reset();
+            running=true;
+            thread=new Thread(ThreadLoop){IsBackground=true,Name="WandLink.Serial"};
+            thread.Start();
+        }
         if (pendingSavePort != null)
         {
             PlayerPrefs.SetString("WandLink.lastPort", pendingSavePort);
@@ -415,7 +461,7 @@ public sealed class WandLink : MonoBehaviour
         EHeld = trig;
         EPressed = triggerPressed;
         FHeld = p.b1 != 0;
-        JumpPressed = p.b2 != 0 && prev.b2 == 0;
+        JumpPressed = p.b2 != 0 && (prev == null || prev.b2 == 0);
 
         // 侧键2 长按 0.8s = 指向归中（对准当前视线）
         if (orientationEnabled && p.b2 != 0)
