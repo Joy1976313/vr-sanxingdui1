@@ -173,11 +173,11 @@ public sealed class BronzeGaze : MonoBehaviour
         if(!intro){
             intro=true;
             startAt=Time.time+3.5f;
-            Hint($"注视金光铜像 1 秒 · 绿为命中，红为失误\n累计命中 {Goal} 次，最后连中 {Combo} 次",3.5f);
+            Hint("注视正确的铜像",3.5f);
             return;
         }
         if(Time.time<startAt)return;
-        if(target<0){BeginRound();StartCoroutine(ShowScore(eye));}
+        if(target<0)BeginRound();
         var gt=GazeTracker.Instance;
         bool live=gt!=null&&gt.HasDirection;
         if(live)lastEye=Time.time;
@@ -190,29 +190,6 @@ public sealed class BronzeGaze : MonoBehaviour
         Tick((!live||gt.IsTracked)&&LookingAtTarget(ray),Time.deltaTime);
     }
 
-    System.Collections.IEnumerator ShowScore(Camera eye){
-        UnityEngine.UI.Text label=null;
-        bool Done(){
-            if(!eye || target<0 || Solved)return true;
-            if(label){
-                var offset=eye.transform.InverseTransformPoint(marks[target].position);
-                string arrow=Mathf.Abs(Mathf.Atan2(offset.x,offset.z))<.48f?"":offset.x<0?"← 左转":"右转 →";
-                string state=feedback>0?(success?"命中":"失误"):remaining<=0?"":$"{arrow}  {remaining:F1}s  注视 {FocusProgress:F1}/1";
-                label.text=Score+"   "+state;
-                label.color=feedback>0?(success?Color.green:new Color(1,.38f,.3f)):new Color(1,.88f,.6f);
-            }
-            return false;
-        }
-        var show=CampaignReturn.Show("",3600f,Done);
-        if(!show.MoveNext())yield break;
-        var panel=eye.transform.Find("关卡提示");
-        if(panel){
-            panel.localPosition=new Vector3(0,-.42f,1.75f);
-            label=panel.GetComponentInChildren<UnityEngine.UI.Text>();
-            if(label)label.fontSize=24;
-        }
-        do{yield return show.Current;}while(show.MoveNext());
-    }
     // 凝视落点十字：三印期间的瞄准辅助（眼动在线时跟随真实视线落点，离线=视野中心）
     void OnGUI(){
         if(Solved || GazeRecordingOverlay.Visible)return;
